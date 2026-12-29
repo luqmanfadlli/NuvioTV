@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_phone_title">"Nuvio + IPTV に追加"</string>
+    <string name="iptv_phone_title">"NuvioTV Enhanced に追加"</string>
     <string name="iptv_phone_connected_to">"%1$s に接続済み"</string>
     <string name="iptv_phone_heading">"テレビに追加"</string>
     <string name="iptv_phone_instructions">"入力して「テレビに送信」をタップすると、すぐにテレビに表示されます。"</string>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_phone_title">Hozzáadás a Nuvio + IPTV-hez</string>
+    <string name="iptv_phone_title">Hozzáadás a NuvioTV Enhanced-hez</string>
     <string name="iptv_phone_connected_to">Csatlakoztatva ide: %1$s</string>
     <string name="iptv_phone_heading">Hozzáadás a TV-dhez</string>
     <string name="iptv_phone_instructions">Töltsd ki, majd koppints a Küldés a TV-re gombra. Azonnal megjelenik a TV-den.</string>

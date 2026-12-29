@@ -922,8 +922,8 @@
     <string name="iptv_sharing_copy_summary">%1$s. %2$s</string>
     <string name="iptv_vpn_login_saved"> · Η σύνδεση αποθηκεύτηκε</string>
     <string name="iptv_vpn_login_needed"> · Απαιτείται σύνδεση</string>
-    <string name="iptv_icon_show_iptv">Εμφάνιση \"+ IPTV\" στο εικονίδιο</string>
-    <string name="iptv_icon_on">Ενεργό: το εικονίδιο και το banner Nuvio + IPTV στο χρώμα της επιλογής σας</string>
+    <string name="iptv_icon_show_iptv">Εμφάνιση \"Enhanced\" στο εικονίδιο</string>
+    <string name="iptv_icon_on">Ενεργό: το εικονίδιο και το banner NuvioTV Enhanced στο χρώμα της επιλογής σας</string>
     <string name="iptv_icon_off">Απενεργοποιημένο: τα αρχικά εικονίδια του Nuvio, στο χρώμα της επιλογής σας</string>
     <string name="iptv_xtream_backup_hosts">Εφεδρικοί διακομιστές (προαιρετικό, χωρισμένοι με κόμμα)</string>
     <string name="iptv_xtream_backup_hosts_error">Εισαγάγετε έως πέντε διευθύνσεις διακομιστών HTTP ή HTTPS χωρίς στοιχεία σύνδεσης ή παραμέτρους ερωτήματος.</string>

@@ -14,7 +14,7 @@
     <string name="iptv_drive_folder_up">"‹  Voltar"</string>
     <string name="iptv_drive_folder_cant_write">"Este aparelho não deixa o app salvar nesta pasta. Tente outra pasta ou outra unidade. Uma unidade NTFS pode precisar ser formatada como exFAT."</string>
     <string name="iptv_drive_folder_access_title">"Permitir acesso às unidades"</string>
-    <string name="iptv_drive_folder_access_message">"Para salvar em qualquer pasta de uma unidade, o Android precisa do \"Acesso a todos os arquivos\" ativado para este app. Na próxima tela, ative \"Permitir acesso para gerenciar todos os arquivos\" para o Nuvio + IPTV e pressione Voltar. O app só usa isso para as pastas de gravação que você escolher."</string>
+    <string name="iptv_drive_folder_access_message">"Para salvar em qualquer pasta de uma unidade, o Android precisa do \"Acesso a todos os arquivos\" ativado para este app. Na próxima tela, ative \"Permitir acesso para gerenciar todos os arquivos\" para o NuvioTV Enhanced e pressione Voltar. O app só usa isso para as pastas de gravação que você escolher."</string>
     <string name="iptv_drive_folder_access_open">"Abrir configurações"</string>
     <string name="iptv_drive_folder_access_missing">"Este aparelho não tem uma tela de \"Acesso a todos os arquivos\", então não dá para escolher uma pasta em uma unidade aqui."</string>
     <string name="iptv_drive_folder_unsupported">"Escolher uma pasta em uma unidade exige Android 11 ou mais recente. Neste aparelho, as gravações podem ir para uma unidade da lista quando o Android dá ao app uma pasta nela."</string>
@@ -47,7 +47,7 @@
     <string name="iptv_move_into_app_folder">"Para a pasta própria do app"</string>
     <string name="iptv_move_new_ones_go_here">"Para onde vão as novas"</string>
     <string name="iptv_move_now_on">"Agora em %1$s."</string>
-    <string name="iptv_drive_folder_access_message_legacy">Para salvar em qualquer pasta de um drive, o Android precisa da permissão de Armazenamento ativada para este app. Na próxima tela, abra Permissões e ative Armazenamento para o Nuvio + IPTV, depois pressione Voltar. O app só usa isso para as pastas que você escolher.</string>
+    <string name="iptv_drive_folder_access_message_legacy">Para salvar em qualquer pasta de um drive, o Android precisa da permissão de Armazenamento ativada para este app. Na próxima tela, abra Permissões e ative Armazenamento para o NuvioTV Enhanced, depois pressione Voltar. O app só usa isso para as pastas que você escolher.</string>
     <string name="iptv_drive_folder_access_missing_legacy">Esta caixa não tem tela de configurações para a permissão de Armazenamento, então não dá para escolher uma pasta em um drive aqui.</string>
     <string name="iptv_place_network_use">Usar a Pasta de Rede</string>
     <string name="iptv_place_network_use_note">"Novas gravações vão para %1$s"</string>

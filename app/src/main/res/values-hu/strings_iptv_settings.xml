@@ -922,8 +922,8 @@
     <string name="iptv_sharing_copy_summary">%1$s. %2$s</string>
     <string name="iptv_vpn_login_saved"> · Bejelentkezés mentve</string>
     <string name="iptv_vpn_login_needed"> · Bejelentkezés szükséges</string>
-    <string name="iptv_icon_show_iptv">„+ IPTV” megjelenítése az ikonon</string>
-    <string name="iptv_icon_on">Be: a Nuvio + IPTV ikon és szalag a választott színedben</string>
+    <string name="iptv_icon_show_iptv">„Enhanced” megjelenítése az ikonon</string>
+    <string name="iptv_icon_on">Be: a NuvioTV Enhanced ikon és szalag a választott színedben</string>
     <string name="iptv_icon_off">Ki: a Nuvio eredeti ikonjai, a választott színedben</string>
     <string name="iptv_xtream_backup_hosts">Tartalék szerverek (nem kötelező, vesszővel elválasztva)</string>
     <string name="iptv_xtream_backup_hosts_error">Adj meg legfeljebb öt HTTP vagy HTTPS szervercímet bejelentkezési adatok és lekérdezési paraméterek nélkül.</string>

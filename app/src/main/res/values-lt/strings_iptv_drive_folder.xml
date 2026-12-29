@@ -14,8 +14,8 @@
     <string name="iptv_drive_folder_up">‹  Atgal</string>
     <string name="iptv_drive_folder_cant_write">Šis įrenginys neleidžia programai saugoti šiame aplanke. Pabandykite kitą aplanką arba kitą diską. NTFS diską gali tekti formatuoti į exFAT.</string>
     <string name="iptv_drive_folder_access_title">Leisti prieigą prie diskų</string>
-    <string name="iptv_drive_folder_access_message">Norint saugoti bet kuriame disko aplanke, Android reikalauja, kad šiai programai būtų įjungta „Visų failų prieiga“. Kitame ekrane įjunkite „Leisti tvarkyti visus failus“ programai Nuvio + IPTV, tada paspauskite Atgal. Programa tai naudoja tik jūsų pasirinktų įrašų aplankams.</string>
-    <string name="iptv_drive_folder_access_message_legacy">Norint saugoti bet kuriame disko aplanke, Android reikalauja, kad šiai programai būtų įjungtas atminties leidimas. Kitame ekrane atidarykite „Leidimai“ ir įjunkite „Atmintis“ programai Nuvio + IPTV, tada paspauskite Atgal. Programa tai naudoja tik jūsų pasirinktiems aplankams.</string>
+    <string name="iptv_drive_folder_access_message">Norint saugoti bet kuriame disko aplanke, Android reikalauja, kad šiai programai būtų įjungta „Visų failų prieiga“. Kitame ekrane įjunkite „Leisti tvarkyti visus failus“ programai NuvioTV Enhanced, tada paspauskite Atgal. Programa tai naudoja tik jūsų pasirinktų įrašų aplankams.</string>
+    <string name="iptv_drive_folder_access_message_legacy">Norint saugoti bet kuriame disko aplanke, Android reikalauja, kad šiai programai būtų įjungtas atminties leidimas. Kitame ekrane atidarykite „Leidimai“ ir įjunkite „Atmintis“ programai NuvioTV Enhanced, tada paspauskite Atgal. Programa tai naudoja tik jūsų pasirinktiems aplankams.</string>
     <string name="iptv_drive_folder_access_open">Atidaryti nustatymus</string>
     <string name="iptv_drive_folder_access_missing">Šis įrenginys neturi „Visų failų prieigos“ ekrano, todėl čia negalima pasirinkti disko aplanko.</string>
     <string name="iptv_drive_folder_access_missing_legacy">Šis įrenginys neturi atminties leidimo nustatymų ekrano, todėl čia negalima pasirinkti disko aplanko.</string>

@@ -7,7 +7,10 @@ import javax.inject.Singleton
 enum class TrackingProviderId(val storageId: String) {
     TRAKT("trakt"),
     SIMKL("simkl"),
-    MDBLIST("mdblist");
+    MDBLIST("mdblist"),
+    ANILIST("anilist"),
+    WETRAKR("wetrakr"),
+    PUBLICMETADB("publicmetadb");
 
     companion object {
         fun fromStorage(value: String?): TrackingProviderId? {

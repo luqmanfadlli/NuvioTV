@@ -922,8 +922,8 @@
     <string name="iptv_sharing_copy_summary">%1$s. %2$s</string>
     <string name="iptv_vpn_login_saved"> · உள்நுழைவு சேமிக்கப்பட்டது</string>
     <string name="iptv_vpn_login_needed"> · உள்நுழைவு தேவை</string>
-    <string name="iptv_icon_show_iptv">ஐகானில் \"+ IPTV\" எனக் காட்டவும்</string>
-    <string name="iptv_icon_on">இயக்கம்: உங்கள் தேர்ந்தெடுத்த நிறத்தில் Nuvio + IPTV ஐகான் மற்றும் பேனர்</string>
+    <string name="iptv_icon_show_iptv">ஐகானில் \"Enhanced\" எனக் காட்டவும்</string>
+    <string name="iptv_icon_on">இயக்கம்: உங்கள் தேர்ந்தெடுத்த நிறத்தில் NuvioTV Enhanced ஐகான் மற்றும் பேனர்</string>
     <string name="iptv_icon_off">முடக்கம்: உங்கள் தேர்ந்தெடுத்த நிறத்தில் Nuvio-வின் அசல் ஐகான்கள்</string>
     <string name="iptv_xtream_backup_hosts">காப்பு சேவையகங்கள் (விருப்பத்தேர்வு, காற்புள்ளியால் பிரிக்கப்பட்டது)</string>
     <string name="iptv_xtream_backup_hosts_error">உள்நுழைவு அல்லது வினவல் அளவுருக்கள் இல்லாமல் ஐந்து HTTP அல்லது HTTPS சேவையக முகவரிகள் வரை உள்ளிடவும்.</string>

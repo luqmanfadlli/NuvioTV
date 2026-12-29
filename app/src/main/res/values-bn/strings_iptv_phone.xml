@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_phone_title">Nuvio + IPTV-তে যোগ করুন</string>
+    <string name="iptv_phone_title">NuvioTV Enhanced-তে যোগ করুন</string>
     <string name="iptv_phone_connected_to">%1$s-এর সঙ্গে সংযুক্ত</string>
     <string name="iptv_phone_heading">আপনার টিভিতে যোগ করুন</string>
     <string name="iptv_phone_instructions">এটি পূরণ করুন এবং টিভিতে পাঠান-এ ট্যাপ করুন। এটি সঙ্গে সঙ্গে আপনার টিভিতে দেখা যাবে।</string>

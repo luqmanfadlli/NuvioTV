@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_anilist_connected_as">Conectado como %1$s</string>
+    <string name="settings_anilist_connected_description">Sincronize suas listas de anime, o progresso dos episódios, as notas e a seção Continuar assistindo com o AniList.</string>
+    <string name="settings_anilist_sign_in_description">Conecte ao AniList para sincronizar suas listas de anime, o progresso dos episódios, as notas e a seção Continuar assistindo.</string>
+    <string name="settings_anilist_disconnect">Desconectar do AniList</string>
+    <string name="settings_anilist_disconnect_description">Parar de enviar atualizações de reprodução deste perfil. Suas listas do AniList serão mantidas.</string>
+    <string name="settings_anilist_missing_credentials">A conexão com o AniList não está disponível nesta versão do app.</string>
+    <string name="settings_anilist_account_fallback">Usuário do AniList</string>
+    <string name="settings_anilist_syncing">Sincronizando suas listas do AniList…</string>
+    <string name="settings_anilist_auth_denied">A conexão foi recusada. Tente novamente para conectar sua conta.</string>
+    <string name="settings_anilist_auth_invalid">O AniList retornou uma resposta de login inválida. Tente novamente.</string>
+    <string name="settings_anilist_auth_revoked">Sua conexão com o AniList expirou ou foi revogada. Conecte-se novamente para retomar a sincronização.</string>
+    <string name="settings_anilist_unavailable">Não foi possível sincronizar com o AniList. Tente novamente.</string>
+    <string name="settings_wetrakr_connected_as">Conectado como %1$s</string>
+    <string name="settings_wetrakr_connected_description">Sincronize suas listas, histórico de reprodução, avaliações, scrobbles e a seção Continuar assistindo com o WeTrakr.</string>
+    <string name="settings_wetrakr_sign_in_description">Conecte ao WeTrakr para sincronizar suas listas, histórico de reprodução, avaliações, scrobbles e a seção Continuar assistindo.</string>
+    <string name="settings_wetrakr_approval_description">Abra a página de ativação do WeTrakr e informe este código. O Nuvio se conectará automaticamente após a autorização.</string>
+    <string name="settings_wetrakr_disconnect">Desconectar do WeTrakr</string>
+    <string name="settings_wetrakr_disconnect_description">Parar de enviar atualizações de reprodução deste perfil. Suas listas e seu histórico do WeTrakr serão mantidos.</string>
+    <string name="settings_wetrakr_missing_credentials">A conexão com o WeTrakr não está disponível nesta versão do app.</string>
+    <string name="settings_wetrakr_account_fallback">Usuário do WeTrakr</string>
+    <string name="settings_wetrakr_syncing">Sincronizando suas listas do WeTrakr…</string>
+    <string name="settings_wetrakr_auth_denied">A conexão foi recusada. Tente novamente para conectar sua conta.</string>
+    <string name="settings_wetrakr_auth_expired">O código de ativação expirou. Gere um novo código e tente novamente.</string>
+    <string name="settings_wetrakr_auth_failed">Não foi possível acessar o WeTrakr para iniciar o login. Tente novamente.</string>
+    <string name="settings_wetrakr_auth_rate_limited">Muitas tentativas de login. Aguarde 15 minutos e tente novamente.</string>
+    <string name="settings_wetrakr_app_suspended">O WeTrakr suspendeu este app. Tente novamente mais tarde.</string>
+    <string name="settings_wetrakr_auth_revoked">Sua conexão com o WeTrakr expirou ou foi revogada. Conecte-se novamente para retomar a sincronização.</string>
+    <string name="settings_wetrakr_unavailable">Não foi possível sincronizar com o WeTrakr. Tente novamente.</string>
+</resources>

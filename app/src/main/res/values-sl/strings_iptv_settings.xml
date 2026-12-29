@@ -924,8 +924,8 @@
     <string name="iptv_sharing_copy_summary">%1$s. %2$s</string>
     <string name="iptv_vpn_login_saved"> · Prijava shranjena</string>
     <string name="iptv_vpn_login_needed"> · Prijava potrebna</string>
-    <string name="iptv_icon_show_iptv">Prikaži »+ IPTV« na ikoni</string>
-    <string name="iptv_icon_on">Vklopljeno: ikona in pasica Nuvio + IPTV v vaši izbrani barvi</string>
+    <string name="iptv_icon_show_iptv">Prikaži »Enhanced« na ikoni</string>
+    <string name="iptv_icon_on">Vklopljeno: ikona in pasica NuvioTV Enhanced v vaši izbrani barvi</string>
     <string name="iptv_icon_off">Izklopljeno: Nuvio izvirne ikone, v vaši izbrani barvi</string>
     <string name="iptv_xtream_backup_hosts">Rezervni strežniki (neobvezno, ločeni z vejico)</string>
     <string name="iptv_xtream_backup_hosts_error">Vnesite do pet naslovov strežnikov HTTP ali HTTPS brez prijave in parametrov poizvedbe.</string>

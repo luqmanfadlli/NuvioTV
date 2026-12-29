@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_phone_title">Ajouter à Nuvio + IPTV</string>
+    <string name="iptv_phone_title">Ajouter à NuvioTV Enhanced</string>
     <string name="iptv_phone_connected_to">Connexion à %1$s</string>
     <string name="iptv_phone_heading">Ajouter à votre téléviseur</string>
     <string name="iptv_phone_instructions">Remplissez ce formulaire et appuyez sur « Envoyer au téléviseur ». L’ajout apparaît immédiatement sur votre téléviseur.</string>

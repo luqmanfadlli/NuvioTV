@@ -12,7 +12,7 @@
     <string name="iptv_backup_with_phone">Fă backup sau restaurează cu telefonul</string>
     <string name="iptv_backup_with_phone_description">Scanează un cod ca să salvezi fișierul pe telefon sau trimite unul înapoi</string>
     <string name="iptv_backup_save_on_tv">Salvează un backup pe acest televizor</string>
-    <string name="iptv_backup_save_on_tv_description">Salvat în Downloads › Nuvio + IPTV</string>
+    <string name="iptv_backup_save_on_tv_description">Salvat în Downloads › NuvioTV Enhanced</string>
     <string name="iptv_backup_restore_on_tv">Restaurează de pe acest televizor</string>
     <string name="iptv_backup_restore_on_tv_description">Backupuri salvate pe acest televizor, cele mai noi primele</string>
     <string name="iptv_backup_none_on_tv">Niciun backup salvat încă pe acest televizor. Salvează mai întâi unul sau folosește telefonul.</string>
@@ -25,11 +25,11 @@
     <string name="iptv_backup_restore_confirm_title">Restaurezi acest backup?</string>
     <string name="iptv_backup_restore_confirm_message">Salvat %1$s pe %2$s. Înlocuiește configurarea TV live a acestui televizor. Cu Sincronizarea configurării pornit, se schimbă și celelalte televizoare ale tale.</string>
     <string name="iptv_backup_restore_confirm_button">Restaurează</string>
-    <string name="iptv_backup_not_a_backup">Acesta nu e un fișier de backup Nuvio + IPTV (.nptv).</string>
+    <string name="iptv_backup_not_a_backup">Acesta nu e un fișier de backup NuvioTV Enhanced (.nptv).</string>
     <string name="iptv_backup_private_note">Fișierul de backup conține datele de conectare ale playlisturilor tale. Păstrează-l privat.</string>
     <string name="iptv_backup_phone_steps">1. Pune telefonul pe aceeași rețea Wi-Fi ca acest televizor.\n2. Scanează codul cu camera telefonului.\n3. Salvează backupul sau alege un fișier de backup de trimis aici.</string>
     <string name="iptv_backup_phone_check_tv">Trimis. Alege Restaurează pe televizor ca să termini.</string>
-    <string name="iptv_backup_phone_title">Backup Nuvio + IPTV</string>
+    <string name="iptv_backup_phone_title">Backup NuvioTV Enhanced</string>
     <string name="iptv_backup_phone_save_heading">Salvează un backup</string>
     <string name="iptv_backup_phone_save_text">Salvează configurarea TV live a acestui televizor pe telefonul tău ca fișier .nptv.</string>
     <string name="iptv_backup_phone_save_button">Salvează fișierul de backup</string>
@@ -1063,9 +1063,9 @@
     <string name="iptv_crash_no_details">Nu s-au salvat detalii despre blocare.</string>
     <string name="iptv_crash_title_freeze_recovered">Blocarea la pornirea filmului a fost recuperată</string>
     <string name="iptv_crash_title_slow_start">Pornire lentă a filmului</string>
-    <string name="iptv_crash_title_stopped">Nuvio + IPTV s-a oprit</string>
+    <string name="iptv_crash_title_stopped">NuvioTV Enhanced s-a oprit</string>
     <string name="iptv_crash_hint_send_report">Pentru a trimite acest raport: pune telefonul pe același Wi-Fi ca acest televizor, scanează codul cu camera telefonului, atinge Copiază raportul scurt și lipește-l în mesajul tău. Fără Wi-Fi? Fă o fotografie a acestui ecran. Folosește sus/jos pentru a derula.</string>
-    <string name="iptv_crash_page_title">Raport de blocare Nuvio + IPTV</string>
+    <string name="iptv_crash_page_title">Raport de blocare NuvioTV Enhanced</string>
     <string name="iptv_crash_restart_app">Repornește aplicația</string>
     <string name="iptv_sports_win_label">VICTORIE</string>
     <string name="iptv_sports_win_chance_short">%1$d%% șanse de câștig</string>

@@ -12,7 +12,7 @@
     <string name="iptv_backup_with_phone">உங்கள் தொலைபேசியுடன் காப்புப் பிரதி எடுக்கவும் அல்லது மீட்டமைக்கவும்</string>
     <string name="iptv_backup_with_phone_description">கோப்பை உங்கள் தொலைபேசியில் சேமிக்க குறியீட்டை ஸ்கேன் செய்யவும், அல்லது ஒன்றைத் திருப்பி அனுப்பவும்</string>
     <string name="iptv_backup_save_on_tv">இந்த TV இல் காப்புப் பிரதியைச் சேமிக்கவும்</string>
-    <string name="iptv_backup_save_on_tv_description">Downloads › Nuvio + IPTV இல் சேமிக்கப்பட்டது</string>
+    <string name="iptv_backup_save_on_tv_description">Downloads › NuvioTV Enhanced இல் சேமிக்கப்பட்டது</string>
     <string name="iptv_backup_restore_on_tv">இந்த TV இலிருந்து மீட்டமைக்கவும்</string>
     <string name="iptv_backup_restore_on_tv_description">இந்த TV இல் சேமிக்கப்பட்ட காப்புப் பிரதிகள், புதியவை முதலில்</string>
     <string name="iptv_backup_none_on_tv">இந்த TV இல் இன்னும் காப்புப் பிரதிகள் சேமிக்கப்படவில்லை. முதலில் ஒன்றைச் சேமிக்கவும், அல்லது உங்கள் தொலைபேசியைப் பயன்படுத்தவும்.</string>
@@ -25,11 +25,11 @@
     <string name="iptv_backup_restore_confirm_title">இந்தக் காப்புப் பிரதியை மீட்டமைக்கவா?</string>
     <string name="iptv_backup_restore_confirm_message">%2$s இல் %1$s சேமிக்கப்பட்டது. இது இந்த TV இன் நேரலை TV அமைப்பை மாற்றுகிறது. அமைப்பு ஒத்திசைவு இயக்கத்தில் இருந்தால், உங்கள் மற்ற TV களும் மாறும்.</string>
     <string name="iptv_backup_restore_confirm_button">மீட்டமைக்கவும்</string>
-    <string name="iptv_backup_not_a_backup">அது Nuvio + IPTV காப்புப் பிரதி கோப்பு (.nptv) அல்ல.</string>
+    <string name="iptv_backup_not_a_backup">அது NuvioTV Enhanced காப்புப் பிரதி கோப்பு (.nptv) அல்ல.</string>
     <string name="iptv_backup_private_note">காப்புப் பிரதி கோப்பில் உங்கள் பிளேலிஸ்ட் உள்நுழைவுகள் உள்ளன. அதைத் தனிப்பட்டதாக வைத்திருக்கவும்.</string>
     <string name="iptv_backup_phone_steps">1. உங்கள் தொலைபேசியை இந்த TV உள்ள அதே Wi-Fi இல் வைக்கவும்.\n2. உங்கள் தொலைபேசியின் கேமராவால் குறியீட்டை ஸ்கேன் செய்யவும்.\n3. காப்புப் பிரதியைச் சேமிக்கவும், அல்லது இங்கே அனுப்ப காப்புப் பிரதி கோப்பைத் தேர்ந்தெடுக்கவும்.</string>
     <string name="iptv_backup_phone_check_tv">அனுப்பப்பட்டது. முடிக்க உங்கள் TV இல் மீட்டமைக்கவும் என்பதைத் தேர்ந்தெடுக்கவும்.</string>
-    <string name="iptv_backup_phone_title">Nuvio + IPTV காப்புப் பிரதி</string>
+    <string name="iptv_backup_phone_title">NuvioTV Enhanced காப்புப் பிரதி</string>
     <string name="iptv_backup_phone_save_heading">காப்புப் பிரதியைச் சேமிக்கவும்</string>
     <string name="iptv_backup_phone_save_text">இந்த TV இன் நேரலை TV அமைப்பை உங்கள் தொலைபேசியில் .nptv கோப்பாகச் சேமிக்கிறது.</string>
     <string name="iptv_backup_phone_save_button">காப்புப் பிரதி கோப்பைச் சேமிக்கவும்</string>
@@ -1063,9 +1063,9 @@
     <string name="iptv_crash_no_details">செயலிழப்பு விவரங்கள் எதுவும் சேமிக்கப்படவில்லை.</string>
     <string name="iptv_crash_title_freeze_recovered">திரைப்படத் தொடக்க உறைவு மீட்கப்பட்டது</string>
     <string name="iptv_crash_title_slow_start">திரைப்படத் தொடக்கம் மெதுவாக உள்ளது</string>
-    <string name="iptv_crash_title_stopped">Nuvio + IPTV நின்றுவிட்டது</string>
+    <string name="iptv_crash_title_stopped">NuvioTV Enhanced நின்றுவிட்டது</string>
     <string name="iptv_crash_hint_send_report">இந்த அறிக்கையை அனுப்ப: உங்கள் தொலைபேசியை இந்த டிவியின் அதே Wi-Fi-இல் வைக்கவும், உங்கள் தொலைபேசியின் கேமரா மூலம் குறியீட்டை ஸ்கேன் செய்யவும், சிறிய அறிக்கையை நகலெடு என்பதைத் தட்டி உங்கள் செய்தியில் ஒட்டவும். Wi-Fi இல்லையா? அதற்குப் பதிலாக இந்தத் திரையின் புகைப்படம் எடுக்கவும். உருட்ட மேல்/கீழ் பயன்படுத்தவும்.</string>
-    <string name="iptv_crash_page_title">Nuvio + IPTV செயலிழப்பு அறிக்கை</string>
+    <string name="iptv_crash_page_title">NuvioTV Enhanced செயலிழப்பு அறிக்கை</string>
     <string name="iptv_crash_restart_app">செயலியை மறுதொடக்கம் செய்யவும்</string>
     <string name="iptv_sports_win_label">வெற்றி</string>
     <string name="iptv_sports_win_chance_short">%1$d%% வெற்றி</string>

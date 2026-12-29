@@ -924,8 +924,8 @@
     <string name="iptv_sharing_copy_summary">%1$s. %2$s</string>
     <string name="iptv_vpn_login_saved"> · Đã lưu thông tin đăng nhập</string>
     <string name="iptv_vpn_login_needed"> · Cần đăng nhập</string>
-    <string name="iptv_icon_show_iptv">Hiện \"+ IPTV\" trên biểu tượng</string>
-    <string name="iptv_icon_on">Bật: biểu tượng và biểu ngữ Nuvio + IPTV với màu bạn chọn</string>
+    <string name="iptv_icon_show_iptv">Hiện \"Enhanced\" trên biểu tượng</string>
+    <string name="iptv_icon_on">Bật: biểu tượng và biểu ngữ NuvioTV Enhanced với màu bạn chọn</string>
     <string name="iptv_icon_off">Tắt: biểu tượng gốc của Nuvio, với màu bạn chọn</string>
     <string name="iptv_xtream_backup_hosts">Máy chủ dự phòng (tùy chọn, phân cách bằng dấu phẩy)</string>
     <string name="iptv_xtream_backup_hosts_error">Nhập tối đa năm địa chỉ máy chủ HTTP hoặc HTTPS, không kèm thông tin đăng nhập hay tham số truy vấn.</string>

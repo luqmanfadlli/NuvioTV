@@ -12,7 +12,7 @@
     <string name="iptv_backup_with_phone">"Sao lưu hoặc khôi phục bằng điện thoại"</string>
     <string name="iptv_backup_with_phone_description">"Quét mã để lưu tệp vào điện thoại hoặc gửi tệp trở lại"</string>
     <string name="iptv_backup_save_on_tv">"Lưu bản sao lưu trên TV này"</string>
-    <string name="iptv_backup_save_on_tv_description">"Lưu trong Tải xuống › Nuvio + IPTV"</string>
+    <string name="iptv_backup_save_on_tv_description">"Lưu trong Tải xuống › NuvioTV Enhanced"</string>
     <string name="iptv_backup_restore_on_tv">"Khôi phục từ TV này"</string>
     <string name="iptv_backup_restore_on_tv_description">"Các bản sao lưu trên TV này, mới nhất trước"</string>
     <string name="iptv_backup_none_on_tv">"Chưa có bản sao lưu nào trên TV này. Hãy lưu một bản trước hoặc dùng điện thoại."</string>
@@ -25,11 +25,11 @@
     <string name="iptv_backup_restore_confirm_title">"Khôi phục bản sao lưu này?"</string>
     <string name="iptv_backup_restore_confirm_message">"Lưu lúc %1$s trên %2$s. Bản này sẽ thay thế thiết lập TV trực tiếp của TV này. Khi bật Đồng bộ thiết lập, các TV khác cũng thay đổi."</string>
     <string name="iptv_backup_restore_confirm_button">"Khôi phục"</string>
-    <string name="iptv_backup_not_a_backup">"Đây không phải tệp sao lưu Nuvio + IPTV (.nptv)."</string>
+    <string name="iptv_backup_not_a_backup">"Đây không phải tệp sao lưu NuvioTV Enhanced (.nptv)."</string>
     <string name="iptv_backup_private_note">"Tệp sao lưu chứa thông tin đăng nhập danh sách phát. Hãy giữ kín."</string>
     <string name="iptv_backup_phone_steps">"1. Kết nối điện thoại cùng Wi-Fi với TV này.\n2. Quét mã bằng camera điện thoại.\n3. Lưu bản sao lưu, hoặc chọn tệp sao lưu để gửi tới đây."</string>
     <string name="iptv_backup_phone_check_tv">"Đã gửi. Chọn Khôi phục trên TV để hoàn tất."</string>
-    <string name="iptv_backup_phone_title">"Sao lưu Nuvio + IPTV"</string>
+    <string name="iptv_backup_phone_title">"Sao lưu NuvioTV Enhanced"</string>
     <string name="iptv_backup_phone_save_heading">"Lưu bản sao lưu"</string>
     <string name="iptv_backup_phone_save_text">"Lưu thiết lập TV trực tiếp của TV này vào điện thoại dưới dạng tệp .nptv."</string>
     <string name="iptv_backup_phone_save_button">"Lưu tệp sao lưu"</string>
@@ -1063,9 +1063,9 @@
     <string name="iptv_crash_no_details">Không lưu chi tiết sự cố nào.</string>
     <string name="iptv_crash_title_freeze_recovered">Đã khôi phục sau khi phim bị treo lúc khởi động</string>
     <string name="iptv_crash_title_slow_start">Phim khởi động chậm</string>
-    <string name="iptv_crash_title_stopped">Nuvio + IPTV đã dừng</string>
+    <string name="iptv_crash_title_stopped">NuvioTV Enhanced đã dừng</string>
     <string name="iptv_crash_hint_send_report">Để gửi báo cáo này: đặt điện thoại của bạn cùng Wi-Fi với TV này, quét mã bằng camera điện thoại, chạm Sao chép báo cáo ngắn rồi dán vào tin nhắn của bạn. Không có Wi-Fi? Hãy chụp ảnh màn hình này. Dùng lên/xuống để cuộn.</string>
-    <string name="iptv_crash_page_title">Báo cáo sự cố Nuvio + IPTV</string>
+    <string name="iptv_crash_page_title">Báo cáo sự cố NuvioTV Enhanced</string>
     <string name="iptv_crash_restart_app">Khởi động lại ứng dụng</string>
     <string name="iptv_sports_win_label">THẮNG</string>
     <string name="iptv_sports_win_chance_short">thắng %1$d%%</string>

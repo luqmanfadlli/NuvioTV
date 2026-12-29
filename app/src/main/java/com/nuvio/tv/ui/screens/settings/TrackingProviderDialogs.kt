@@ -656,10 +656,17 @@ private fun TrackingConnectedWordmark(
     logo: Painter,
     contentDescription: String
 ) {
-    if (brand == TrackingDialogBrand.MDBLIST) {
+    val name = when (brand) {
+        TrackingDialogBrand.TRAKT, TrackingDialogBrand.SIMKL -> null
+        TrackingDialogBrand.MDBLIST -> R.string.mdblist_name
+        TrackingDialogBrand.ANILIST -> R.string.anilist_name
+        TrackingDialogBrand.WETRAKR -> R.string.wetrakr_name
+        TrackingDialogBrand.PUBLICMETADB -> R.string.publicmetadb_name
+    }
+    if (name != null) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Image(painter = logo, contentDescription = null, modifier = Modifier.size(40.dp))
-            Text(stringResource(R.string.mdblist_name), color = Color.White, style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(name), color = Color.White, style = MaterialTheme.typography.headlineSmall)
         }
         return
     }
@@ -673,7 +680,7 @@ private fun TrackingConnectedWordmark(
             TrackingDialogBrand.SIMKL -> Modifier
                 .width(124.dp)
                 .height(30.dp)
-            TrackingDialogBrand.MDBLIST -> Modifier.size(40.dp)
+            else -> Modifier.size(40.dp)
         },
         contentScale = ContentScale.Fit,
         alignment = Alignment.CenterStart
@@ -800,7 +807,7 @@ private fun TrackingBrandMessage(
 }
 
 @Composable
-private fun TrackingProviderWordmark(
+internal fun TrackingProviderWordmark(
     logo: Painter,
     contentDescription: String,
     label: String? = null
@@ -829,7 +836,10 @@ private fun TrackingProviderWordmark(
 internal enum class TrackingDialogBrand {
     TRAKT,
     SIMKL,
-    MDBLIST
+    MDBLIST,
+    ANILIST,
+    WETRAKR,
+    PUBLICMETADB
 }
 
 private fun TrackingDialogBrand.cardBrush(): Brush = when (this) {
@@ -841,6 +851,15 @@ private fun TrackingDialogBrand.cardBrush(): Brush = when (this) {
     )
     TrackingDialogBrand.MDBLIST -> Brush.linearGradient(
         colors = listOf(Color(0xFF173D69), Color(0xFF225C97), Color(0xFF16385D))
+    )
+    TrackingDialogBrand.ANILIST -> Brush.linearGradient(
+        colors = listOf(Color(0xFF0B1622), Color(0xFF152232), Color(0xFF1F3A55))
+    )
+    TrackingDialogBrand.WETRAKR -> Brush.linearGradient(
+        colors = listOf(Color(0xFF14141C), Color(0xFF2A2440), Color(0xFF191627))
+    )
+    TrackingDialogBrand.PUBLICMETADB -> Brush.linearGradient(
+        colors = listOf(Color(0xFF0A0A0B), Color(0xFF2B2B2E), Color(0xFF151517))
     )
 }
 

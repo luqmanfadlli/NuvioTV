@@ -14,8 +14,8 @@
     <string name="iptv_drive_folder_up">‹  बैक</string>
     <string name="iptv_drive_folder_cant_write">यह बॉक्स ऐप को इस फ़ोल्डर में सहेजने नहीं देता। दूसरा फ़ोल्डर, या दूसरी ड्राइव आज़माएँ। NTFS ड्राइव को exFAT के रूप में फ़ॉर्मेट करना पड़ सकता है।</string>
     <string name="iptv_drive_folder_access_title">ड्राइव तक पहुँच की अनुमति दें</string>
-    <string name="iptv_drive_folder_access_message">ड्राइव के किसी भी फ़ोल्डर में सहेजने के लिए, Android को इस ऐप के लिए \"All files access\" चालू चाहिए। अगली स्क्रीन पर, Nuvio + IPTV के लिए \"Allow access to manage all files\" चालू करें, फिर बैक दबाएँ। ऐप इसका उपयोग केवल आपके द्वारा चुने गए रिकॉर्डिंग फ़ोल्डरों के लिए करता है।</string>
-    <string name="iptv_drive_folder_access_message_legacy">किसी ड्राइव पर किसी भी फ़ोल्डर में सहेजने के लिए, Android को इस ऐप के लिए Storage अनुमति चालू चाहिए। अगले स्क्रीन पर Permissions खोलें और Nuvio + IPTV के लिए Storage चालू करें, फिर बैक दबाएँ। ऐप इसका उपयोग केवल आपके चुने हुए फ़ोल्डरों के लिए करता है।</string>
+    <string name="iptv_drive_folder_access_message">ड्राइव के किसी भी फ़ोल्डर में सहेजने के लिए, Android को इस ऐप के लिए \"All files access\" चालू चाहिए। अगली स्क्रीन पर, NuvioTV Enhanced के लिए \"Allow access to manage all files\" चालू करें, फिर बैक दबाएँ। ऐप इसका उपयोग केवल आपके द्वारा चुने गए रिकॉर्डिंग फ़ोल्डरों के लिए करता है।</string>
+    <string name="iptv_drive_folder_access_message_legacy">किसी ड्राइव पर किसी भी फ़ोल्डर में सहेजने के लिए, Android को इस ऐप के लिए Storage अनुमति चालू चाहिए। अगले स्क्रीन पर Permissions खोलें और NuvioTV Enhanced के लिए Storage चालू करें, फिर बैक दबाएँ। ऐप इसका उपयोग केवल आपके चुने हुए फ़ोल्डरों के लिए करता है।</string>
     <string name="iptv_drive_folder_access_open">सेटिंग्स खोलें</string>
     <string name="iptv_drive_folder_access_missing">इस बॉक्स में \"All files access\" के लिए कोई स्क्रीन नहीं है, इसलिए यहाँ ड्राइव पर फ़ोल्डर नहीं चुना जा सकता।</string>
     <string name="iptv_drive_folder_access_missing_legacy">इस बॉक्स में Storage अनुमति के लिए कोई सेटिंग्स स्क्रीन नहीं है, इसलिए यहाँ ड्राइव पर फ़ोल्डर नहीं चुना जा सकता।</string>

@@ -12,7 +12,7 @@
     <string name="iptv_backup_with_phone">"Cadangkan atau Pulihkan dengan Ponsel"</string>
     <string name="iptv_backup_with_phone_description">"Pindai kode untuk menyimpan file di ponsel, atau mengirimkan file kembali"</string>
     <string name="iptv_backup_save_on_tv">"Simpan Cadangan di TV Ini"</string>
-    <string name="iptv_backup_save_on_tv_description">"Disimpan di Download › Nuvio + IPTV"</string>
+    <string name="iptv_backup_save_on_tv_description">"Disimpan di Download › NuvioTV Enhanced"</string>
     <string name="iptv_backup_restore_on_tv">"Pulihkan dari TV Ini"</string>
     <string name="iptv_backup_restore_on_tv_description">"Cadangan yang tersimpan di TV ini, terbaru dulu"</string>
     <string name="iptv_backup_none_on_tv">"Belum ada cadangan di TV ini. Simpan satu dulu, atau gunakan ponsel."</string>
@@ -25,11 +25,11 @@
     <string name="iptv_backup_restore_confirm_title">"Pulihkan Cadangan Ini?"</string>
     <string name="iptv_backup_restore_confirm_message">"Disimpan %1$s di %2$s. Ini menggantikan pengaturan TV Langsung di TV ini. Dengan Sinkronisasi Penyiapan aktif, TV Anda yang lain juga berubah."</string>
     <string name="iptv_backup_restore_confirm_button">"Pulihkan"</string>
-    <string name="iptv_backup_not_a_backup">"Itu bukan file cadangan Nuvio + IPTV (.nptv)."</string>
+    <string name="iptv_backup_not_a_backup">"Itu bukan file cadangan NuvioTV Enhanced (.nptv)."</string>
     <string name="iptv_backup_private_note">"File cadangan berisi login playlist Anda. Jaga kerahasiaannya."</string>
     <string name="iptv_backup_phone_steps">"1. Sambungkan ponsel ke Wi-Fi yang sama dengan TV ini.\n2. Pindai kode dengan kamera ponsel.\n3. Simpan cadangan, atau pilih file cadangan untuk dikirim ke sini."</string>
     <string name="iptv_backup_phone_check_tv">"Terkirim. Pilih Pulihkan di TV untuk menyelesaikan."</string>
-    <string name="iptv_backup_phone_title">"Cadangan Nuvio + IPTV"</string>
+    <string name="iptv_backup_phone_title">"Cadangan NuvioTV Enhanced"</string>
     <string name="iptv_backup_phone_save_heading">"Simpan cadangan"</string>
     <string name="iptv_backup_phone_save_text">"Menyimpan pengaturan TV Langsung TV ini di ponsel sebagai file .nptv."</string>
     <string name="iptv_backup_phone_save_button">"Simpan file cadangan"</string>
@@ -1063,9 +1063,9 @@
     <string name="iptv_crash_no_details">Tidak ada detail crash yang tersimpan.</string>
     <string name="iptv_crash_title_freeze_recovered">Pembekuan saat memulai film berhasil dipulihkan</string>
     <string name="iptv_crash_title_slow_start">Memulai film lambat</string>
-    <string name="iptv_crash_title_stopped">Nuvio + IPTV berhenti</string>
+    <string name="iptv_crash_title_stopped">NuvioTV Enhanced berhenti</string>
     <string name="iptv_crash_hint_send_report">Untuk mengirim laporan ini: sambungkan ponselmu ke Wi-Fi yang sama dengan TV ini, pindai kode dengan kamera ponsel, ketuk Salin laporan singkat lalu tempel di pesanmu. Tidak ada Wi-Fi? Foto layar ini saja. Gunakan atas/bawah untuk menggulir.</string>
-    <string name="iptv_crash_page_title">Laporan crash Nuvio + IPTV</string>
+    <string name="iptv_crash_page_title">Laporan crash NuvioTV Enhanced</string>
     <string name="iptv_crash_restart_app">Mulai ulang aplikasi</string>
     <string name="iptv_sports_win_label">MENANG</string>
     <string name="iptv_sports_win_chance_short">%1$d%% peluang menang</string>

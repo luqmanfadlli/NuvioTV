@@ -12,7 +12,7 @@
     <string name="iptv_backup_with_phone">"Backup ou restauração pelo celular"</string>
     <string name="iptv_backup_with_phone_description">"Escaneie um código para salvar o arquivo no celular ou enviar um de volta"</string>
     <string name="iptv_backup_save_on_tv">"Salvar um backup nesta TV"</string>
-    <string name="iptv_backup_save_on_tv_description">"Salvo em Downloads › Nuvio + IPTV"</string>
+    <string name="iptv_backup_save_on_tv_description">"Salvo em Downloads › NuvioTV Enhanced"</string>
     <string name="iptv_backup_restore_on_tv">"Restaurar desta TV"</string>
     <string name="iptv_backup_restore_on_tv_description">"Backups salvos nesta TV, o mais recente primeiro"</string>
     <string name="iptv_backup_none_on_tv">"Ainda não há backups nesta TV. Salve um primeiro ou use o celular."</string>
@@ -25,11 +25,11 @@
     <string name="iptv_backup_restore_confirm_title">"Restaurar este backup?"</string>
     <string name="iptv_backup_restore_confirm_message">"Salvo em %1$s no %2$s. Ele substitui a configuração do TV ao vivo desta TV. Com o Sincronização da configuração ligado, suas outras TVs também mudam."</string>
     <string name="iptv_backup_restore_confirm_button">"Restaurar"</string>
-    <string name="iptv_backup_not_a_backup">"Isso não é um arquivo de backup do Nuvio + IPTV (.nptv)."</string>
+    <string name="iptv_backup_not_a_backup">"Isso não é um arquivo de backup do NuvioTV Enhanced (.nptv)."</string>
     <string name="iptv_backup_private_note">"O arquivo de backup contém os logins das suas playlists. Mantenha-o privado."</string>
     <string name="iptv_backup_phone_steps">"1. Conecte o celular ao mesmo Wi-Fi desta TV.\n2. Escaneie o código com a câmera do celular.\n3. Salve o backup ou escolha um arquivo de backup para enviar para cá."</string>
     <string name="iptv_backup_phone_check_tv">"Enviado. Escolha Restaurar na TV para concluir."</string>
-    <string name="iptv_backup_phone_title">"Backup do Nuvio + IPTV"</string>
+    <string name="iptv_backup_phone_title">"Backup do NuvioTV Enhanced"</string>
     <string name="iptv_backup_phone_save_heading">"Salvar um backup"</string>
     <string name="iptv_backup_phone_save_text">"Salva a configuração do TV ao vivo desta TV no seu celular como arquivo .nptv."</string>
     <string name="iptv_backup_phone_save_button">"Salvar arquivo de backup"</string>
@@ -1063,9 +1063,9 @@
     <string name="iptv_crash_no_details">Nenhum detalhe da falha foi salvo.</string>
     <string name="iptv_crash_title_freeze_recovered">Travamento na inicialização do filme recuperado</string>
     <string name="iptv_crash_title_slow_start">Inicialização lenta do filme</string>
-    <string name="iptv_crash_title_stopped">Nuvio + IPTV parou</string>
+    <string name="iptv_crash_title_stopped">NuvioTV Enhanced parou</string>
     <string name="iptv_crash_hint_send_report">Para enviar este relatório: coloque seu celular no mesmo Wi-Fi desta TV, escaneie o código com a câmera do celular, toque em Copiar relatório curto e cole na sua mensagem. Sem Wi-Fi? Tire uma foto desta tela. Use cima/baixo para rolar.</string>
-    <string name="iptv_crash_page_title">Relatório de falha do Nuvio + IPTV</string>
+    <string name="iptv_crash_page_title">Relatório de falha do NuvioTV Enhanced</string>
     <string name="iptv_crash_restart_app">Reiniciar o app</string>
     <string name="iptv_sports_win_label">VITÓRIA</string>
     <string name="iptv_sports_win_chance_short">%1$d%% de vitória</string>

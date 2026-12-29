@@ -14,8 +14,8 @@
     <string name="iptv_drive_folder_up">‹  Nazaj</string>
     <string name="iptv_drive_folder_cant_write">Ta naprava aplikaciji ne dovoli shranjevanja v to mapo. Poskusite z drugo mapo ali drugim pogonom. Pogon NTFS bo morda treba formatirati kot exFAT.</string>
     <string name="iptv_drive_folder_access_title">Dovolite dostop do pogonov</string>
-    <string name="iptv_drive_folder_access_message">Za shranjevanje v katero koli mapo na pogonu mora biti za to aplikacijo v Androidu vklopljen »Dostop do vseh datotek«. Na naslednjem zaslonu za Nuvio + IPTV vklopite »Dovoli upravljanje vseh datotek«, nato pritisnite Nazaj. Aplikacija to uporablja samo za mape posnetkov, ki jih izberete.</string>
-    <string name="iptv_drive_folder_access_message_legacy">Za shranjevanje v katero koli mapo na pogonu mora biti za to aplikacijo vklopljeno dovoljenje za pomnilnik. Na naslednjem zaslonu odprite Dovoljenja in za Nuvio + IPTV vklopite Pomnilnik, nato pritisnite Nazaj. Aplikacija to uporablja samo za mape, ki jih izberete.</string>
+    <string name="iptv_drive_folder_access_message">Za shranjevanje v katero koli mapo na pogonu mora biti za to aplikacijo v Androidu vklopljen »Dostop do vseh datotek«. Na naslednjem zaslonu za NuvioTV Enhanced vklopite »Dovoli upravljanje vseh datotek«, nato pritisnite Nazaj. Aplikacija to uporablja samo za mape posnetkov, ki jih izberete.</string>
+    <string name="iptv_drive_folder_access_message_legacy">Za shranjevanje v katero koli mapo na pogonu mora biti za to aplikacijo vklopljeno dovoljenje za pomnilnik. Na naslednjem zaslonu odprite Dovoljenja in za NuvioTV Enhanced vklopite Pomnilnik, nato pritisnite Nazaj. Aplikacija to uporablja samo za mape, ki jih izberete.</string>
     <string name="iptv_drive_folder_access_open">Odpri nastavitve</string>
     <string name="iptv_drive_folder_access_missing">Ta naprava nima zaslona za »Dostop do vseh datotek«, zato mape na pogonu tu ni mogoče izbrati.</string>
     <string name="iptv_drive_folder_access_missing_legacy">Ta naprava nima zaslona z nastavitvami dovoljenja za pomnilnik, zato mape na pogonu tu ni mogoče izbrati.</string>

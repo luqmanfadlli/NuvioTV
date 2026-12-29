@@ -1,0 +1,116 @@
+name: Build NuvioTV Enhanced
+
+on:
+  push:
+    branches: [dev]
+    paths-ignore: ["**/*.md"]
+  workflow_dispatch:
+    inputs:
+      run_tests:
+        description: "Also run the tracking tests"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: enhanced-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.3"
+          cache-dependency-path: vpn-android/native/go.sum
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Make sure CMake 3.22.1 is installed
+        run: |
+          if [ ! -x "$ANDROID_HOME/cmake/3.22.1/bin/cmake" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "cmake;3.22.1"
+          fi
+
+      - name: Write app keys
+        env:
+          LOCAL_PROPERTIES_BASE64: ${{ secrets.NUVIO_LOCAL_PROPERTIES_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "$LOCAL_PROPERTIES_BASE64" ]; then
+            echo "::error::Add the NUVIO_LOCAL_PROPERTIES_BASE64 secret first (the same one as in NuvioMobile-Enhanced)."
+            exit 1
+          fi
+          printf '%s' "$LOCAL_PROPERTIES_BASE64" | base64 --decode | tr -d '\r' > mobile.properties
+          sed -E '/^[[:space:]]*(sdk\.dir|NUVIO_RELEASE_[A-Z_]*|SENTRY_[A-Z_]*|DOVI_[A-Z_]*|USE_LOCAL_FFMPEG_DECODER)[[:space:]]*=/d' \
+            mobile.properties > local.properties
+          rm mobile.properties
+          {
+            echo
+            grep -q '^[[:space:]]*INTRODB_API_URL[[:space:]]*=[[:space:]]*[^[:space:]]' local.properties \
+              || echo "INTRODB_API_URL=https://api.introdb.app/"
+            echo "DOVI_NATIVE_ENABLED=true"
+            echo "DOVI_EXTRACTOR_HOOK_READY=true"
+            echo "DOVI_ENABLE_REAL_LINK=true"
+            echo "DOVI_LIBDOVI_PREBUILT_ROOT=DV7/libdovi"
+          } > extra.properties
+          cat extra.properties >> local.properties
+          rm extra.properties
+          for key in TRAKT_CLIENT_ID TRAKT_CLIENT_SECRET SIMKL_CLIENT_ID MDBLIST_CLIENT_ID TMDB_API_KEY NUVIO_SUPABASE_URL NUVIO_SUPABASE_ANON_KEY; do
+            grep -qE "^[[:space:]]*$key[[:space:]]*=[[:space:]]*[^[:space:]]" local.properties \
+              || echo "::warning::$key is missing from NUVIO_LOCAL_PROPERTIES_BASE64."
+          done
+          cp local.properties local.dev.properties
+
+      - name: Signing
+        env:
+          LIVETV_KEYSTORE_BASE64: ${{ secrets.LIVETV_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$LIVETV_KEYSTORE_BASE64" ]; then
+            printf '%s' "$LIVETV_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/key.jks"
+          else
+            cp keystore/livetv-fork.jks "$RUNNER_TEMP/key.jks"
+          fi
+          {
+            echo "NUVIO_RELEASE_STORE_FILE=$RUNNER_TEMP/key.jks"
+            echo "NUVIO_RELEASE_KEY_ALIAS=livetv"
+            echo "NUVIO_RELEASE_KEY_PASSWORD=livetvfork"
+            echo "NUVIO_RELEASE_STORE_PASSWORD=livetvfork"
+          } >> "$GITHUB_ENV"
+
+      - name: Build APK
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleFullRelease --build-cache \
+            -PlivetvVersionCode=$((1000000 + GITHUB_RUN_NUMBER)) \
+            -x lintVitalAnalyzeFullRelease -x lintVitalReportFullRelease -x lintVitalFullRelease
+
+      - name: Collect APKs
+        run: |
+          mkdir -p out
+          find app/build/outputs/apk/full/release -name "*.apk" -exec cp {} out/ \;
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NuvioTV-Enhanced-${{ github.run_number }}
+          path: out/*.apk
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Tracking tests
+        if: inputs.run_tests
+        run: |
+          ./gradlew :app:testFullDebugUnitTest \
+            --tests 'com.nuvio.tv.core.tracking.*' --tests 'com.nuvio.tv.data.enhanced.*' \
+            --tests '*TrackingSettingsViewModelTest'

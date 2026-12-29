@@ -14,8 +14,8 @@
     <string name="iptv_drive_folder_up">‹  পিছনে</string>
     <string name="iptv_drive_folder_cant_write">এই বক্স অ্যাপকে এই ফোল্ডারে সেভ করতে দেবে না। অন্য ফোল্ডার, বা অন্য ড্রাইভ চেষ্টা করুন। একটি NTFS ড্রাইভ exFAT হিসেবে ফরম্যাট করা লাগতে পারে।</string>
     <string name="iptv_drive_folder_access_title">ড্রাইভে অ্যাক্সেস অনুমতি দিন</string>
-    <string name="iptv_drive_folder_access_message">ড্রাইভের যেকোনো ফোল্ডারে সেভ করতে, Android-এর জন্য এই অ্যাপে \"All files access\" চালু করা দরকার। পরের স্ক্রিনে, Nuvio + IPTV-এর জন্য \"Allow access to manage all files\" চালু করুন, তারপর Back চাপুন। অ্যাপ এটি শুধু আপনি যে রেকর্ডিং ফোল্ডার বেছে নিন তার জন্যই ব্যবহার করে।</string>
-    <string name="iptv_drive_folder_access_message_legacy">ড্রাইভের যেকোনো ফোল্ডারে সেভ করতে, Android-এর জন্য এই অ্যাপে স্টোরেজ পারমিশন চালু করা দরকার। পরের স্ক্রিনে, Permissions খুলুন এবং Nuvio + IPTV-এর জন্য স্টোরেজ চালু করুন, তারপর Back চাপুন। অ্যাপ এটি শুধু আপনি যে ফোল্ডার বেছে নিন তার জন্যই ব্যবহার করে।</string>
+    <string name="iptv_drive_folder_access_message">ড্রাইভের যেকোনো ফোল্ডারে সেভ করতে, Android-এর জন্য এই অ্যাপে \"All files access\" চালু করা দরকার। পরের স্ক্রিনে, NuvioTV Enhanced-এর জন্য \"Allow access to manage all files\" চালু করুন, তারপর Back চাপুন। অ্যাপ এটি শুধু আপনি যে রেকর্ডিং ফোল্ডার বেছে নিন তার জন্যই ব্যবহার করে।</string>
+    <string name="iptv_drive_folder_access_message_legacy">ড্রাইভের যেকোনো ফোল্ডারে সেভ করতে, Android-এর জন্য এই অ্যাপে স্টোরেজ পারমিশন চালু করা দরকার। পরের স্ক্রিনে, Permissions খুলুন এবং NuvioTV Enhanced-এর জন্য স্টোরেজ চালু করুন, তারপর Back চাপুন। অ্যাপ এটি শুধু আপনি যে ফোল্ডার বেছে নিন তার জন্যই ব্যবহার করে।</string>
     <string name="iptv_drive_folder_access_open">সেটিংস খুলুন</string>
     <string name="iptv_drive_folder_access_missing">এই বক্সে \"All files access\"-এর জন্য কোনো স্ক্রিন নেই, তাই এখানে ড্রাইভে একটি ফোল্ডার বেছে নেওয়া যাবে না।</string>
     <string name="iptv_drive_folder_access_missing_legacy">এই বক্সে স্টোরেজ পারমিশনের জন্য কোনো সেটিংস স্ক্রিন নেই, তাই এখানে ড্রাইভে একটি ফোল্ডার বেছে নেওয়া যাবে না।</string>

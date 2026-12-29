@@ -12,7 +12,7 @@
     <string name="iptv_backup_with_phone">"Zálohovat nebo obnovit telefonem"</string>
     <string name="iptv_backup_with_phone_description">"Naskenujte kód a uložte soubor do telefonu, nebo jej pošlete zpět"</string>
     <string name="iptv_backup_save_on_tv">"Uložit zálohu v této TV"</string>
-    <string name="iptv_backup_save_on_tv_description">"Uloženo v Stažené soubory › Nuvio + IPTV"</string>
+    <string name="iptv_backup_save_on_tv_description">"Uloženo v Stažené soubory › NuvioTV Enhanced"</string>
     <string name="iptv_backup_restore_on_tv">"Obnovit z této TV"</string>
     <string name="iptv_backup_restore_on_tv_description">"Zálohy uložené v této TV, nejnovější první"</string>
     <string name="iptv_backup_none_on_tv">"V této TV zatím nejsou žádné zálohy. Nejprve nějakou uložte, nebo použijte telefon."</string>
@@ -25,11 +25,11 @@
     <string name="iptv_backup_restore_confirm_title">"Obnovit tuto zálohu?"</string>
     <string name="iptv_backup_restore_confirm_message">"Uloženo %1$s na %2$s. Nahradí nastavení Živá TV této televize. Se zapnutou Synchronizací nastavení se změní i vaše další TV."</string>
     <string name="iptv_backup_restore_confirm_button">"Obnovit"</string>
-    <string name="iptv_backup_not_a_backup">"Toto není záložní soubor Nuvio + IPTV (.nptv)."</string>
+    <string name="iptv_backup_not_a_backup">"Toto není záložní soubor NuvioTV Enhanced (.nptv)."</string>
     <string name="iptv_backup_private_note">"Záložní soubor obsahuje přihlášení k playlistům. Uchovejte jej v soukromí."</string>
     <string name="iptv_backup_phone_steps">"1. Připojte telefon ke stejné Wi-Fi jako tuto TV.\n2. Naskenujte kód fotoaparátem telefonu.\n3. Uložte zálohu, nebo vyberte záložní soubor k odeslání sem."</string>
     <string name="iptv_backup_phone_check_tv">"Odesláno. Dokončete volbou Obnovit na televizi."</string>
-    <string name="iptv_backup_phone_title">"Záloha Nuvio + IPTV"</string>
+    <string name="iptv_backup_phone_title">"Záloha NuvioTV Enhanced"</string>
     <string name="iptv_backup_phone_save_heading">"Uložit zálohu"</string>
     <string name="iptv_backup_phone_save_text">"Uloží nastavení Živá TV této televize do telefonu jako soubor .nptv."</string>
     <string name="iptv_backup_phone_save_button">"Uložit záložní soubor"</string>
@@ -1063,9 +1063,9 @@
     <string name="iptv_crash_no_details">Žádné podrobnosti o pádu nebyly uloženy.</string>
     <string name="iptv_crash_title_freeze_recovered">Zamrznutí při spuštění filmu bylo obnoveno</string>
     <string name="iptv_crash_title_slow_start">Pomalé spuštění filmu</string>
-    <string name="iptv_crash_title_stopped">Nuvio + IPTV přestalo pracovat</string>
+    <string name="iptv_crash_title_stopped">NuvioTV Enhanced přestalo pracovat</string>
     <string name="iptv_crash_hint_send_report">Pro odeslání tohoto hlášení: dejte telefon na stejnou Wi-Fi jako tuto TV, naskenujte kód fotoaparátem telefonu, klepněte na Kopírovat krátké hlášení a vložte ho do své zprávy. Bez Wi-Fi? Vyfoťte místo toho tuto obrazovku. Pro posouvání použijte nahoru/dolů.</string>
-    <string name="iptv_crash_page_title">Hlášení o pádu Nuvio + IPTV</string>
+    <string name="iptv_crash_page_title">Hlášení o pádu NuvioTV Enhanced</string>
     <string name="iptv_crash_restart_app">Restartovat aplikaci</string>
     <string name="iptv_sports_win_label">VÝHRA</string>
     <string name="iptv_sports_win_chance_short">%1$d%% výhra</string>

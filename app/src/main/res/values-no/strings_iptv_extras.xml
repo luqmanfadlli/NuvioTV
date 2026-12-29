@@ -12,7 +12,7 @@
     <string name="iptv_backup_with_phone">Sikkerhetskopier eller gjenopprett med telefonen din</string>
     <string name="iptv_backup_with_phone_description">Skann en kode for å lagre filen på telefonen din, eller send en tilbake</string>
     <string name="iptv_backup_save_on_tv">Lagre en sikkerhetskopi på denne TV-en</string>
-    <string name="iptv_backup_save_on_tv_description">Lagret i Nedlastinger › Nuvio + IPTV</string>
+    <string name="iptv_backup_save_on_tv_description">Lagret i Nedlastinger › NuvioTV Enhanced</string>
     <string name="iptv_backup_restore_on_tv">Gjenopprett fra denne TV-en</string>
     <string name="iptv_backup_restore_on_tv_description">Sikkerhetskopier lagret på denne TV-en, nyeste først</string>
     <string name="iptv_backup_none_on_tv">Ingen sikkerhetskopier lagret på denne TV-en ennå. Lagre en først, eller bruk telefonen din.</string>
@@ -25,11 +25,11 @@
     <string name="iptv_backup_restore_confirm_title">Gjenopprette denne sikkerhetskopien?</string>
     <string name="iptv_backup_restore_confirm_message">Lagret %1$s på %2$s. Den erstatter denne TV-ens Direkte-TV-oppsett. Med Synkronisering av oppsett på endres de andre TV-ene dine også.</string>
     <string name="iptv_backup_restore_confirm_button">Gjenopprett</string>
-    <string name="iptv_backup_not_a_backup">Det er ikke en Nuvio + IPTV-sikkerhetskopifil (.nptv).</string>
+    <string name="iptv_backup_not_a_backup">Det er ikke en NuvioTV Enhanced-sikkerhetskopifil (.nptv).</string>
     <string name="iptv_backup_private_note">Sikkerhetskopifilen inneholder påloggingene til spillelistene dine. Hold den privat.</string>
     <string name="iptv_backup_phone_steps">1. Koble telefonen din til samme Wi-Fi som denne TV-en.\n2. Skann koden med telefonens kamera.\n3. Lagre sikkerhetskopien, eller velg en sikkerhetskopifil å sende hit.</string>
     <string name="iptv_backup_phone_check_tv">Sendt. Velg Gjenopprett på TV-en din for å fullføre.</string>
-    <string name="iptv_backup_phone_title">Nuvio + IPTV-sikkerhetskopi</string>
+    <string name="iptv_backup_phone_title">NuvioTV Enhanced-sikkerhetskopi</string>
     <string name="iptv_backup_phone_save_heading">Lagre en sikkerhetskopi</string>
     <string name="iptv_backup_phone_save_text">Lagrer denne TV-ens Direkte-TV-oppsett på telefonen din som en .nptv-fil.</string>
     <string name="iptv_backup_phone_save_button">Lagre sikkerhetskopifil</string>
@@ -1063,9 +1063,9 @@
     <string name="iptv_crash_no_details">Ingen krasjdetaljer ble lagret.</string>
     <string name="iptv_crash_title_freeze_recovered">Frys ved filmoppstart gjenopprettet</string>
     <string name="iptv_crash_title_slow_start">Treg filmoppstart</string>
-    <string name="iptv_crash_title_stopped">Nuvio + IPTV stoppet</string>
+    <string name="iptv_crash_title_stopped">NuvioTV Enhanced stoppet</string>
     <string name="iptv_crash_hint_send_report">For å sende denne rapporten: sett telefonen på samme Wi-Fi som denne TV-en, skann koden med telefonens kamera, trykk Kopier kort rapport og lim den inn i meldingen din. Ingen Wi-Fi? Ta et bilde av denne skjermen i stedet. Bruk opp/ned for å bla.</string>
-    <string name="iptv_crash_page_title">Nuvio + IPTV krasjrapport</string>
+    <string name="iptv_crash_page_title">NuvioTV Enhanced krasjrapport</string>
     <string name="iptv_crash_restart_app">Start appen på nytt</string>
     <string name="iptv_sports_win_label">SEIER</string>
     <string name="iptv_sports_win_chance_short">%1$d%% seier</string>

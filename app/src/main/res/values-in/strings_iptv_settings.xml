@@ -924,8 +924,8 @@
     <string name="iptv_sharing_copy_summary">%1$s. %2$s</string>
     <string name="iptv_vpn_login_saved"> · Login tersimpan</string>
     <string name="iptv_vpn_login_needed"> · Login diperlukan</string>
-    <string name="iptv_icon_show_iptv">Tampilkan \"+ IPTV\" di ikon</string>
-    <string name="iptv_icon_on">Aktif: ikon dan banner Nuvio + IPTV dalam warna pilihanmu</string>
+    <string name="iptv_icon_show_iptv">Tampilkan \"Enhanced\" di ikon</string>
+    <string name="iptv_icon_on">Aktif: ikon dan banner NuvioTV Enhanced dalam warna pilihanmu</string>
     <string name="iptv_icon_off">Mati: ikon asli Nuvio, dalam warna pilihanmu</string>
     <string name="iptv_xtream_backup_hosts">Server cadangan (opsional, dipisahkan koma)</string>
     <string name="iptv_xtream_backup_hosts_error">Masukkan hingga lima alamat server HTTP atau HTTPS tanpa login atau parameter kueri.</string>

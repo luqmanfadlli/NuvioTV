@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_phone_title">"Thêm vào Nuvio + IPTV"</string>
+    <string name="iptv_phone_title">"Thêm vào NuvioTV Enhanced"</string>
     <string name="iptv_phone_connected_to">"Đã kết nối với %1$s"</string>
     <string name="iptv_phone_heading">"Thêm vào TV"</string>
     <string name="iptv_phone_instructions">"Điền thông tin rồi chạm Gửi tới TV. Nó sẽ xuất hiện trên TV ngay."</string>

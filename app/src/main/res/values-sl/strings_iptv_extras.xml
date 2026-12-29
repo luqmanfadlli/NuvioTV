@@ -12,7 +12,7 @@
     <string name="iptv_backup_with_phone">Varnostna kopija ali obnova s telefonom</string>
     <string name="iptv_backup_with_phone_description">Skenirajte kodo, da datoteko shranite na telefon, ali pošljite eno nazaj</string>
     <string name="iptv_backup_save_on_tv">Shranite varnostno kopijo na tem televizorju</string>
-    <string name="iptv_backup_save_on_tv_description">Shranjeno v Downloads › Nuvio + IPTV</string>
+    <string name="iptv_backup_save_on_tv_description">Shranjeno v Downloads › NuvioTV Enhanced</string>
     <string name="iptv_backup_restore_on_tv">Obnovite s tega televizorja</string>
     <string name="iptv_backup_restore_on_tv_description">Varnostne kopije na tem televizorju, najnovejše najprej</string>
     <string name="iptv_backup_none_on_tv">Na tem televizorju še ni varnostnih kopij. Najprej shranite eno ali uporabite telefon.</string>
@@ -25,11 +25,11 @@
     <string name="iptv_backup_restore_confirm_title">Obnoviti to varnostno kopijo?</string>
     <string name="iptv_backup_restore_confirm_message">Shranjeno %1$s na %2$s. Zamenja nastavitev TV v živo tega televizorja. Ob vklopljeni sinhronizaciji nastavitev se spremenijo tudi vaši drugi televizorji.</string>
     <string name="iptv_backup_restore_confirm_button">Obnovite</string>
-    <string name="iptv_backup_not_a_backup">To ni datoteka varnostne kopije Nuvio + IPTV (.nptv).</string>
+    <string name="iptv_backup_not_a_backup">To ni datoteka varnostne kopije NuvioTV Enhanced (.nptv).</string>
     <string name="iptv_backup_private_note">Datoteka varnostne kopije vsebuje prijave vaših seznamov predvajanja. Hranite jo na varnem.</string>
     <string name="iptv_backup_phone_steps">1. Telefon povežite z istim omrežjem Wi-Fi kot ta televizor.\n2. Kodo skenirajte s kamero telefona.\n3. Shranite varnostno kopijo ali izberite datoteko varnostne kopije za pošiljanje sem.</string>
     <string name="iptv_backup_phone_check_tv">Poslano. Za zaključek na televizorju izberite »Obnovite«.</string>
-    <string name="iptv_backup_phone_title">Varnostna kopija Nuvio + IPTV</string>
+    <string name="iptv_backup_phone_title">Varnostna kopija NuvioTV Enhanced</string>
     <string name="iptv_backup_phone_save_heading">Shranite varnostno kopijo</string>
     <string name="iptv_backup_phone_save_text">Shrani nastavitev TV v živo tega televizorja na vaš telefon kot datoteko .nptv.</string>
     <string name="iptv_backup_phone_save_button">Shranite datoteko varnostne kopije</string>
@@ -1063,9 +1063,9 @@
     <string name="iptv_crash_no_details">Podrobnosti o zrušitvi niso bile shranjene.</string>
     <string name="iptv_crash_title_freeze_recovered">Zamrznitev ob zagonu filma odpravljena</string>
     <string name="iptv_crash_title_slow_start">Počasen zagon filma</string>
-    <string name="iptv_crash_title_stopped">Nuvio + IPTV se je ustavil</string>
+    <string name="iptv_crash_title_stopped">NuvioTV Enhanced se je ustavil</string>
     <string name="iptv_crash_hint_send_report">Za pošiljanje tega poročila: povežite telefon na isto Wi-Fi omrežje kot ta televizor, skenirajte kodo s kamero telefona, tapnite Kopiraj kratko poročilo in ga prilepite v svoje sporočilo. Ni Wi-Fi-ja? Raje fotografirajte ta zaslon. Za pomikanje uporabite gor/dol.</string>
-    <string name="iptv_crash_page_title">Poročilo o zrušitvi Nuvio + IPTV</string>
+    <string name="iptv_crash_page_title">Poročilo o zrušitvi NuvioTV Enhanced</string>
     <string name="iptv_crash_restart_app">Znova zaženi aplikacijo</string>
     <string name="iptv_sports_win_label">ZMAGA</string>
     <string name="iptv_sports_win_chance_short">%1$d%% zmaga</string>

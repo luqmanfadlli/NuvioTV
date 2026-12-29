@@ -14,7 +14,7 @@
     <string name="iptv_drive_folder_up">"‹  戻る"</string>
     <string name="iptv_drive_folder_cant_write">"この端末ではこのフォルダに保存できません。別のフォルダか別のドライブを試してください。NTFS のドライブは exFAT でのフォーマットが必要な場合があります。"</string>
     <string name="iptv_drive_folder_access_title">"ドライブへのアクセスを許可"</string>
-    <string name="iptv_drive_folder_access_message">"ドライブ上の任意のフォルダに保存するには、このアプリの「全ファイルへのアクセス」を Android でオンにする必要があります。次の画面で Nuvio + IPTV の「すべてのファイルの管理を許可」をオンにして、戻るを押してください。アプリは選んだ録画フォルダにだけ使います。"</string>
+    <string name="iptv_drive_folder_access_message">"ドライブ上の任意のフォルダに保存するには、このアプリの「全ファイルへのアクセス」を Android でオンにする必要があります。次の画面で NuvioTV Enhanced の「すべてのファイルの管理を許可」をオンにして、戻るを押してください。アプリは選んだ録画フォルダにだけ使います。"</string>
     <string name="iptv_drive_folder_access_open">"設定を開く"</string>
     <string name="iptv_drive_folder_access_missing">"この端末には「全ファイルへのアクセス」の画面がないため、ここではドライブ上のフォルダを選べません。"</string>
     <string name="iptv_drive_folder_unsupported">"ドライブ上のフォルダを選ぶには Android 11 以降が必要です。この端末では、Android がアプリにフォルダを割り当てたドライブなら、リストから録画先にできます。"</string>
@@ -47,7 +47,7 @@
     <string name="iptv_move_into_app_folder">"アプリ専用フォルダへ"</string>
     <string name="iptv_move_new_ones_go_here">"新しい録画の保存先"</string>
     <string name="iptv_move_now_on">"現在 %1$s に保存中。"</string>
-    <string name="iptv_drive_folder_access_message_legacy">ドライブ上のフォルダーへ保存するには、このアプリのストレージ権限をオンにする必要があります。次の画面で「権限」を開き、Nuvio + IPTV の「ストレージ」をオンにして、戻るを押してください。アプリは選んだフォルダーにのみ使用します。</string>
+    <string name="iptv_drive_folder_access_message_legacy">ドライブ上のフォルダーへ保存するには、このアプリのストレージ権限をオンにする必要があります。次の画面で「権限」を開き、NuvioTV Enhanced の「ストレージ」をオンにして、戻るを押してください。アプリは選んだフォルダーにのみ使用します。</string>
     <string name="iptv_drive_folder_access_missing_legacy">この端末にはストレージ権限の設定画面がないため、ドライブ上のフォルダーはここでは選べません。</string>
     <string name="iptv_place_network_use">ネットワークフォルダーを使用</string>
     <string name="iptv_place_network_use_note">"新しい録画の保存先: %1$s"</string>

@@ -927,8 +927,8 @@
     <string name="iptv_sharing_copy_summary">%1$s. %2$s</string>
     <string name="iptv_vpn_login_saved"> · Přihlášení uloženo</string>
     <string name="iptv_vpn_login_needed"> · Je potřeba přihlášení</string>
-    <string name="iptv_icon_show_iptv">Zobrazit „+ IPTV“ na ikoně</string>
-    <string name="iptv_icon_on">Zapnuto: ikona a banner Nuvio + IPTV ve vámi zvolené barvě</string>
+    <string name="iptv_icon_show_iptv">Zobrazit „Enhanced“ na ikoně</string>
+    <string name="iptv_icon_on">Zapnuto: ikona a banner NuvioTV Enhanced ve vámi zvolené barvě</string>
     <string name="iptv_icon_off">Vypnuto: původní ikony Nuvio, ve vámi zvolené barvě</string>
     <string name="iptv_xtream_backup_hosts">Záložní servery (volitelné, oddělené čárkou)</string>
     <string name="iptv_xtream_backup_hosts_error">Zadejte až pět adres serverů HTTP nebo HTTPS bez přihlašovacích údajů a parametrů dotazu.</string>

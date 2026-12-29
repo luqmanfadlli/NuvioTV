@@ -925,8 +925,8 @@
     <string name="iptv_sharing_copy_summary">%1$s. %2$s</string>
     <string name="iptv_vpn_login_saved"> · Giriş kaydedildi</string>
     <string name="iptv_vpn_login_needed"> · Giriş gerekli</string>
-    <string name="iptv_icon_show_iptv">Simge üzerinde \"+ IPTV\" göster</string>
-    <string name="iptv_icon_on">Açık: seçtiğin renkte Nuvio + IPTV simgesi ve başlığı</string>
+    <string name="iptv_icon_show_iptv">Simge üzerinde \"Enhanced\" göster</string>
+    <string name="iptv_icon_on">Açık: seçtiğin renkte NuvioTV Enhanced simgesi ve başlığı</string>
     <string name="iptv_icon_off">Kapalı: seçtiğin renkte Nuvio\'nun orijinal simgeleri</string>
     <string name="iptv_xtream_backup_hosts">Yedek sunucular (isteğe bağlı, virgülle ayrılmış)</string>
     <string name="iptv_xtream_backup_hosts_error">Giriş bilgisi veya sorgu parametresi olmadan en fazla beş HTTP ya da HTTPS sunucu adresi girin.</string>

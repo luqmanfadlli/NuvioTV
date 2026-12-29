@@ -517,7 +517,7 @@ private class OpeningSession(
             val hasSong = place.malId?.let { library.database.songs(it) }?.openings(place.episode).orEmpty().isNotEmpty()
             val print = heard?.takeIf { opening != null && it.hasSureOpening && (!hasSong || it.isNewSong) }?.let(OpeningContribution::print)
             val finding = OpeningContribution(
-                app = "Nuvio + IPTV ${BuildConfig.VERSION_NAME}", show = place.show, season = place.season, episode = place.episode,
+                app = "NuvioTV Enhanced ${BuildConfig.VERSION_NAME}", show = place.show, season = place.season, episode = place.episode,
                 ids = ids(place), title = title, size = size, duration = duration, nameHash = nameHash,
                 audioLanguage = language, opening = opening, ending = ending, olaf = print,
             )

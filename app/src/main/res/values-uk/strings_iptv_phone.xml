@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_phone_title">"Додати в Nuvio + IPTV"</string>
+    <string name="iptv_phone_title">"Додати в NuvioTV Enhanced"</string>
     <string name="iptv_phone_connected_to">"Під’єднано до %1$s"</string>
     <string name="iptv_phone_heading">"Додати на телевізор"</string>
     <string name="iptv_phone_instructions">"Заповніть і натисніть «Надіслати на ТБ». Усе одразу з’явиться на телевізорі."</string>

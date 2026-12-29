@@ -59,6 +59,7 @@ import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -883,13 +884,14 @@ internal fun SettingsActionRow(
     titleTrailingIconTint: Color = NuvioTheme.colors.TextPrimary,
     leadingIcon: ImageVector? = null,
     @RawRes leadingRawIconRes: Int? = null,
+    leadingArtwork: Painter? = null,
     leadingArtworkSize: Dp = NuvioTheme.spacing.xl,
     valueColor: Color = NuvioTheme.colors.TextSecondary,
     /** The stored choices this row stands for, space separated: it gets the "Applies to" button. */
     choice: String? = null
 ) {
     if (choice != null) {
-        ChoiceRow(title, *choice.split(' ').toTypedArray(), enabled = enabled) { SettingsActionRow(title = title, subtitle = subtitle, value = value, onClick = onClick, modifier = modifier, onFocused = onFocused, enabled = enabled, trailingIcon = trailingIcon, titleTrailingIcon = titleTrailingIcon, titleTrailingIconTint = titleTrailingIconTint, leadingIcon = leadingIcon, leadingRawIconRes = leadingRawIconRes, leadingArtworkSize = leadingArtworkSize, valueColor = valueColor) }
+        ChoiceRow(title, *choice.split(' ').toTypedArray(), enabled = enabled) { SettingsActionRow(title = title, subtitle = subtitle, value = value, onClick = onClick, modifier = modifier, onFocused = onFocused, enabled = enabled, trailingIcon = trailingIcon, titleTrailingIcon = titleTrailingIcon, titleTrailingIconTint = titleTrailingIconTint, leadingIcon = leadingIcon, leadingRawIconRes = leadingRawIconRes, leadingArtwork = leadingArtwork, leadingArtworkSize = leadingArtworkSize, valueColor = valueColor) }
         return
     }
     val contentAlpha = if (enabled) 1f else 0.4f
@@ -922,12 +924,13 @@ internal fun SettingsActionRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 62.dp)
-                .padding(horizontal = if (leadingIcon == null && leadingRawIconRes == null) settingsRowSidePadding() else 18.dp, vertical = NuvioTheme.spacing.md),
+                .padding(horizontal = if (leadingIcon == null && leadingRawIconRes == null && leadingArtwork == null) settingsRowSidePadding() else 18.dp, vertical = NuvioTheme.spacing.md),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (leadingRawIconRes != null) {
+            val artwork = leadingArtwork ?: leadingRawIconRes?.let { rememberRawSvgPainter(it, leadingArtworkSize) }
+            if (artwork != null) {
                 Image(
-                    painter = rememberRawSvgPainter(leadingRawIconRes, leadingArtworkSize),
+                    painter = artwork,
                     contentDescription = null,
                     modifier = Modifier
                         .size(leadingArtworkSize)

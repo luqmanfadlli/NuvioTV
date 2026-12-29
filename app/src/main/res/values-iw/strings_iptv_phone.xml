@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_phone_title">"הוספה ל-Nuvio + IPTV"</string>
+    <string name="iptv_phone_title">"הוספה ל-NuvioTV Enhanced"</string>
     <string name="iptv_phone_connected_to">"מחובר אל %1$s"</string>
     <string name="iptv_phone_heading">"הוספה לטלוויזיה"</string>
     <string name="iptv_phone_instructions">"ממלאים כאן ומקישים על שליחה לטלוויזיה. זה מופיע בטלוויזיה מיד."</string>

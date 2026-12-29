@@ -2,6 +2,7 @@ package com.nuvio.tv.ui.screens.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nuvio.tv.core.di.EnhancedTrackersModule
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.core.tracking.TrackingProviderId
 import com.nuvio.tv.core.tracking.TrackingRefreshIntent
@@ -116,6 +117,7 @@ class TrackingSettingsViewModel @Inject constructor(
     traktAuthDataStore: TraktAuthDataStore,
     private val simklAuthRepository: SimklAuthRepository,
     mdbListAuth: MdbListAuthStore,
+    enhancedTrackers: EnhancedTrackersModule.Trackers,
     profiles: ProfileManager
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(TrackingSettingsUiState())
@@ -132,12 +134,15 @@ class TrackingSettingsViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            val connected = combine(traktAuthDataStore.state, simklAuthRepository.state, mdbListAuth.state, profiles.activeProfileId) { trakt, simkl, mdblist, profileId ->
+            val ownConnected = combine(traktAuthDataStore.state, simklAuthRepository.state, mdbListAuth.state, profiles.activeProfileId) { trakt, simkl, mdblist, profileId ->
                 if (mdblist.scope.profileId != profileId) null else buildSet<TrackingProviderId> {
                     if (trakt.isAuthenticated) add(TrackingProviderId.TRAKT)
                     if (simkl.isAuthenticated) add(TrackingProviderId.SIMKL)
                     if (mdblist.isAuthenticated) add(TrackingProviderId.MDBLIST)
                 }
+            }
+            val connected = combine(ownConnected, enhancedTrackers.connected(profiles.activeProfileId)) { own, enhanced ->
+                if (own == null || enhanced == null) null else own + enhanced
             }
             val simklPreferences = combine(
                 settingsDataStore.simklAnimeIdPreference,
@@ -169,7 +174,8 @@ class TrackingSettingsViewModel @Inject constructor(
                 )
             }.collect { state ->
                 _uiState.value = state
-                if (state.isReady && mdbListAuth.scope().profileId == profiles.activeProfileId.value) {
+                val profileId = profiles.activeProfileId.value
+                if (state.isReady && mdbListAuth.scope().profileId == profileId && enhancedTrackers.isReadyFor(profileId)) {
                     sourceController.reconcileConnectedProviders(state.connectedProviderIds)
                 }
             }

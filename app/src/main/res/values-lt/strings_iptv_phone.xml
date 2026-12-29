@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_phone_title">Pridėti į Nuvio + IPTV</string>
+    <string name="iptv_phone_title">Pridėti į NuvioTV Enhanced</string>
     <string name="iptv_phone_connected_to">Prijungta prie %1$s</string>
     <string name="iptv_phone_heading">Pridėti į televizorių</string>
     <string name="iptv_phone_instructions">Užpildykite ir bakstelėkite „Siųsti į televizorių“. Tai iš karto pasirodys jūsų televizoriuje.</string>

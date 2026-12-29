@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_phone_title">Shto te Nuvio + IPTV</string>
+    <string name="iptv_phone_title">Shto te NuvioTV Enhanced</string>
     <string name="iptv_phone_connected_to">E lidhur me %1$s</string>
     <string name="iptv_phone_heading">Shto në televizorin tënd</string>
     <string name="iptv_phone_instructions">Plotësoje këtë dhe prek Dërgo te televizori. Shfaqet menjëherë në televizorin tënd.</string>

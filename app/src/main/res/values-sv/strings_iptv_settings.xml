@@ -922,8 +922,8 @@
     <string name="iptv_sharing_copy_summary">%1$s. %2$s</string>
     <string name="iptv_vpn_login_saved"> · Inloggning sparad</string>
     <string name="iptv_vpn_login_needed"> · Inloggning behövs</string>
-    <string name="iptv_icon_show_iptv">Visa \"+ IPTV\" på ikonen</string>
-    <string name="iptv_icon_on">På: Nuvio + IPTV-ikonen och bannern i din valda färg</string>
+    <string name="iptv_icon_show_iptv">Visa \"Enhanced\" på ikonen</string>
+    <string name="iptv_icon_on">På: NuvioTV Enhanced-ikonen och bannern i din valda färg</string>
     <string name="iptv_icon_off">Av: Nuvios originalikoner, i din valda färg</string>
     <string name="iptv_xtream_backup_hosts">Reservservrar (valfritt, kommaseparerade)</string>
     <string name="iptv_xtream_backup_hosts_error">Ange upp till fem HTTP- eller HTTPS-serveradresser utan inloggning eller frågeparametrar.</string>

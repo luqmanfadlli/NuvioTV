@@ -926,8 +926,8 @@
     <string name="iptv_sharing_copy_summary">%1$s. %2$s</string>
     <string name="iptv_vpn_login_saved"> · Accesso salvato</string>
     <string name="iptv_vpn_login_needed"> · Accesso necessario</string>
-    <string name="iptv_icon_show_iptv">Mostra \"+ IPTV\" sull\'icona</string>
-    <string name="iptv_icon_on">Attivo: l\'icona e il banner di Nuvio + IPTV nel colore che hai scelto</string>
+    <string name="iptv_icon_show_iptv">Mostra \"Enhanced\" sull\'icona</string>
+    <string name="iptv_icon_on">Attivo: l\'icona e il banner di NuvioTV Enhanced nel colore che hai scelto</string>
     <string name="iptv_icon_off">Disattivato: le icone originali di Nuvio, nel colore che hai scelto</string>
     <string name="iptv_xtream_backup_hosts">Server di riserva (facoltativo, separati da virgole)</string>
     <string name="iptv_xtream_backup_hosts_error">Inserisci fino a cinque indirizzi server HTTP o HTTPS senza credenziali né parametri di query.</string>

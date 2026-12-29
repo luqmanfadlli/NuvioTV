@@ -8,6 +8,9 @@ val WatchProgressSource.providerId: TrackingProviderId?
         WatchProgressSource.TRAKT -> TrackingProviderId.TRAKT
         WatchProgressSource.SIMKL -> TrackingProviderId.SIMKL
         WatchProgressSource.MDBLIST -> TrackingProviderId.MDBLIST
+        WatchProgressSource.ANILIST -> TrackingProviderId.ANILIST
+        WatchProgressSource.WETRAKR -> TrackingProviderId.WETRAKR
+        WatchProgressSource.PUBLICMETADB -> TrackingProviderId.PUBLICMETADB
         WatchProgressSource.NUVIO_SYNC -> null
     }
 
@@ -17,6 +20,9 @@ val LibrarySourceMode.providerId: TrackingProviderId?
         LibrarySourceMode.TRAKT -> TrackingProviderId.TRAKT
         LibrarySourceMode.SIMKL -> TrackingProviderId.SIMKL
         LibrarySourceMode.MDBLIST -> TrackingProviderId.MDBLIST
+        LibrarySourceMode.ANILIST -> TrackingProviderId.ANILIST
+        LibrarySourceMode.WETRAKR -> TrackingProviderId.WETRAKR
+        LibrarySourceMode.PUBLICMETADB -> TrackingProviderId.PUBLICMETADB
     }
 
 fun effectiveWatchProgressSource(
@@ -61,6 +67,9 @@ fun availableWatchProgressSources(
     if (TrackingProviderId.TRAKT in connectedProviderIds) add(WatchProgressSource.TRAKT)
     if (TrackingProviderId.SIMKL in connectedProviderIds) add(WatchProgressSource.SIMKL)
     if (TrackingProviderId.MDBLIST in connectedProviderIds) add(WatchProgressSource.MDBLIST)
+    if (TrackingProviderId.ANILIST in connectedProviderIds) add(WatchProgressSource.ANILIST)
+    if (TrackingProviderId.WETRAKR in connectedProviderIds) add(WatchProgressSource.WETRAKR)
+    if (TrackingProviderId.PUBLICMETADB in connectedProviderIds) add(WatchProgressSource.PUBLICMETADB)
 }
 
 fun availableLibrarySourceModes(
@@ -70,4 +79,7 @@ fun availableLibrarySourceModes(
     if (TrackingProviderId.TRAKT in connectedProviderIds) add(LibrarySourceMode.TRAKT)
     if (TrackingProviderId.SIMKL in connectedProviderIds) add(LibrarySourceMode.SIMKL)
     if (TrackingProviderId.MDBLIST in connectedProviderIds) add(LibrarySourceMode.MDBLIST)
+    if (TrackingProviderId.ANILIST in connectedProviderIds) add(LibrarySourceMode.ANILIST)
+    if (TrackingProviderId.WETRAKR in connectedProviderIds) add(LibrarySourceMode.WETRAKR)
+    if (TrackingProviderId.PUBLICMETADB in connectedProviderIds) add(LibrarySourceMode.PUBLICMETADB)
 }

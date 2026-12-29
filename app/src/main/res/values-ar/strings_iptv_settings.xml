@@ -929,8 +929,8 @@
     <string name="iptv_sharing_copy_summary">%1$s. %2$s</string>
     <string name="iptv_vpn_login_saved"> · تم حفظ تسجيل الدخول</string>
     <string name="iptv_vpn_login_needed"> · تسجيل الدخول مطلوب</string>
-    <string name="iptv_icon_show_iptv">إظهار «+ IPTV» على الأيقونة</string>
-    <string name="iptv_icon_on">مفعّل: أيقونة ولافتة Nuvio + IPTV بلونك المختار</string>
+    <string name="iptv_icon_show_iptv">إظهار «Enhanced» على الأيقونة</string>
+    <string name="iptv_icon_on">مفعّل: أيقونة ولافتة NuvioTV Enhanced بلونك المختار</string>
     <string name="iptv_icon_off">متوقف: أيقونات Nuvio الأصلية، بلونك المختار</string>
     <string name="iptv_xtream_backup_hosts">خوادم احتياطية (اختياري، مفصولة بفواصل)</string>
     <string name="iptv_xtream_backup_hosts_error">أدخل حتى خمسة عناوين خوادم HTTP أو HTTPS بدون بيانات دخول أو معلمات استعلام.</string>

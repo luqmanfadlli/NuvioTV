@@ -14,8 +14,8 @@
     <string name="iptv_drive_folder_up">‹  Tilbage</string>
     <string name="iptv_drive_folder_cant_write">Denne boks lader ikke appen gemme i denne mappe. Prøv en anden mappe eller et andet drev. Et NTFS-drev skal muligvis formateres som exFAT.</string>
     <string name="iptv_drive_folder_access_title">Tillad adgang til drev</string>
-    <string name="iptv_drive_folder_access_message">For at gemme i en mappe på et drev skal Android have \"All files access\" slået til for denne app. På næste skærm skal du slå \"Allow access to manage all files\" til for Nuvio + IPTV og derefter trykke Tilbage. Appen bruger det kun til de optagelsesmapper, du vælger.</string>
-    <string name="iptv_drive_folder_access_message_legacy">For at gemme i en mappe på et drev skal Android have tilladelsen Lagring slået til for denne app. På næste skærm skal du åbne Tilladelser og slå Lagring til for Nuvio + IPTV og derefter trykke Tilbage. Appen bruger det kun til de mapper, du vælger.</string>
+    <string name="iptv_drive_folder_access_message">For at gemme i en mappe på et drev skal Android have \"All files access\" slået til for denne app. På næste skærm skal du slå \"Allow access to manage all files\" til for NuvioTV Enhanced og derefter trykke Tilbage. Appen bruger det kun til de optagelsesmapper, du vælger.</string>
+    <string name="iptv_drive_folder_access_message_legacy">For at gemme i en mappe på et drev skal Android have tilladelsen Lagring slået til for denne app. På næste skærm skal du åbne Tilladelser og slå Lagring til for NuvioTV Enhanced og derefter trykke Tilbage. Appen bruger det kun til de mapper, du vælger.</string>
     <string name="iptv_drive_folder_access_open">Åbn indstillinger</string>
     <string name="iptv_drive_folder_access_missing">Denne boks har ingen skærm til \"All files access\", så en mappe på et drev kan ikke vælges her.</string>
     <string name="iptv_drive_folder_access_missing_legacy">Denne boks har ingen indstillingsskærm til tilladelsen Lagring, så en mappe på et drev kan ikke vælges her.</string>

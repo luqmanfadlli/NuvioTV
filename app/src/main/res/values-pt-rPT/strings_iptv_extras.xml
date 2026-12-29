@@ -12,7 +12,7 @@
     <string name="iptv_backup_with_phone">Faça cópia de segurança ou restaure com o seu telemóvel</string>
     <string name="iptv_backup_with_phone_description">Leia um código para guardar o ficheiro no seu telemóvel ou enviar um de volta</string>
     <string name="iptv_backup_save_on_tv">Guardar uma cópia de segurança nesta TV</string>
-    <string name="iptv_backup_save_on_tv_description">Guardado em Transferências › Nuvio + IPTV</string>
+    <string name="iptv_backup_save_on_tv_description">Guardado em Transferências › NuvioTV Enhanced</string>
     <string name="iptv_backup_restore_on_tv">Restaurar a partir desta TV</string>
     <string name="iptv_backup_restore_on_tv_description">Cópias de segurança guardadas nesta TV, mais recentes primeiro</string>
     <string name="iptv_backup_none_on_tv">Ainda não há cópias de segurança guardadas nesta TV. Guarde uma primeiro ou utilize o seu telemóvel.</string>
@@ -25,11 +25,11 @@
     <string name="iptv_backup_restore_confirm_title">Restaurar esta cópia de segurança?</string>
     <string name="iptv_backup_restore_confirm_message">Guardado %1$s em %2$s. Substitui a configuração de TV em direto desta TV. Com o Sincronização de Configuração ligado, as suas outras TVs também mudam.</string>
     <string name="iptv_backup_restore_confirm_button">Restaurar</string>
-    <string name="iptv_backup_not_a_backup">Esse não é um ficheiro de cópia de segurança do Nuvio + IPTV (.nptv).</string>
+    <string name="iptv_backup_not_a_backup">Esse não é um ficheiro de cópia de segurança do NuvioTV Enhanced (.nptv).</string>
     <string name="iptv_backup_private_note">O ficheiro de cópia de segurança contém os inícios de sessão das suas playlists. Mantenha-o privado.</string>
     <string name="iptv_backup_phone_steps">1. Coloque o seu telemóvel na mesma rede Wi-Fi que esta TV.\n2. Leia o código com a câmara do seu telemóvel.\n3. Guarde a cópia de segurança ou escolha um ficheiro de cópia de segurança para enviar para aqui.</string>
     <string name="iptv_backup_phone_check_tv">Enviado. Escolha Restaurar na sua TV para terminar.</string>
-    <string name="iptv_backup_phone_title">Cópia de segurança do Nuvio + IPTV</string>
+    <string name="iptv_backup_phone_title">Cópia de segurança do NuvioTV Enhanced</string>
     <string name="iptv_backup_phone_save_heading">Guardar uma cópia de segurança</string>
     <string name="iptv_backup_phone_save_text">Guarda a configuração de TV em direto desta TV no seu telemóvel como ficheiro .nptv.</string>
     <string name="iptv_backup_phone_save_button">Guardar ficheiro de cópia de segurança</string>
@@ -1063,9 +1063,9 @@
     <string name="iptv_crash_no_details">Não foram guardados detalhes da falha.</string>
     <string name="iptv_crash_title_freeze_recovered">Bloqueio no arranque do filme recuperado</string>
     <string name="iptv_crash_title_slow_start">Arranque lento do filme</string>
-    <string name="iptv_crash_title_stopped">Nuvio + IPTV parou</string>
+    <string name="iptv_crash_title_stopped">NuvioTV Enhanced parou</string>
     <string name="iptv_crash_hint_send_report">Para enviar este relatório: ponha o telemóvel na mesma rede Wi-Fi desta TV, leia o código com a câmara do telemóvel, toque em Copiar relatório curto e cole-o na sua mensagem. Sem Wi-Fi? Tire uma fotografia deste ecrã. Use cima/baixo para percorrer.</string>
-    <string name="iptv_crash_page_title">Relatório de falha do Nuvio + IPTV</string>
+    <string name="iptv_crash_page_title">Relatório de falha do NuvioTV Enhanced</string>
     <string name="iptv_crash_restart_app">Reiniciar a app</string>
     <string name="iptv_sports_win_label">VITÓRIA</string>
     <string name="iptv_sports_win_chance_short">%1$d%% de vitória</string>

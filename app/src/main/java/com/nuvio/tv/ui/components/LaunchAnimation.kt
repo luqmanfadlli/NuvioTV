@@ -70,7 +70,7 @@ private val OpeningSize = 220.dp
 private val WordmarkSize = 352.dp
 private val SpinnerOffset = 96.dp
 private const val OPENING_HOLD_MS = 350L
-private const val WORDMARK_REVEAL = 0.42f
+private const val WORDMARK_REVEAL = 60f / 102f
 
 internal class LaunchAnimationState(@param:RawRes val resource: Int, @param:DrawableRes val icon: Int) {
     val windowEntered = CompletableDeferred<Unit>()

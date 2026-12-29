@@ -12,7 +12,7 @@
     <string name="iptv_backup_with_phone">Biztonsági mentés vagy visszaállítás a telefonoddal</string>
     <string name="iptv_backup_with_phone_description">Olvass be egy kódot, hogy a fájlt a telefonodon mentsd, vagy küldj vissza egyet</string>
     <string name="iptv_backup_save_on_tv">Biztonsági mentés mentése ezen a TV-n</string>
-    <string name="iptv_backup_save_on_tv_description">Mentve ide: Letöltések › Nuvio + IPTV</string>
+    <string name="iptv_backup_save_on_tv_description">Mentve ide: Letöltések › NuvioTV Enhanced</string>
     <string name="iptv_backup_restore_on_tv">Visszaállítás erről a TV-ről</string>
     <string name="iptv_backup_restore_on_tv_description">Ezen a TV-n mentett biztonsági mentések, legújabb elöl</string>
     <string name="iptv_backup_none_on_tv">Még nincsenek biztonsági mentések ezen a TV-n. Ments el egyet előbb, vagy használd a telefonodat.</string>
@@ -25,11 +25,11 @@
     <string name="iptv_backup_restore_confirm_title">Visszaállítod ezt a biztonsági mentést?</string>
     <string name="iptv_backup_restore_confirm_message">Mentve: %1$s, %2$s. Ez lecseréli ennek a TV-nek a Élő TV beállításait. Bekapcsolt Beállítások szinkronizálása mellett a többi TV-d is megváltozik.</string>
     <string name="iptv_backup_restore_confirm_button">Visszaállítás</string>
-    <string name="iptv_backup_not_a_backup">Ez nem Nuvio + IPTV biztonsági mentési fájl (.nptv).</string>
+    <string name="iptv_backup_not_a_backup">Ez nem NuvioTV Enhanced biztonsági mentési fájl (.nptv).</string>
     <string name="iptv_backup_private_note">A biztonsági mentési fájl tartalmazza a lejátszási listáid bejelentkezéseit. Tartsd privátban.</string>
     <string name="iptv_backup_phone_steps">1. Tedd a telefonodat ugyanarra a Wi-Fi-re, mint ez a TV.\n2. Olvasd be a kódot a telefonod kamerájával.\n3. Mentsd el a biztonsági mentést, vagy válassz ki egy biztonsági mentési fájlt, hogy ide küldhesd.</string>
     <string name="iptv_backup_phone_check_tv">Elküldve. Válaszd a Visszaállítást a TV-den a befejezéshez.</string>
-    <string name="iptv_backup_phone_title">Nuvio + IPTV biztonsági mentés</string>
+    <string name="iptv_backup_phone_title">NuvioTV Enhanced biztonsági mentés</string>
     <string name="iptv_backup_phone_save_heading">Biztonsági mentés mentése</string>
     <string name="iptv_backup_phone_save_text">Elmenti ennek a TV-nek a Élő TV beállításait a telefonodra .nptv fájlként.</string>
     <string name="iptv_backup_phone_save_button">Biztonsági mentési fájl mentése</string>
@@ -1063,9 +1063,9 @@
     <string name="iptv_crash_no_details">Nem mentődtek összeomlási részletek.</string>
     <string name="iptv_crash_title_freeze_recovered">Filmindítási lefagyás helyreállítva</string>
     <string name="iptv_crash_title_slow_start">Lassú filmindítás</string>
-    <string name="iptv_crash_title_stopped">A Nuvio + IPTV leállt</string>
+    <string name="iptv_crash_title_stopped">A NuvioTV Enhanced leállt</string>
     <string name="iptv_crash_hint_send_report">A jelentés elküldéséhez: tedd a telefonodat ugyanarra a Wi-Fi-re, mint ezt a tévét, olvasd be a kódot a telefon kamerájával, koppints a Rövid jelentés másolása lehetőségre, és illeszd be az üzenetedbe. Nincs Wi-Fi? Készíts inkább egy fotót erről a képernyőről. Görgetéshez használd a fel/le gombot.</string>
-    <string name="iptv_crash_page_title">Nuvio + IPTV összeomlási jelentés</string>
+    <string name="iptv_crash_page_title">NuvioTV Enhanced összeomlási jelentés</string>
     <string name="iptv_crash_restart_app">App újraindítása</string>
     <string name="iptv_sports_win_label">GYŐZELEM</string>
     <string name="iptv_sports_win_chance_short">%1$d%% győzelem</string>

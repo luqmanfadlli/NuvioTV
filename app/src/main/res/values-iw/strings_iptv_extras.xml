@@ -12,7 +12,7 @@
     <string name="iptv_backup_with_phone">"גיבוי או שחזור עם הטלפון"</string>
     <string name="iptv_backup_with_phone_description">"סרקו קוד כדי לשמור את הקובץ בטלפון או לשלוח קובץ בחזרה"</string>
     <string name="iptv_backup_save_on_tv">"שמירת גיבוי בטלוויזיה הזו"</string>
-    <string name="iptv_backup_save_on_tv_description">"נשמר בהורדות › Nuvio + IPTV"</string>
+    <string name="iptv_backup_save_on_tv_description">"נשמר בהורדות › NuvioTV Enhanced"</string>
     <string name="iptv_backup_restore_on_tv">"שחזור מהטלוויזיה הזו"</string>
     <string name="iptv_backup_restore_on_tv_description">"גיבויים שנשמרו בטלוויזיה הזו, החדש ביותר קודם"</string>
     <string name="iptv_backup_none_on_tv">"אין עדיין גיבויים בטלוויזיה הזו. שמרו גיבוי קודם או השתמשו בטלפון."</string>
@@ -25,11 +25,11 @@
     <string name="iptv_backup_restore_confirm_title">"לשחזר את הגיבוי הזה?"</string>
     <string name="iptv_backup_restore_confirm_message">"נשמר ב-%1$s במכשיר %2$s. הוא יחליף את הגדרות טלוויזיה בשידור חי בטלוויזיה הזו. כש-סנכרון ההגדרה פועל, גם הטלוויזיות האחרות ישתנו."</string>
     <string name="iptv_backup_restore_confirm_button">"שחזור"</string>
-    <string name="iptv_backup_not_a_backup">"זה לא קובץ גיבוי של Nuvio + IPTV ‏(‎.nptv)."</string>
+    <string name="iptv_backup_not_a_backup">"זה לא קובץ גיבוי של NuvioTV Enhanced ‏(‎.nptv)."</string>
     <string name="iptv_backup_private_note">"קובץ הגיבוי מכיל את פרטי הכניסה לפלייליסטים. שמרו אותו בפרטיות."</string>
     <string name="iptv_backup_phone_steps">"1. חברו את הטלפון לאותה רשת Wi-Fi של הטלוויזיה.\n2. סרקו את הקוד במצלמת הטלפון.\n3. שמרו את הגיבוי או בחרו קובץ גיבוי לשליחה לכאן."</string>
     <string name="iptv_backup_phone_check_tv">"נשלח. בחרו \"שחזור\" בטלוויזיה כדי לסיים."</string>
-    <string name="iptv_backup_phone_title">"גיבוי Nuvio + IPTV"</string>
+    <string name="iptv_backup_phone_title">"גיבוי NuvioTV Enhanced"</string>
     <string name="iptv_backup_phone_save_heading">"שמירת גיבוי"</string>
     <string name="iptv_backup_phone_save_text">"שומר את הגדרות טלוויזיה בשידור חי של הטלוויזיה בטלפון כקובץ ‎.nptv."</string>
     <string name="iptv_backup_phone_save_button">"שמירת קובץ הגיבוי"</string>
@@ -1063,9 +1063,9 @@
     <string name="iptv_crash_no_details">לא נשמרו פרטי קריסה.</string>
     <string name="iptv_crash_title_freeze_recovered">קפיאת הפעלת סרט שוחזרה</string>
     <string name="iptv_crash_title_slow_start">הפעלת סרט איטית</string>
-    <string name="iptv_crash_title_stopped">Nuvio + IPTV נעצר</string>
+    <string name="iptv_crash_title_stopped">NuvioTV Enhanced נעצר</string>
     <string name="iptv_crash_hint_send_report">כדי לשלוח את הדוח הזה: שימו את הטלפון על אותו Wi-Fi כמו הטלוויזיה הזו, סרקו את הקוד עם מצלמת הטלפון, הקישו על העתקת דוח קצר והדביקו אותו בהודעה. אין Wi-Fi? צלמו את המסך הזה במקום. השתמשו למעלה/למטה כדי לגלול.</string>
-    <string name="iptv_crash_page_title">דוח קריסה של Nuvio + IPTV</string>
+    <string name="iptv_crash_page_title">דוח קריסה של NuvioTV Enhanced</string>
     <string name="iptv_crash_restart_app">הפעלה מחדש של האפליקציה</string>
     <string name="iptv_sports_win_label">ניצחון</string>
     <string name="iptv_sports_win_chance_short">%1$d%% ניצחון</string>

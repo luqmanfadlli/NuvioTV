@@ -12,7 +12,7 @@
     <string name="iptv_backup_with_phone">আপনার ফোন দিয়ে ব্যাকআপ বা রিস্টোর করুন</string>
     <string name="iptv_backup_with_phone_description">ফাইলটি আপনার ফোনে সেভ করতে একটি কোড স্ক্যান করুন, বা একটি ফিরিয়ে পাঠান</string>
     <string name="iptv_backup_save_on_tv">এই টিভিতে একটি ব্যাকআপ সেভ করুন</string>
-    <string name="iptv_backup_save_on_tv_description">Downloads › Nuvio + IPTV-তে সেভ করা হয়েছে</string>
+    <string name="iptv_backup_save_on_tv_description">Downloads › NuvioTV Enhanced-তে সেভ করা হয়েছে</string>
     <string name="iptv_backup_restore_on_tv">এই টিভি থেকে রিস্টোর করুন</string>
     <string name="iptv_backup_restore_on_tv_description">এই টিভিতে সেভ করা ব্যাকআপ, নতুন প্রথমে</string>
     <string name="iptv_backup_none_on_tv">এই টিভিতে এখনো কোনো ব্যাকআপ সেভ করা নেই। প্রথমে একটি সেভ করুন, বা আপনার ফোন ব্যবহার করুন।</string>
@@ -25,11 +25,11 @@
     <string name="iptv_backup_restore_confirm_title">এই ব্যাকআপ রিস্টোর করবেন?</string>
     <string name="iptv_backup_restore_confirm_message">%1$s %2$s-এ সেভ করা হয়েছে। এটি এই টিভি\'র লাইভ টিভি সেটআপ বদলে দেয়। সেটআপ সিঙ্ক চালু থাকলে, আপনার অন্য টিভিও বদলে যাবে।</string>
     <string name="iptv_backup_restore_confirm_button">রিস্টোর করুন</string>
-    <string name="iptv_backup_not_a_backup">এটি একটি Nuvio + IPTV ব্যাকআপ ফাইল (.nptv) নয়।</string>
+    <string name="iptv_backup_not_a_backup">এটি একটি NuvioTV Enhanced ব্যাকআপ ফাইল (.nptv) নয়।</string>
     <string name="iptv_backup_private_note">ব্যাকআপ ফাইলে আপনার প্লেলিস্ট লগিন আছে। এটি প্রাইভেট রাখুন।</string>
     <string name="iptv_backup_phone_steps">১. আপনার ফোন এই টিভির মতো একই Wi-Fi-তে রাখুন।\n২. ফোন\'এর ক্যামেরা দিয়ে কোডটি স্ক্যান করুন।\n৩. ব্যাকআপ সেভ করুন, বা এখানে পাঠানোর জন্য একটি ব্যাকআপ ফাইল বেছে নিন।</string>
     <string name="iptv_backup_phone_check_tv">পাঠানো হয়েছে। শেষ করতে আপনার টিভিতে রিস্টোর বেছে নিন।</string>
-    <string name="iptv_backup_phone_title">Nuvio + IPTV ব্যাকআপ</string>
+    <string name="iptv_backup_phone_title">NuvioTV Enhanced ব্যাকআপ</string>
     <string name="iptv_backup_phone_save_heading">একটি ব্যাকআপ সেভ করুন</string>
     <string name="iptv_backup_phone_save_text">এই টিভি\'র লাইভ টিভি সেটআপ আপনার ফোনে একটি .nptv ফাইল হিসেবে সেভ করে।</string>
     <string name="iptv_backup_phone_save_button">ব্যাকআপ ফাইল সেভ করুন</string>
@@ -1063,9 +1063,9 @@
     <string name="iptv_crash_no_details">ক্র্যাশের কোনো বিবরণ সেভ হয়নি।</string>
     <string name="iptv_crash_title_freeze_recovered">মুভি শুরুতে আটকে যাওয়া থেকে ফেরা হয়েছে</string>
     <string name="iptv_crash_title_slow_start">মুভি ধীরে শুরু হচ্ছে</string>
-    <string name="iptv_crash_title_stopped">Nuvio + IPTV বন্ধ হয়ে গেছে</string>
+    <string name="iptv_crash_title_stopped">NuvioTV Enhanced বন্ধ হয়ে গেছে</string>
     <string name="iptv_crash_hint_send_report">এই রিপোর্ট পাঠাতে: আপনার ফোনকে এই টিভির মতো একই Wi-Fi-তে রাখুন, আপনার ফোনের ক্যামেরা দিয়ে কোডটি স্ক্যান করুন, সংক্ষিপ্ত রিপোর্ট কপি করুন-এ ট্যাপ করে আপনার বার্তায় পেস্ট করুন। Wi-Fi নেই? বরং এই স্ক্রিনের একটি ছবি তুলুন। স্ক্রল করতে উপরে/নিচে ব্যবহার করুন।</string>
-    <string name="iptv_crash_page_title">Nuvio + IPTV ক্র্যাশ রিপোর্ট</string>
+    <string name="iptv_crash_page_title">NuvioTV Enhanced ক্র্যাশ রিপোর্ট</string>
     <string name="iptv_crash_restart_app">অ্যাপ আবার চালু করুন</string>
     <string name="iptv_sports_win_label">জয়</string>
     <string name="iptv_sports_win_chance_short">%1$d%% জেতার সম্ভাবনা</string>

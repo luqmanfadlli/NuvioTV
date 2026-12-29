@@ -922,8 +922,8 @@
     <string name="iptv_sharing_copy_summary">%1$s। %2$s</string>
     <string name="iptv_vpn_login_saved"> · লগিন সেভ হয়েছে</string>
     <string name="iptv_vpn_login_needed"> · লগিন দরকার</string>
-    <string name="iptv_icon_show_iptv">আইকনে \"+ IPTV\" দেখান</string>
-    <string name="iptv_icon_on">চালু: আপনার বেছে নেওয়া রঙে Nuvio + IPTV আইকন ও ব্যানার</string>
+    <string name="iptv_icon_show_iptv">আইকনে \"Enhanced\" দেখান</string>
+    <string name="iptv_icon_on">চালু: আপনার বেছে নেওয়া রঙে NuvioTV Enhanced আইকন ও ব্যানার</string>
     <string name="iptv_icon_off">বন্ধ: আপনার বেছে নেওয়া রঙে Nuvio-র আসল আইকন</string>
     <string name="iptv_xtream_backup_hosts">ব্যাকআপ সার্ভার (ঐচ্ছিক, কমা দিয়ে আলাদা)</string>
     <string name="iptv_xtream_backup_hosts_error">লগইন বা কোয়েরি প্যারামিটার ছাড়া সর্বোচ্চ পাঁচটি HTTP বা HTTPS সার্ভার ঠিকানা লিখুন।</string>

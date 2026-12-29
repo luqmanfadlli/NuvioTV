@@ -14,7 +14,7 @@
     <string name="iptv_drive_folder_up">"‹  Geri"</string>
     <string name="iptv_drive_folder_cant_write">"Bu kutu uygulamanın bu klasöre kaydetmesine izin vermiyor. Başka bir klasör ya da başka bir sürücü dene. NTFS bir sürücünün exFAT olarak biçimlendirilmesi gerekebilir."</string>
     <string name="iptv_drive_folder_access_title">"Sürücülere erişime izin ver"</string>
-    <string name="iptv_drive_folder_access_message">"Bir sürücüdeki herhangi bir klasöre kaydetmek için Android'in bu uygulama için \"Tüm dosyalara erişim\"i açması gerekir. Sonraki ekranda Nuvio + IPTV için \"Tüm dosyaları yönetme erişimine izin ver\"i aç, sonra Geri'ye bas. Uygulama bunu yalnızca seçtiğin kayıt klasörleri için kullanır."</string>
+    <string name="iptv_drive_folder_access_message">"Bir sürücüdeki herhangi bir klasöre kaydetmek için Android'in bu uygulama için \"Tüm dosyalara erişim\"i açması gerekir. Sonraki ekranda NuvioTV Enhanced için \"Tüm dosyaları yönetme erişimine izin ver\"i aç, sonra Geri'ye bas. Uygulama bunu yalnızca seçtiğin kayıt klasörleri için kullanır."</string>
     <string name="iptv_drive_folder_access_open">"Ayarları aç"</string>
     <string name="iptv_drive_folder_access_missing">"Bu kutuda \"Tüm dosyalara erişim\" ekranı yok, bu yüzden burada bir sürücüde klasör seçilemez."</string>
     <string name="iptv_drive_folder_unsupported">"Bir sürücüde klasör seçmek Android 11 veya daha yenisini gerektirir. Bu kutuda kayıtlar, Android uygulamaya bir klasör verdiğinde listedeki bir sürücüye gidebilir."</string>
@@ -47,7 +47,7 @@
     <string name="iptv_move_into_app_folder">"Uygulamanın kendi klasörüne"</string>
     <string name="iptv_move_new_ones_go_here">"Yeniler nereye gider"</string>
     <string name="iptv_move_now_on">"Artık %1$s üzerinde."</string>
-    <string name="iptv_drive_folder_access_message_legacy">Bir sürücüdeki herhangi bir klasöre kaydetmek için Android\'in bu uygulama için Depolama izninin açık olması gerekir. Sonraki ekranda İzinler\'i aç ve Nuvio + IPTV için Depolama\'yı aç, sonra Geri\'ye bas. Uygulama bunu yalnızca seçtiğin klasörler için kullanır.</string>
+    <string name="iptv_drive_folder_access_message_legacy">Bir sürücüdeki herhangi bir klasöre kaydetmek için Android\'in bu uygulama için Depolama izninin açık olması gerekir. Sonraki ekranda İzinler\'i aç ve NuvioTV Enhanced için Depolama\'yı aç, sonra Geri\'ye bas. Uygulama bunu yalnızca seçtiğin klasörler için kullanır.</string>
     <string name="iptv_drive_folder_access_missing_legacy">Bu cihazda Depolama izni için ayarlar ekranı yok, bu yüzden burada bir sürücüdeki klasör seçilemez.</string>
     <string name="iptv_place_network_use">Ağ Klasörünü Kullan</string>
     <string name="iptv_place_network_use_note">"Yeni kayıtlar şuraya gider: %1$s"</string>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_phone_title">Dodaj v Nuvio + IPTV</string>
+    <string name="iptv_phone_title">Dodaj v NuvioTV Enhanced</string>
     <string name="iptv_phone_connected_to">Povezano z %1$s</string>
     <string name="iptv_phone_heading">Dodajte na svoj televizor</string>
     <string name="iptv_phone_instructions">Izpolnite in tapnite Pošlji na TV. Na televizorju se prikaže takoj.</string>

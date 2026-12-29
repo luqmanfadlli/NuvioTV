@@ -14,7 +14,7 @@
     <string name="iptv_drive_folder_up">"‹  Quay lại"</string>
     <string name="iptv_drive_folder_cant_write">"Hộp này không cho ứng dụng lưu vào thư mục này. Hãy thử thư mục khác hoặc ổ khác. Ổ NTFS có thể cần định dạng lại thành exFAT."</string>
     <string name="iptv_drive_folder_access_title">"Cho phép truy cập ổ đĩa"</string>
-    <string name="iptv_drive_folder_access_message">"Để lưu vào bất kỳ thư mục nào trên ổ, Android cần bật \"Quyền truy cập mọi tệp\" cho ứng dụng này. Ở màn hình tiếp theo, bật \"Cho phép quyền quản lý tất cả các tệp\" cho Nuvio + IPTV, rồi nhấn Quay lại. Ứng dụng chỉ dùng quyền này cho các thư mục ghi bạn chọn."</string>
+    <string name="iptv_drive_folder_access_message">"Để lưu vào bất kỳ thư mục nào trên ổ, Android cần bật \"Quyền truy cập mọi tệp\" cho ứng dụng này. Ở màn hình tiếp theo, bật \"Cho phép quyền quản lý tất cả các tệp\" cho NuvioTV Enhanced, rồi nhấn Quay lại. Ứng dụng chỉ dùng quyền này cho các thư mục ghi bạn chọn."</string>
     <string name="iptv_drive_folder_access_open">"Mở Cài đặt"</string>
     <string name="iptv_drive_folder_access_missing">"Hộp này không có màn hình \"Quyền truy cập mọi tệp\", nên không thể chọn thư mục trên ổ ở đây."</string>
     <string name="iptv_drive_folder_unsupported">"Chọn thư mục trên ổ cần Android 11 trở lên. Trên hộp này, bản ghi có thể lưu vào ổ trong danh sách khi Android cấp cho ứng dụng một thư mục trên đó."</string>
@@ -47,7 +47,7 @@
     <string name="iptv_move_into_app_folder">"Vào thư mục riêng của ứng dụng"</string>
     <string name="iptv_move_new_ones_go_here">"Nơi lưu bản mới"</string>
     <string name="iptv_move_now_on">"Giờ lưu trên %1$s."</string>
-    <string name="iptv_drive_folder_access_message_legacy">Để lưu vào bất kỳ thư mục nào trên ổ đĩa, Android cần quyền Lưu trữ được bật cho ứng dụng này. Ở màn hình tiếp theo, mở Quyền và bật Lưu trữ cho Nuvio + IPTV, rồi nhấn Quay lại. Ứng dụng chỉ dùng quyền này cho các thư mục bạn chọn.</string>
+    <string name="iptv_drive_folder_access_message_legacy">Để lưu vào bất kỳ thư mục nào trên ổ đĩa, Android cần quyền Lưu trữ được bật cho ứng dụng này. Ở màn hình tiếp theo, mở Quyền và bật Lưu trữ cho NuvioTV Enhanced, rồi nhấn Quay lại. Ứng dụng chỉ dùng quyền này cho các thư mục bạn chọn.</string>
     <string name="iptv_drive_folder_access_missing_legacy">Thiết bị này không có màn hình cài đặt cho quyền Lưu trữ, nên không thể chọn thư mục trên ổ đĩa tại đây.</string>
     <string name="iptv_place_network_use">Dùng Thư mục mạng</string>
     <string name="iptv_place_network_use_note">"Bản ghi mới lưu vào %1$s"</string>

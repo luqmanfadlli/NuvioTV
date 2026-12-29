@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_phone_title">"إضافة إلى Nuvio + IPTV"</string>
+    <string name="iptv_phone_title">"إضافة إلى NuvioTV Enhanced"</string>
     <string name="iptv_phone_connected_to">"متصل بـ %1$s"</string>
     <string name="iptv_phone_heading">"أضف إلى التلفاز"</string>
     <string name="iptv_phone_instructions">"املأ هذا واضغط إرسال إلى التلفاز. سيظهر على التلفاز فورًا."</string>

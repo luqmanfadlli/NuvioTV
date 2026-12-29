@@ -14,7 +14,7 @@
     <string name="iptv_drive_folder_up">"‹  返回"</string>
     <string name="iptv_drive_folder_cant_write">"這台盒子不允許應用程式儲存到此資料夾。請換一個資料夾或磁碟。NTFS 磁碟可能需要格式化為 exFAT。"</string>
     <string name="iptv_drive_folder_access_title">"允許存取磁碟"</string>
-    <string name="iptv_drive_folder_access_message">"要儲存到磁碟上的任意資料夾，Android 需要為本應用程式開啟“所有檔案存取權”。在下一個畫面為 Nuvio + IPTV 開啟“允許管理所有檔案”，然後按返回。應用程式只把它用於你選擇的錄製資料夾。"</string>
+    <string name="iptv_drive_folder_access_message">"要儲存到磁碟上的任意資料夾，Android 需要為本應用程式開啟“所有檔案存取權”。在下一個畫面為 NuvioTV Enhanced 開啟“允許管理所有檔案”，然後按返回。應用程式只把它用於你選擇的錄製資料夾。"</string>
     <string name="iptv_drive_folder_access_open">"開啟設定"</string>
     <string name="iptv_drive_folder_access_missing">"這台盒子沒有“所有檔案存取權”畫面，因此無法在這裡選擇磁碟上的資料夾。"</string>
     <string name="iptv_drive_folder_unsupported">"選擇磁碟上的資料夾需要 Android 11 或更高版本。在這台盒子上，只要 Android 為應用程式在磁碟上提供了資料夾，錄製就能儲存到清單中的磁碟。"</string>
@@ -47,7 +47,7 @@
     <string name="iptv_move_into_app_folder">"移到應用程式專屬資料夾"</string>
     <string name="iptv_move_new_ones_go_here">"新錄製儲存位置"</string>
     <string name="iptv_move_now_on">"現在儲存在 %1$s。"</string>
-    <string name="iptv_drive_folder_access_message_legacy">要儲存到磁碟上的任意資料夾，Android 需要為此應用程式開啟儲存權限。在下一個螢幕上，開啟“權限”併為 Nuvio + IPTV 開啟“儲存”，然後按返回鍵。應用程式僅將其用於你選擇的資料夾。</string>
+    <string name="iptv_drive_folder_access_message_legacy">要儲存到磁碟上的任意資料夾，Android 需要為此應用程式開啟儲存權限。在下一個螢幕上，開啟“權限”併為 NuvioTV Enhanced 開啟“儲存”，然後按返回鍵。應用程式僅將其用於你選擇的資料夾。</string>
     <string name="iptv_drive_folder_access_missing_legacy">此盒子沒有儲存權限的設定螢幕，因此無法在此選擇磁碟上的資料夾。</string>
     <string name="iptv_place_network_use">使用網路資料夾</string>
     <string name="iptv_place_network_use_note">"新錄製儲存到 %1$s"</string>

@@ -13,6 +13,8 @@ import java.util.UUID
  */
 class SeekrKeyServer private constructor(
     private val context: Context,
+    private val label: Int,
+    private val parse: (String?) -> String?,
     private val onKey: (String) -> Unit,
     port: Int,
 ) : NanoHTTPD(port) {
@@ -27,7 +29,7 @@ class SeekrKeyServer private constructor(
         val form = HashMap<String, String>()
         runCatching { session.parseBody(form) }
         @Suppress("DEPRECATION")
-        val key = seekrKey(session.parms["key"]) ?: return page(R.string.iptv_seekr_page_invalid)
+        val key = parse(session.parms["key"]) ?: return page(R.string.iptv_seekr_page_invalid)
         onKey(key)
         return page(R.string.iptv_seekr_page_saved)
     }
@@ -39,21 +41,29 @@ class SeekrKeyServer private constructor(
         "text/html; charset=utf-8",
         """<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${text(R.string.iptv_seekr_page_label)}</title>
+<title>${text(label)}</title>
 <style>body{font-family:sans-serif;background:#0e1218;color:#fff;margin:24px;text-align:start}
 input,button{box-sizing:border-box;width:100%;font-size:18px;padding:14px;margin-top:12px;border-radius:8px;border:0}</style></head>
-<body><h2>${text(R.string.iptv_seekr_page_label)}</h2>
+<body><h2>${text(label)}</h2>
 ${message?.let { "<p>${text(it)}</p>" }.orEmpty()}
 <form method="post" action="$path"><input name="key" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button type="submit">${text(R.string.action_save)}</button></form></body></html>""",
     )
 
     companion object {
-        /** Null when no port could be opened. [context] is the one whose language the page uses. */
-        fun start(context: Context, onKey: (String) -> Unit): SeekrKeyServer? {
+        /**
+         * Null when no port could be opened. [context] is the one whose language the page uses.
+         * Another service's key can use the page too, with its own [label] and [parse].
+         */
+        fun start(
+            context: Context,
+            label: Int = R.string.iptv_seekr_page_label,
+            parse: (String?) -> String? = ::seekrKey,
+            onKey: (String) -> Unit
+        ): SeekrKeyServer? {
             for (port in 8130 until 8140) {
                 try {
-                    return SeekrKeyServer(context, onKey, port).apply { start(SOCKET_READ_TIMEOUT, false) }
+                    return SeekrKeyServer(context, label, parse, onKey, port).apply { start(SOCKET_READ_TIMEOUT, false) }
                 } catch (_: Exception) {
                 }
             }

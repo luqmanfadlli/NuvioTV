@@ -366,6 +366,9 @@ fun LibraryScreen(
                         uiState.sourceMode == LibrarySourceMode.TRAKT -> "TRAKT"
                         uiState.sourceMode == LibrarySourceMode.SIMKL -> "SIMKL"
                         uiState.sourceMode == LibrarySourceMode.MDBLIST -> "MDBLIST"
+                        uiState.sourceMode == LibrarySourceMode.ANILIST -> "ANILIST"
+                        uiState.sourceMode == LibrarySourceMode.WETRAKR -> "WETRAKR"
+                        uiState.sourceMode == LibrarySourceMode.PUBLICMETADB -> "PUBLICMETADB"
                         uiState.isNuvioAccount -> "NUVIO"
                         else -> stringResource(R.string.library_source_local)
                     },
@@ -493,6 +496,7 @@ fun LibraryScreen(
                         uiState.sourceMode == LibrarySourceMode.SIMKL && !uiState.isSourceAvailable -> stringResource(R.string.library_empty_simkl_not_auth_subtitle)
                         uiState.sourceMode == LibrarySourceMode.TRAKT || uiState.sourceMode == LibrarySourceMode.MDBLIST -> stringResource(R.string.library_empty_trakt_hint)
                         uiState.sourceMode == LibrarySourceMode.SIMKL -> stringResource(R.string.library_empty_simkl_hint)
+                        uiState.sourceMode != LibrarySourceMode.LOCAL -> stringResource(R.string.library_empty_enhanced_hint)
                         else -> stringResource(R.string.library_empty_local_hint)
                     }
                     EmptyScreenState(

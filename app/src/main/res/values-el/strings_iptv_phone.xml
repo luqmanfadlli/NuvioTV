@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_phone_title">Προσθήκη στο Nuvio + IPTV</string>
+    <string name="iptv_phone_title">Προσθήκη στο NuvioTV Enhanced</string>
     <string name="iptv_phone_connected_to">Συνδέθηκε σε %1$s</string>
     <string name="iptv_phone_heading">Προσθήκη στην τηλεόρασή σας</string>
     <string name="iptv_phone_instructions">Συμπληρώστε το και πατήστε Αποστολή στην TV. Εμφανίζεται αμέσως στην TV σας.</string>

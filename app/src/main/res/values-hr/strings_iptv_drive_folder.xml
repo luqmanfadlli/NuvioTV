@@ -14,8 +14,8 @@
     <string name="iptv_drive_folder_up">‹  Natrag</string>
     <string name="iptv_drive_folder_cant_write">Ovaj uređaj ne dopušta aplikaciji spremanje u ovu mapu. Pokušaj drugu mapu ili drugi pogon. Pogon NTFS možda treba formatirati kao exFAT.</string>
     <string name="iptv_drive_folder_access_title">Dopusti pristup pogonima</string>
-    <string name="iptv_drive_folder_access_message">Za spremanje u bilo koju mapu na pogonu, Androidu treba uključeni \"Pristup svim datotekama\" za ovu aplikaciju. Na sljedećem zaslonu uključi \"Dopusti pristup za upravljanje svim datotekama\" za Nuvio + IPTV, zatim pritisni Natrag. Aplikacija to koristi samo za mape snimaka koje odabereš.</string>
-    <string name="iptv_drive_folder_access_message_legacy">Za spremanje u bilo koju mapu na pogonu, Androidu treba uključeno dopuštenje za pohranu za ovu aplikaciju. Na sljedećem zaslonu otvori Dopuštenja i uključi Pohrana za Nuvio + IPTV, zatim pritisni Natrag. Aplikacija to koristi samo za mape koje odabereš.</string>
+    <string name="iptv_drive_folder_access_message">Za spremanje u bilo koju mapu na pogonu, Androidu treba uključeni \"Pristup svim datotekama\" za ovu aplikaciju. Na sljedećem zaslonu uključi \"Dopusti pristup za upravljanje svim datotekama\" za NuvioTV Enhanced, zatim pritisni Natrag. Aplikacija to koristi samo za mape snimaka koje odabereš.</string>
+    <string name="iptv_drive_folder_access_message_legacy">Za spremanje u bilo koju mapu na pogonu, Androidu treba uključeno dopuštenje za pohranu za ovu aplikaciju. Na sljedećem zaslonu otvori Dopuštenja i uključi Pohrana za NuvioTV Enhanced, zatim pritisni Natrag. Aplikacija to koristi samo za mape koje odabereš.</string>
     <string name="iptv_drive_folder_access_open">Otvori postavke</string>
     <string name="iptv_drive_folder_access_missing">Ovaj uređaj nema zaslon za \"Pristup svim datotekama\", pa se mapa na pogonu ovdje ne može odabrati.</string>
     <string name="iptv_drive_folder_access_missing_legacy">Ovaj uređaj nema zaslon postavki za dopuštenje za pohranu, pa se mapa na pogonu ovdje ne može odabrati.</string>

@@ -924,8 +924,8 @@
     <string name="iptv_sharing_copy_summary">%1$s。%2$s</string>
     <string name="iptv_vpn_login_saved"> · ログイン済み</string>
     <string name="iptv_vpn_login_needed"> · ログインが必要</string>
-    <string name="iptv_icon_show_iptv">アイコンに「+ IPTV」を表示</string>
-    <string name="iptv_icon_on">オン：選んだ色でNuvio + IPTVのアイコンとバナー</string>
+    <string name="iptv_icon_show_iptv">アイコンに「Enhanced」を表示</string>
+    <string name="iptv_icon_on">オン：選んだ色でNuvioTV Enhancedのアイコンとバナー</string>
     <string name="iptv_icon_off">オフ：選んだ色でNuvioの元のアイコン</string>
     <string name="iptv_xtream_backup_hosts">バックアップサーバー（任意、カンマ区切り）</string>
     <string name="iptv_xtream_backup_hosts_error">ログイン情報やクエリパラメータを含まない HTTP または HTTPS のサーバーアドレスを最大5つまで入力してください。</string>

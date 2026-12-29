@@ -924,8 +924,8 @@
     <string name="iptv_sharing_copy_summary">%1$s. %2$s</string>
     <string name="iptv_vpn_login_saved"> · Prisijungimas išsaugotas</string>
     <string name="iptv_vpn_login_needed"> · Reikia prisijungti</string>
-    <string name="iptv_icon_show_iptv">Rodyti „+ IPTV“ piktogramoje</string>
-    <string name="iptv_icon_on">Įjungta: Nuvio + IPTV piktograma ir antraštė jūsų pasirinkta spalva</string>
+    <string name="iptv_icon_show_iptv">Rodyti „Enhanced“ piktogramoje</string>
+    <string name="iptv_icon_on">Įjungta: NuvioTV Enhanced piktograma ir antraštė jūsų pasirinkta spalva</string>
     <string name="iptv_icon_off">Išjungta: originalios Nuvio piktogramos jūsų pasirinkta spalva</string>
     <string name="iptv_xtream_backup_hosts">Atsarginiai serveriai (neprivaloma, atskirti kableliais)</string>
     <string name="iptv_xtream_backup_hosts_error">Įveskite iki penkių HTTP arba HTTPS serverių adresų be prisijungimo duomenų ar užklausos parametrų.</string>

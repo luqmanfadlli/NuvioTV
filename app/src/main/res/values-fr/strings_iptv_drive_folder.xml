@@ -14,7 +14,7 @@
     <string name="iptv_drive_folder_up">"‹  Retour"</string>
     <string name="iptv_drive_folder_cant_write">"Ce boîtier ne permet pas à l’application d’enregistrer dans ce dossier. Essayez un autre dossier ou un autre disque. Un disque NTFS devra peut-être être formaté en exFAT."</string>
     <string name="iptv_drive_folder_access_title">"Autoriser l’accès aux disques"</string>
-    <string name="iptv_drive_folder_access_message">"Pour enregistrer dans n’importe quel dossier d’un disque, Android doit activer « Accès à tous les fichiers » pour cette application. Sur l’écran suivant, activez « Autoriser l’accès pour gérer tous les fichiers » pour Nuvio + IPTV, puis appuyez sur Retour. L’application ne s’en sert que pour les dossiers d’enregistrement que vous choisissez."</string>
+    <string name="iptv_drive_folder_access_message">"Pour enregistrer dans n’importe quel dossier d’un disque, Android doit activer « Accès à tous les fichiers » pour cette application. Sur l’écran suivant, activez « Autoriser l’accès pour gérer tous les fichiers » pour NuvioTV Enhanced, puis appuyez sur Retour. L’application ne s’en sert que pour les dossiers d’enregistrement que vous choisissez."</string>
     <string name="iptv_drive_folder_access_open">"Ouvrir les paramètres"</string>
     <string name="iptv_drive_folder_access_missing">"Ce boîtier n’a pas d’écran « Accès à tous les fichiers », un dossier sur un disque ne peut donc pas être choisi ici."</string>
     <string name="iptv_drive_folder_unsupported">"Choisir un dossier sur un disque nécessite Android 11 ou plus récent. Sur ce boîtier, les enregistrements peuvent aller sur un disque de la liste quand Android donne à l’application un dossier dessus."</string>
@@ -47,7 +47,7 @@
     <string name="iptv_move_into_app_folder">"Dans le dossier propre à l’application"</string>
     <string name="iptv_move_new_ones_go_here">"Destination des nouveaux"</string>
     <string name="iptv_move_now_on">"Maintenant sur %1$s."</string>
-    <string name="iptv_drive_folder_access_message_legacy">Pour enregistrer dans n’importe quel dossier d’un disque, Android a besoin que l’autorisation Stockage soit activée pour cette application. Sur l’écran suivant, ouvrez Autorisations et activez Stockage pour Nuvio + IPTV, puis appuyez sur Retour. L’application ne l’utilise que pour les dossiers que vous choisissez.</string>
+    <string name="iptv_drive_folder_access_message_legacy">Pour enregistrer dans n’importe quel dossier d’un disque, Android a besoin que l’autorisation Stockage soit activée pour cette application. Sur l’écran suivant, ouvrez Autorisations et activez Stockage pour NuvioTV Enhanced, puis appuyez sur Retour. L’application ne l’utilise que pour les dossiers que vous choisissez.</string>
     <string name="iptv_drive_folder_access_missing_legacy">Ce boîtier n’a pas d’écran de paramètres pour l’autorisation Stockage, donc un dossier sur un disque ne peut pas être choisi ici.</string>
     <string name="iptv_place_network_use">Utiliser le dossier réseau</string>
     <string name="iptv_place_network_use_note">"Les nouveaux enregistrements vont dans %1$s"</string>

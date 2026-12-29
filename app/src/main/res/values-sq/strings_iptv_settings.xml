@@ -922,8 +922,8 @@
     <string name="iptv_sharing_copy_summary">%1$s. %2$s</string>
     <string name="iptv_vpn_login_saved"> · Hyrja u ruajt</string>
     <string name="iptv_vpn_login_needed"> · Nevojitet hyrja</string>
-    <string name="iptv_icon_show_iptv">Shfaq \"+ IPTV\" te ikona</string>
-    <string name="iptv_icon_on">Ndezur: ikona dhe banderola Nuvio + IPTV në ngjyrën tuaj të zgjedhur</string>
+    <string name="iptv_icon_show_iptv">Shfaq \"Enhanced\" te ikona</string>
+    <string name="iptv_icon_on">Ndezur: ikona dhe banderola NuvioTV Enhanced në ngjyrën tuaj të zgjedhur</string>
     <string name="iptv_icon_off">Fikur: ikonat origjinale të Nuvio, në ngjyrën tuaj të zgjedhur</string>
     <string name="iptv_xtream_backup_hosts">Serverë rezervë (opsionale, të ndarë me presje)</string>
     <string name="iptv_xtream_backup_hosts_error">Fut deri në pesë adresa serverësh HTTP ose HTTPS pa kredenciale ose parametra kërkimi.</string>

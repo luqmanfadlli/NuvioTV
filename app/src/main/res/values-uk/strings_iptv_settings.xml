@@ -927,8 +927,8 @@
     <string name="iptv_sharing_copy_summary">%1$s. %2$s</string>
     <string name="iptv_vpn_login_saved"> · Вхід збережено</string>
     <string name="iptv_vpn_login_needed"> · Потрібен вхід</string>
-    <string name="iptv_icon_show_iptv">Показувати «+ IPTV» на значку</string>
-    <string name="iptv_icon_on">Увімкнено: значок і банер Nuvio + IPTV у вибраному вами кольорі</string>
+    <string name="iptv_icon_show_iptv">Показувати «Enhanced» на значку</string>
+    <string name="iptv_icon_on">Увімкнено: значок і банер NuvioTV Enhanced у вибраному вами кольорі</string>
     <string name="iptv_icon_off">Вимкнено: оригінальні значки Nuvio у вибраному вами кольорі</string>
     <string name="iptv_xtream_backup_hosts">Резервні сервери (необов\'язково, через кому)</string>
     <string name="iptv_xtream_backup_hosts_error">Введіть до п\'яти адрес серверів HTTP або HTTPS без логіна та параметрів запиту.</string>

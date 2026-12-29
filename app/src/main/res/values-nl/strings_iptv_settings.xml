@@ -925,8 +925,8 @@
     <string name="iptv_sharing_copy_summary">%1$s. %2$s</string>
     <string name="iptv_vpn_login_saved"> · Login opgeslagen</string>
     <string name="iptv_vpn_login_needed"> · Login nodig</string>
-    <string name="iptv_icon_show_iptv">Toon \"+ IPTV\" op het pictogram</string>
-    <string name="iptv_icon_on">Aan: het Nuvio + IPTV-pictogram en de banner in je gekozen kleur</string>
+    <string name="iptv_icon_show_iptv">Toon \"Enhanced\" op het pictogram</string>
+    <string name="iptv_icon_on">Aan: het NuvioTV Enhanced-pictogram en de banner in je gekozen kleur</string>
     <string name="iptv_icon_off">Uit: de originele pictogrammen van Nuvio, in je gekozen kleur</string>
     <string name="iptv_xtream_backup_hosts">Reserveservers (optioneel, gescheiden door komma\'s)</string>
     <string name="iptv_xtream_backup_hosts_error">Voer maximaal vijf HTTP- of HTTPS-serveradressen in, zonder inloggegevens of queryparameters.</string>

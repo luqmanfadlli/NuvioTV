@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_phone_title">Adaugă în Nuvio + IPTV</string>
+    <string name="iptv_phone_title">Adaugă în NuvioTV Enhanced</string>
     <string name="iptv_phone_connected_to">Conectat la %1$s</string>
     <string name="iptv_phone_heading">Adaugă pe TV-ul tău</string>
     <string name="iptv_phone_instructions">Completează și apasă Trimite la TV. Apare imediat pe TV-ul tău.</string>

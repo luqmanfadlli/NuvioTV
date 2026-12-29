@@ -24,7 +24,7 @@ object LiveTvBackupFile {
     const val MIME = "application/octet-stream"
     private const val FORMAT = "nuvio-plus-iptv-backup"
     private const val VERSION = 1
-    private const val FOLDER = "Nuvio + IPTV"
+    private const val FOLDER = "NuvioTV Enhanced"
     /** Bigger than any real setup; a file this big isn't one of ours. */
     const val MAX_BYTES = 8 * 1024 * 1024
 
@@ -32,7 +32,7 @@ object LiveTvBackupFile {
     class Backup(val data: JSONObject, val createdAt: Long, val device: String)
 
     fun fileName(now: Long = System.currentTimeMillis()): String =
-        "Nuvio + IPTV backup ${SimpleDateFormat("yyyy-MM-dd HHmm", Locale.US).format(Date(now))}.$EXTENSION"
+        "NuvioTV Enhanced backup ${SimpleDateFormat("yyyy-MM-dd HHmm", Locale.US).format(Date(now))}.$EXTENSION"
 
     /** The file's contents for the setup [data] (from LiveTvPreferences.exportForSync). */
     fun encode(data: JSONObject, now: Long = System.currentTimeMillis()): ByteArray = JSONObject()
@@ -122,7 +122,7 @@ object LiveTvBackupFile {
 
     // ------------------------------------------------------------------ automatic safety copies
 
-    private const val AUTO_PREFIX = "Nuvio + IPTV auto backup "
+    private const val AUTO_PREFIX = "NuvioTV Enhanced auto backup "
     private const val AUTO_KEEP = 3
 
     /**

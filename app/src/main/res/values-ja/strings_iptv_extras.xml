@@ -12,7 +12,7 @@
     <string name="iptv_backup_with_phone">"スマホでバックアップ・復元"</string>
     <string name="iptv_backup_with_phone_description">"コードを読み取ってファイルをスマホに保存、または送り返します"</string>
     <string name="iptv_backup_save_on_tv">"このテレビにバックアップを保存"</string>
-    <string name="iptv_backup_save_on_tv_description">"ダウンロード › Nuvio + IPTV に保存されます"</string>
+    <string name="iptv_backup_save_on_tv_description">"ダウンロード › NuvioTV Enhanced に保存されます"</string>
     <string name="iptv_backup_restore_on_tv">"このテレビから復元"</string>
     <string name="iptv_backup_restore_on_tv_description">"このテレビに保存したバックアップ（新しい順）"</string>
     <string name="iptv_backup_none_on_tv">"このテレビにはまだバックアップがありません。先に保存するか、スマホを使ってください。"</string>
@@ -25,11 +25,11 @@
     <string name="iptv_backup_restore_confirm_title">"このバックアップを復元しますか？"</string>
     <string name="iptv_backup_restore_confirm_message">"%1$sに%2$sで保存。このテレビのライブTV設定が置き換わります。設定の同期がオンなら他のテレビも変わります。"</string>
     <string name="iptv_backup_restore_confirm_button">"復元"</string>
-    <string name="iptv_backup_not_a_backup">"Nuvio + IPTVのバックアップファイル（.nptv）ではありません。"</string>
+    <string name="iptv_backup_not_a_backup">"NuvioTV Enhancedのバックアップファイル（.nptv）ではありません。"</string>
     <string name="iptv_backup_private_note">"バックアップファイルにはプレイリストのログイン情報が含まれます。他人に渡さないでください。"</string>
     <string name="iptv_backup_phone_steps">"1. スマホをこのテレビと同じWi-Fiにつなぎます。\n2. スマホのカメラでコードを読み取ります。\n3. バックアップを保存するか、送るバックアップファイルを選びます。"</string>
     <string name="iptv_backup_phone_check_tv">"送信しました。テレビで「復元」を選ぶと完了します。"</string>
-    <string name="iptv_backup_phone_title">"Nuvio + IPTV バックアップ"</string>
+    <string name="iptv_backup_phone_title">"NuvioTV Enhanced バックアップ"</string>
     <string name="iptv_backup_phone_save_heading">"バックアップを保存"</string>
     <string name="iptv_backup_phone_save_text">"このテレビのライブTV設定を.nptvファイルとしてスマホに保存します。"</string>
     <string name="iptv_backup_phone_save_button">"バックアップファイルを保存"</string>
@@ -1063,9 +1063,9 @@
     <string name="iptv_crash_no_details">クラッシュの詳細は保存されませんでした。</string>
     <string name="iptv_crash_title_freeze_recovered">映画の起動フリーズから回復しました</string>
     <string name="iptv_crash_title_slow_start">映画の起動が遅い</string>
-    <string name="iptv_crash_title_stopped">Nuvio + IPTVが停止しました</string>
+    <string name="iptv_crash_title_stopped">NuvioTV Enhancedが停止しました</string>
     <string name="iptv_crash_hint_send_report">このレポートを送信するには：スマートフォンをこのテレビと同じWi-Fiに接続し、スマートフォンのカメラでコードをスキャンし、「短いレポートをコピー」をタップしてメッセージに貼り付けてください。Wi-Fiがない場合は、この画面の写真を撮ってください。上下でスクロールします。</string>
-    <string name="iptv_crash_page_title">Nuvio + IPTV クラッシュレポート</string>
+    <string name="iptv_crash_page_title">NuvioTV Enhanced クラッシュレポート</string>
     <string name="iptv_crash_restart_app">アプリを再起動</string>
     <string name="iptv_sports_win_label">勝利</string>
     <string name="iptv_sports_win_chance_short">%1$d%%の勝率</string>

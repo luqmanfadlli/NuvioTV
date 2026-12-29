@@ -12,7 +12,7 @@
     <string name="iptv_backup_with_phone">"Kopia lub przywracanie przez telefon"</string>
     <string name="iptv_backup_with_phone_description">"Zeskanuj kod, aby zapisać plik w telefonie albo odesłać plik"</string>
     <string name="iptv_backup_save_on_tv">"Zapisz kopię na tym telewizorze"</string>
-    <string name="iptv_backup_save_on_tv_description">"Zapisywana w Pobrane › Nuvio + IPTV"</string>
+    <string name="iptv_backup_save_on_tv_description">"Zapisywana w Pobrane › NuvioTV Enhanced"</string>
     <string name="iptv_backup_restore_on_tv">"Przywróć z tego telewizora"</string>
     <string name="iptv_backup_restore_on_tv_description">"Kopie zapisane na tym telewizorze, od najnowszej"</string>
     <string name="iptv_backup_none_on_tv">"Na tym telewizorze nie ma jeszcze kopii. Najpierw ją zapisz albo użyj telefonu."</string>
@@ -25,11 +25,11 @@
     <string name="iptv_backup_restore_confirm_title">"Przywrócić tę kopię?"</string>
     <string name="iptv_backup_restore_confirm_message">"Zapisana %1$s na %2$s. Zastąpi konfigurację TV na żywo tego telewizora. Przy włączonym Synchronizacja konfiguracji zmienią się też inne telewizory."</string>
     <string name="iptv_backup_restore_confirm_button">"Przywróć"</string>
-    <string name="iptv_backup_not_a_backup">"To nie jest plik kopii Nuvio + IPTV (.nptv)."</string>
+    <string name="iptv_backup_not_a_backup">"To nie jest plik kopii NuvioTV Enhanced (.nptv)."</string>
     <string name="iptv_backup_private_note">"Plik kopii zawiera dane logowania do playlist. Nie udostępniaj go."</string>
     <string name="iptv_backup_phone_steps">"1. Połącz telefon z tą samą siecią Wi-Fi co telewizor.\n2. Zeskanuj kod aparatem telefonu.\n3. Zapisz kopię albo wybierz plik kopii do wysłania tutaj."</string>
     <string name="iptv_backup_phone_check_tv">"Wysłano. Wybierz Przywróć na telewizorze, aby dokończyć."</string>
-    <string name="iptv_backup_phone_title">"Kopia Nuvio + IPTV"</string>
+    <string name="iptv_backup_phone_title">"Kopia NuvioTV Enhanced"</string>
     <string name="iptv_backup_phone_save_heading">"Zapisz kopię"</string>
     <string name="iptv_backup_phone_save_text">"Zapisuje konfigurację TV na żywo tego telewizora w telefonie jako plik .nptv."</string>
     <string name="iptv_backup_phone_save_button">"Zapisz plik kopii"</string>
@@ -1063,9 +1063,9 @@
     <string name="iptv_crash_no_details">Nie zapisano szczegółów awarii.</string>
     <string name="iptv_crash_title_freeze_recovered">Zawieszenie startu filmu naprawione</string>
     <string name="iptv_crash_title_slow_start">Wolny start filmu</string>
-    <string name="iptv_crash_title_stopped">Nuvio + IPTV zatrzymało się</string>
+    <string name="iptv_crash_title_stopped">NuvioTV Enhanced zatrzymało się</string>
     <string name="iptv_crash_hint_send_report">Aby wysłać ten raport: połóż telefon na tej samej sieci Wi-Fi co ten telewizor, zeskanuj kod aparatem telefonu, stuknij Kopiuj krótki raport i wklej go w swojej wiadomości. Bez Wi-Fi? Zrób zdjęcie tego ekranu. Góra/dół, aby przewijać.</string>
-    <string name="iptv_crash_page_title">Raport o awarii Nuvio + IPTV</string>
+    <string name="iptv_crash_page_title">Raport o awarii NuvioTV Enhanced</string>
     <string name="iptv_crash_restart_app">Uruchom aplikację ponownie</string>
     <string name="iptv_sports_win_label">WYGRANA</string>
     <string name="iptv_sports_win_chance_short">%1$d%% szans na wygraną</string>

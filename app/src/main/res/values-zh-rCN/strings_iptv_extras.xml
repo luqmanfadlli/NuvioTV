@@ -12,7 +12,7 @@
     <string name="iptv_backup_with_phone">"用手机备份或恢复"</string>
     <string name="iptv_backup_with_phone_description">"扫描二维码，把文件保存到手机，或把文件发送回来"</string>
     <string name="iptv_backup_save_on_tv">"在这台电视上保存备份"</string>
-    <string name="iptv_backup_save_on_tv_description">"保存在 下载 › Nuvio + IPTV"</string>
+    <string name="iptv_backup_save_on_tv_description">"保存在 下载 › NuvioTV Enhanced"</string>
     <string name="iptv_backup_restore_on_tv">"从这台电视恢复"</string>
     <string name="iptv_backup_restore_on_tv_description">"这台电视上保存的备份，最新的在前"</string>
     <string name="iptv_backup_none_on_tv">"这台电视上还没有备份。请先保存一个，或使用手机。"</string>
@@ -25,11 +25,11 @@
     <string name="iptv_backup_restore_confirm_title">"恢复此备份？"</string>
     <string name="iptv_backup_restore_confirm_message">"于 %1$s 在 %2$s 上保存。它将替换这台电视的 电视直播 设置。开启 设置同步 时，你的其他电视也会随之更改。"</string>
     <string name="iptv_backup_restore_confirm_button">"恢复"</string>
-    <string name="iptv_backup_not_a_backup">"这不是 Nuvio + IPTV 备份文件（.nptv）。"</string>
+    <string name="iptv_backup_not_a_backup">"这不是 NuvioTV Enhanced 备份文件（.nptv）。"</string>
     <string name="iptv_backup_private_note">"备份文件包含你的播放列表登录信息。请妥善保管。"</string>
     <string name="iptv_backup_phone_steps">"1. 让手机连接与这台电视相同的 Wi-Fi。\n2. 用手机相机扫描二维码。\n3. 保存备份，或选择一个备份文件发送到这里。"</string>
     <string name="iptv_backup_phone_check_tv">"已发送。在电视上选择“恢复”即可完成。"</string>
-    <string name="iptv_backup_phone_title">"Nuvio + IPTV 备份"</string>
+    <string name="iptv_backup_phone_title">"NuvioTV Enhanced 备份"</string>
     <string name="iptv_backup_phone_save_heading">"保存备份"</string>
     <string name="iptv_backup_phone_save_text">"将这台电视的 电视直播 设置以 .nptv 文件保存到你的手机。"</string>
     <string name="iptv_backup_phone_save_button">"保存备份文件"</string>
@@ -1063,9 +1063,9 @@
     <string name="iptv_crash_no_details">未保存崩溃详情。</string>
     <string name="iptv_crash_title_freeze_recovered">电影启动卡死已恢复</string>
     <string name="iptv_crash_title_slow_start">电影启动缓慢</string>
-    <string name="iptv_crash_title_stopped">Nuvio + IPTV 已停止</string>
+    <string name="iptv_crash_title_stopped">NuvioTV Enhanced 已停止</string>
     <string name="iptv_crash_hint_send_report">要发送此报告：请将手机连接到与本电视相同的 Wi-Fi，用手机相机扫描二维码，点按“复制简短报告”并粘贴到你的消息中。没有 Wi-Fi？请改为拍下此屏幕的照片。用上 / 下键滚动。</string>
-    <string name="iptv_crash_page_title">Nuvio + IPTV 崩溃报告</string>
+    <string name="iptv_crash_page_title">NuvioTV Enhanced 崩溃报告</string>
     <string name="iptv_crash_restart_app">重启应用</string>
     <string name="iptv_sports_win_label">胜</string>
     <string name="iptv_sports_win_chance_short">%1$d%% 胜率</string>

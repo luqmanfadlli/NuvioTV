@@ -14,7 +14,7 @@
     <string name="iptv_drive_folder_up">"‹  Назад"</string>
     <string name="iptv_drive_folder_cant_write">"Эта приставка не даёт приложению сохранять в эту папку. Попробуйте другую папку или другой диск. Диск NTFS, возможно, нужно отформатировать в exFAT."</string>
     <string name="iptv_drive_folder_access_title">"Разрешить доступ к дискам"</string>
-    <string name="iptv_drive_folder_access_message">"Чтобы сохранять в любую папку на диске, Android должен включить для этого приложения «Доступ ко всем файлам». На следующем экране включите «Разрешить доступ к управлению всеми файлами» для Nuvio + IPTV и нажмите «Назад». Приложение использует это только для выбранных вами папок записей."</string>
+    <string name="iptv_drive_folder_access_message">"Чтобы сохранять в любую папку на диске, Android должен включить для этого приложения «Доступ ко всем файлам». На следующем экране включите «Разрешить доступ к управлению всеми файлами» для NuvioTV Enhanced и нажмите «Назад». Приложение использует это только для выбранных вами папок записей."</string>
     <string name="iptv_drive_folder_access_open">"Открыть настройки"</string>
     <string name="iptv_drive_folder_access_missing">"На этой приставке нет экрана «Доступ ко всем файлам», поэтому папку на диске здесь выбрать нельзя."</string>
     <string name="iptv_drive_folder_unsupported">"Для выбора папки на диске нужен Android 11 или новее. На этой приставке записи могут идти на диск из списка, если Android выделит приложению папку на нём."</string>
@@ -47,7 +47,7 @@
     <string name="iptv_move_into_app_folder">"В собственную папку приложения"</string>
     <string name="iptv_move_new_ones_go_here">"Куда идут новые"</string>
     <string name="iptv_move_now_on">"Теперь на %1$s."</string>
-    <string name="iptv_drive_folder_access_message_legacy">Чтобы сохранять в любую папку на диске, Android нужно включённое разрешение «Хранилище» для этого приложения. На следующем экране откройте «Разрешения» и включите «Хранилище» для Nuvio + IPTV, затем нажмите «Назад». Приложение использует его только для папок, которые вы выберете.</string>
+    <string name="iptv_drive_folder_access_message_legacy">Чтобы сохранять в любую папку на диске, Android нужно включённое разрешение «Хранилище» для этого приложения. На следующем экране откройте «Разрешения» и включите «Хранилище» для NuvioTV Enhanced, затем нажмите «Назад». Приложение использует его только для папок, которые вы выберете.</string>
     <string name="iptv_drive_folder_access_missing_legacy">У этой приставки нет экрана настроек для разрешения «Хранилище», поэтому папку на диске здесь выбрать нельзя.</string>
     <string name="iptv_place_network_use">Использовать сетевую папку</string>
     <string name="iptv_place_network_use_note">"Новые записи идут в %1$s"</string>

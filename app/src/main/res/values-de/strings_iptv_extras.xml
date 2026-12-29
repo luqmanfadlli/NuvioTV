@@ -12,7 +12,7 @@
     <string name="iptv_backup_with_phone">"Mit dem Handy sichern oder wiederherstellen"</string>
     <string name="iptv_backup_with_phone_description">"Code scannen, um die Datei aufs Handy zu laden oder eine zurückzuschicken"</string>
     <string name="iptv_backup_save_on_tv">"Sicherung auf diesem Fernseher speichern"</string>
-    <string name="iptv_backup_save_on_tv_description">"Gespeichert unter Downloads › Nuvio + IPTV"</string>
+    <string name="iptv_backup_save_on_tv_description">"Gespeichert unter Downloads › NuvioTV Enhanced"</string>
     <string name="iptv_backup_restore_on_tv">"Von diesem Fernseher wiederherstellen"</string>
     <string name="iptv_backup_restore_on_tv_description">"Auf diesem Fernseher gespeicherte Sicherungen, neueste zuerst"</string>
     <string name="iptv_backup_none_on_tv">"Noch keine Sicherungen auf diesem Fernseher. Speichere zuerst eine oder nutze dein Handy."</string>
@@ -25,11 +25,11 @@
     <string name="iptv_backup_restore_confirm_title">"Diese Sicherung wiederherstellen?"</string>
     <string name="iptv_backup_restore_confirm_message">"Gespeichert am %1$s auf %2$s. Sie ersetzt die Live-TV-Einrichtung dieses Fernsehers. Mit Setup-Sync ändern sich auch deine anderen Fernseher."</string>
     <string name="iptv_backup_restore_confirm_button">"Wiederherstellen"</string>
-    <string name="iptv_backup_not_a_backup">"Das ist keine Nuvio + IPTV-Sicherungsdatei (.nptv)."</string>
+    <string name="iptv_backup_not_a_backup">"Das ist keine NuvioTV Enhanced-Sicherungsdatei (.nptv)."</string>
     <string name="iptv_backup_private_note">"Die Sicherungsdatei enthält deine Playlist-Logins. Halte sie privat."</string>
     <string name="iptv_backup_phone_steps">"1. Verbinde dein Handy mit demselben WLAN wie diesen Fernseher.\n2. Scanne den Code mit der Handykamera.\n3. Speichere die Sicherung oder wähle eine Sicherungsdatei zum Senden."</string>
     <string name="iptv_backup_phone_check_tv">"Gesendet. Wähle am Fernseher „Wiederherstellen“, um fertig zu werden."</string>
-    <string name="iptv_backup_phone_title">"Nuvio + IPTV-Sicherung"</string>
+    <string name="iptv_backup_phone_title">"NuvioTV Enhanced-Sicherung"</string>
     <string name="iptv_backup_phone_save_heading">"Sicherung speichern"</string>
     <string name="iptv_backup_phone_save_text">"Speichert die Live-TV-Einrichtung dieses Fernsehers als .nptv-Datei auf deinem Handy."</string>
     <string name="iptv_backup_phone_save_button">"Sicherungsdatei speichern"</string>
@@ -1063,9 +1063,9 @@
     <string name="iptv_crash_no_details">Keine Absturzdetails wurden gespeichert.</string>
     <string name="iptv_crash_title_freeze_recovered">Eingefrorener Filmstart wiederhergestellt</string>
     <string name="iptv_crash_title_slow_start">Langsamer Filmstart</string>
-    <string name="iptv_crash_title_stopped">Nuvio + IPTV beendet</string>
+    <string name="iptv_crash_title_stopped">NuvioTV Enhanced beendet</string>
     <string name="iptv_crash_hint_send_report">So sendest du diesen Bericht: Verbinde dein Handy mit demselben WLAN wie diesen TV, scanne den Code mit der Kamera deines Handys, tippe auf „Kurzen Bericht kopieren“ und füge ihn in deine Nachricht ein. Kein WLAN? Mach stattdessen ein Foto von diesem Bildschirm. Mit Hoch/Runter scrollen.</string>
-    <string name="iptv_crash_page_title">Nuvio + IPTV-Absturzbericht</string>
+    <string name="iptv_crash_page_title">NuvioTV Enhanced-Absturzbericht</string>
     <string name="iptv_crash_restart_app">App neu starten</string>
     <string name="iptv_sports_win_label">SIEG</string>
     <string name="iptv_sports_win_chance_short">%1$d%% Sieg</string>

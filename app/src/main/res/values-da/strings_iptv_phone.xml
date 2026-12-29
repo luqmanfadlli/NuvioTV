@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="iptv_phone_title">Føj til Nuvio + IPTV</string>
+    <string name="iptv_phone_title">Føj til NuvioTV Enhanced</string>
     <string name="iptv_phone_connected_to">Forbundet til %1$s</string>
     <string name="iptv_phone_heading">Føj til dit TV</string>
     <string name="iptv_phone_instructions">Udfyld dette, og tryk på Send til TV. Det vises på dit TV med det samme.</string>

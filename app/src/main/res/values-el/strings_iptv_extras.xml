@@ -12,7 +12,7 @@
     <string name="iptv_backup_with_phone">Δημιουργία αντιγράφου ασφαλείας ή επαναφορά με το τηλέφωνό σας</string>
     <string name="iptv_backup_with_phone_description">Σαρώστε έναν κωδικό για να αποθηκεύσετε το αρχείο στο τηλέφωνό σας ή στείλτε ένα πίσω</string>
     <string name="iptv_backup_save_on_tv">Αποθήκευση αντιγράφου ασφαλείας σε αυτή την τηλεόραση</string>
-    <string name="iptv_backup_save_on_tv_description">Αποθηκεύτηκε στα Ληφθέντα › Nuvio + IPTV</string>
+    <string name="iptv_backup_save_on_tv_description">Αποθηκεύτηκε στα Ληφθέντα › NuvioTV Enhanced</string>
     <string name="iptv_backup_restore_on_tv">Επαναφορά από αυτήν την TV</string>
     <string name="iptv_backup_restore_on_tv_description">Αντίγραφα ασφαλείας αποθηκευμένα σε αυτή την TV, πρώτα τα νεότερα</string>
     <string name="iptv_backup_none_on_tv">Δεν υπάρχουν ακόμα αποθηκευμένα αντίγραφα ασφαλείας σε αυτή την TV. Αποθηκεύστε ένα πρώτα ή χρησιμοποιήστε το τηλέφωνό σας.</string>
@@ -25,11 +25,11 @@
     <string name="iptv_backup_restore_confirm_title">Επαναφορά αυτού του αντιγράφου ασφαλείας;</string>
     <string name="iptv_backup_restore_confirm_message">Αποθηκεύτηκε το %1$s στο %2$s. Αντικαθιστά τη ρύθμιση Ζωντανή TV αυτής της TV. Με ενεργό το Συγχρονισμός ρύθμισης, αλλάζουν και οι άλλες TV σας.</string>
     <string name="iptv_backup_restore_confirm_button">Επαναφορά</string>
-    <string name="iptv_backup_not_a_backup">Αυτό δεν είναι αρχείο αντιγράφου ασφαλείας Nuvio + IPTV (.nptv).</string>
+    <string name="iptv_backup_not_a_backup">Αυτό δεν είναι αρχείο αντιγράφου ασφαλείας NuvioTV Enhanced (.nptv).</string>
     <string name="iptv_backup_private_note">Το αρχείο αντιγράφου ασφαλείας περιέχει τα στοιχεία σύνδεσης των λιστών αναπαραγωγής σας. Κρατήστε το ιδιωτικό.</string>
     <string name="iptv_backup_phone_steps">1. Συνδέστε το τηλέφωνό σας στο ίδιο Wi-Fi με αυτή την TV.\n2. Σαρώστε τον κωδικό με την κάμερα του τηλεφώνου σας.\n3. Αποθηκεύστε το αντίγραφο ασφαλείας ή επιλέξτε αρχείο αντιγράφου ασφαλείας για αποστολή εδώ.</string>
     <string name="iptv_backup_phone_check_tv">Στάλθηκε. Επιλέξτε Επαναφορά στην TV σας για ολοκλήρωση.</string>
-    <string name="iptv_backup_phone_title">Αντίγραφο ασφαλείας Nuvio + IPTV</string>
+    <string name="iptv_backup_phone_title">Αντίγραφο ασφαλείας NuvioTV Enhanced</string>
     <string name="iptv_backup_phone_save_heading">Αποθήκευση αντιγράφου ασφαλείας</string>
     <string name="iptv_backup_phone_save_text">Αποθηκεύει τη ρύθμιση Ζωντανή TV αυτής της TV στο τηλέφωνό σας ως αρχείο .nptv.</string>
     <string name="iptv_backup_phone_save_button">Αποθήκευση αρχείου αντιγράφου ασφαλείας</string>
@@ -1063,9 +1063,9 @@
     <string name="iptv_crash_no_details">Δεν αποθηκεύτηκαν λεπτομέρειες σφάλματος.</string>
     <string name="iptv_crash_title_freeze_recovered">Ανακτήθηκε πάγωμα εκκίνησης ταινίας</string>
     <string name="iptv_crash_title_slow_start">Αργή εκκίνηση ταινίας</string>
-    <string name="iptv_crash_title_stopped">Το Nuvio + IPTV σταμάτησε</string>
+    <string name="iptv_crash_title_stopped">Το NuvioTV Enhanced σταμάτησε</string>
     <string name="iptv_crash_hint_send_report">Για να στείλετε αυτή την αναφορά: βάλτε το τηλέφωνό σας στο ίδιο Wi-Fi με αυτή την τηλεόραση, σαρώστε τον κωδικό με την κάμερα του τηλεφώνου σας, πατήστε Αντιγραφή σύντομης αναφοράς και επικολλήστε την στο μήνυμά σας. Δεν έχετε Wi-Fi; Βγάλτε φωτογραφία αυτής της οθόνης. Χρησιμοποιήστε πάνω/κάτω για κύλιση.</string>
-    <string name="iptv_crash_page_title">Αναφορά σφάλματος Nuvio + IPTV</string>
+    <string name="iptv_crash_page_title">Αναφορά σφάλματος NuvioTV Enhanced</string>
     <string name="iptv_crash_restart_app">Επανεκκίνηση εφαρμογής</string>
     <string name="iptv_sports_win_label">ΝΙΚΗ</string>
     <string name="iptv_sports_win_chance_short">%1$d%% νίκη</string>

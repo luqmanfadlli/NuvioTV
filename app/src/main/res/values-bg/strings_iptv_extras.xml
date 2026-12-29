@@ -12,7 +12,7 @@
     <string name="iptv_backup_with_phone">Резервно копие или възстановяване с телефона Ви</string>
     <string name="iptv_backup_with_phone_description">Сканирайте код, за да запазите файла на телефона си, или изпратете такъв обратно</string>
     <string name="iptv_backup_save_on_tv">Запазване на резервно копие на този телевизор</string>
-    <string name="iptv_backup_save_on_tv_description">Запазва се в Downloads › Nuvio + IPTV</string>
+    <string name="iptv_backup_save_on_tv_description">Запазва се в Downloads › NuvioTV Enhanced</string>
     <string name="iptv_backup_restore_on_tv">Възстановяване от този телевизор</string>
     <string name="iptv_backup_restore_on_tv_description">Резервни копия, запазени на този телевизор, най-новите първо</string>
     <string name="iptv_backup_none_on_tv">Все още няма резервни копия на този телевизор. Запазете първо едно или използвайте телефона си.</string>
@@ -25,11 +25,11 @@
     <string name="iptv_backup_restore_confirm_title">Възстановяване на това резервно копие?</string>
     <string name="iptv_backup_restore_confirm_message">Запазено %1$s на %2$s. Заменя настройките за Телевизия на живо на този телевизор. При включен Синхронизация на настройката другите Ви телевизори също ще се променят.</string>
     <string name="iptv_backup_restore_confirm_button">Възстановяване</string>
-    <string name="iptv_backup_not_a_backup">Това не е файл за резервно копие на Nuvio + IPTV (.nptv).</string>
+    <string name="iptv_backup_not_a_backup">Това не е файл за резервно копие на NuvioTV Enhanced (.nptv).</string>
     <string name="iptv_backup_private_note">Файлът за резервно копие съдържа данните Ви за вход в плейлистите. Пазете го на сигурно място.</string>
     <string name="iptv_backup_phone_steps">1. Свържете телефона си към същата Wi-Fi мрежа като този телевизор.\n2. Сканирайте кода с камерата на телефона си.\n3. Запазете резервното копие или изберете файл за резервно копие, който да изпратите тук.</string>
     <string name="iptv_backup_phone_check_tv">Изпратено. Изберете Възстановяване на телевизора, за да завършите.</string>
-    <string name="iptv_backup_phone_title">Резервно копие на Nuvio + IPTV</string>
+    <string name="iptv_backup_phone_title">Резервно копие на NuvioTV Enhanced</string>
     <string name="iptv_backup_phone_save_heading">Запазване на резервно копие</string>
     <string name="iptv_backup_phone_save_text">Запазва настройките за Телевизия на живо на този телевизор на телефона Ви като .nptv файл.</string>
     <string name="iptv_backup_phone_save_button">Запазване на файла за резервно копие</string>
@@ -1063,9 +1063,9 @@
     <string name="iptv_crash_no_details">Не са запазени подробности за срива.</string>
     <string name="iptv_crash_title_freeze_recovered">Замръзване при стартиране на филм — възстановено</string>
     <string name="iptv_crash_title_slow_start">Бавно стартиране на филм</string>
-    <string name="iptv_crash_title_stopped">Nuvio + IPTV спря</string>
+    <string name="iptv_crash_title_stopped">NuvioTV Enhanced спря</string>
     <string name="iptv_crash_hint_send_report">За да изпратите този доклад: сложете телефона си на същия Wi-Fi като този телевизор, сканирайте кода с камерата на телефона, натиснете Копирай краткия доклад и го поставете в съобщението си. Нямате Wi-Fi? Снимайте този екран. С нагоре/надолу превъртате.</string>
-    <string name="iptv_crash_page_title">Доклад за срив на Nuvio + IPTV</string>
+    <string name="iptv_crash_page_title">Доклад за срив на NuvioTV Enhanced</string>
     <string name="iptv_crash_restart_app">Рестартирай приложението</string>
     <string name="iptv_sports_win_label">ПОБЕДА</string>
     <string name="iptv_sports_win_chance_short">%1$d%% победа</string>

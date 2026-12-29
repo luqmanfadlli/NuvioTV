@@ -924,8 +924,8 @@
     <string name="iptv_sharing_copy_summary">%1$s。%2$s</string>
     <string name="iptv_vpn_login_saved"> · 登录信息已保存</string>
     <string name="iptv_vpn_login_needed"> · 需要登录</string>
-    <string name="iptv_icon_show_iptv">在图标上显示“+ IPTV”</string>
-    <string name="iptv_icon_on">开启：以你选择的颜色显示 Nuvio + IPTV 图标和横幅</string>
+    <string name="iptv_icon_show_iptv">在图标上显示“Enhanced”</string>
+    <string name="iptv_icon_on">开启：以你选择的颜色显示 NuvioTV Enhanced 图标和横幅</string>
     <string name="iptv_icon_off">关闭：以你选择的颜色显示 Nuvio 的原始图标</string>
     <string name="iptv_xtream_backup_hosts">备用服务器（可选，用逗号分隔）</string>
     <string name="iptv_xtream_backup_hosts_error">最多输入五个 HTTP 或 HTTPS 服务器地址，不要包含登录信息或查询参数。</string>

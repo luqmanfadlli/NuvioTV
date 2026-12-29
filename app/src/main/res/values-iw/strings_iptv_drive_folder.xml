@@ -14,7 +14,7 @@
     <string name="iptv_drive_folder_up">"‹  חזרה"</string>
     <string name="iptv_drive_folder_cant_write">"הממיר הזה לא מאפשר לאפליקציה לשמור בתיקייה הזו. אפשר לנסות תיקייה אחרת או כונן אחר. ייתכן שכונן NTFS צריך פירמוט ל-exFAT."</string>
     <string name="iptv_drive_folder_access_title">"מתן גישה לכוננים"</string>
-    <string name="iptv_drive_folder_access_message">"כדי לשמור בכל תיקייה בכונן, Android צריך להפעיל \"גישה לכל הקבצים\" לאפליקציה הזו. במסך הבא יש להפעיל \"מתן גישה לניהול כל הקבצים\" עבור Nuvio + IPTV ואז ללחוץ על חזרה. האפליקציה משתמשת בזה רק לתיקיות ההקלטה שבחרת."</string>
+    <string name="iptv_drive_folder_access_message">"כדי לשמור בכל תיקייה בכונן, Android צריך להפעיל \"גישה לכל הקבצים\" לאפליקציה הזו. במסך הבא יש להפעיל \"מתן גישה לניהול כל הקבצים\" עבור NuvioTV Enhanced ואז ללחוץ על חזרה. האפליקציה משתמשת בזה רק לתיקיות ההקלטה שבחרת."</string>
     <string name="iptv_drive_folder_access_open">"פתיחת ההגדרות"</string>
     <string name="iptv_drive_folder_access_missing">"בממיר הזה אין מסך \"גישה לכל הקבצים\", לכן אי אפשר לבחור כאן תיקייה בכונן."</string>
     <string name="iptv_drive_folder_unsupported">"בחירת תיקייה בכונן דורשת Android 11 ומעלה. בממיר הזה הקלטות יכולות להישמר בכונן מהרשימה כש-Android נותן לאפליקציה תיקייה בו."</string>
@@ -47,7 +47,7 @@
     <string name="iptv_move_into_app_folder">"אל התיקייה של האפליקציה"</string>
     <string name="iptv_move_new_ones_go_here">"לאן הולכות חדשות"</string>
     <string name="iptv_move_now_on">"עכשיו ב-%1$s."</string>
-    <string name="iptv_drive_folder_access_message_legacy">כדי לשמור בכל תיקייה בכונן, Android צריך שהרשאת האחסון תהיה מופעלת לאפליקציה זו. במסך הבא, יש לפתוח הרשאות ולהפעיל אחסון עבור Nuvio + IPTV, ואז ללחוץ חזרה. האפליקציה משתמשת בה רק לתיקיות שבוחרים.</string>
+    <string name="iptv_drive_folder_access_message_legacy">כדי לשמור בכל תיקייה בכונן, Android צריך שהרשאת האחסון תהיה מופעלת לאפליקציה זו. במסך הבא, יש לפתוח הרשאות ולהפעיל אחסון עבור NuvioTV Enhanced, ואז ללחוץ חזרה. האפליקציה משתמשת בה רק לתיקיות שבוחרים.</string>
     <string name="iptv_drive_folder_access_missing_legacy">למכשיר זה אין מסך הגדרות להרשאת האחסון, לכן אי אפשר לבחור כאן תיקייה בכונן.</string>
     <string name="iptv_place_network_use">שימוש בתיקיית הרשת</string>
     <string name="iptv_place_network_use_note">"הקלטות חדשות נשמרות ב-%1$s"</string>
