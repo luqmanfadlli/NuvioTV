@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_support_poster_searching">"正在搜尋…"</string>
+    <string name="iptv_settings_support_poster_test_failed">"測試失敗：%1$s"</string>
+    <string name="iptv_settings_support_playlist_fallback">"播放清單"</string>
+    <string name="iptv_settings_support_remote_title">"遙控器按鍵測試"</string>
+    <string name="iptv_settings_support_remote_instructions">"按任意鍵。最新的在最上方；彩色行表示與上一個按鍵相隔 250 毫秒內的不同按鍵（例如與上/下一起傳送的 OK）。連續按返回 3 次關閉。"</string>
+    <string name="iptv_settings_support_remote_waiting">"正在等待按鍵…"</string>
+    <string name="iptv_settings_support_remote_action_down">"按下"</string>
+    <string name="iptv_settings_support_remote_action_up">"抬起"</string>
+    <string name="iptv_settings_support_remote_action_multiple">"多次"</string>
+    <string name="iptv_settings_support_remote_repeat">"重複 %1$d"</string>
+    <string name="iptv_settings_support_remote_long_press">"長按"</string>
+    <string name="iptv_settings_support_remote_canceled">"已取消"</string>
+    <string name="iptv_settings_support_remote_held">"按住 %1$d 毫秒"</string>
+    <string name="iptv_settings_support_remote_event">"%1$-5s %2$-16s code %3$-4d  +%4$5d ms  %5$s"</string>
+    <string name="iptv_settings_support_report_title">"電視直播 啟動報告"</string>
+    <string name="iptv_settings_support_report_subtitle">"自應用啟動以來。▲ ▼ 滾動。"</string>
+    <string name="iptv_settings_support_report_empty">"暫無內容：請先開啟 電視直播。"</string>
+    <string name="iptv_settings_support_report_send">"傳送完整報告"</string>
+    <string name="iptv_settings_support_report_no_network">"將這臺電視連線到 Wi-Fi，即可從手機傳送報告。"</string>
+    <string name="iptv_settings_support_report_phone_instructions">"1. 讓手機連線與這臺電視相同的 Wi-Fi。\n2. 用手機相機掃描此QR 碼，或輸入下方地址。\n3. 點選“複製簡短報告”（一條 Discord 訊息即可容納），然後貼上到你的訊息中。"</string>
+    <string name="iptv_settings_support_capture_start">捕獲 5 分鐘螢幕效能</string>
+    <string name="iptv_settings_support_capture_stop">停止效能捕獲</string>
+    <string name="iptv_settings_support_capture_hint">關閉此報告並使用節目指南、體育或多畫面。重新開啟即可檢視幀率和卡頓測量。應用程式在後臺時捕獲會停止。</string>
+    <string name="iptv_poster_diag_no_addons">沒有已安裝並啟用的外掛，因此沒有可搜尋的內容。</string>
+    <string name="iptv_poster_diag_no_searchable">你的 %1$d 個外掛中沒有一個有可搜尋的電影或劇集目錄。海報來自外掛搜尋（Cinemeta、TMDB、AIOMetadata 等）。</string>
+    <string name="iptv_poster_diag_searching">正在 %2$d 個目錄中搜尋“%1$s”（每種型別最多顯示 %3$d 個）：</string>
+    <string name="iptv_poster_diag_catalog_line">• %1$s / %2$s（%3$s）：%4$s</string>
+    <string name="iptv_poster_diag_timed_out">已超時</string>
+    <string name="iptv_poster_diag_error">錯誤：%1$s</string>
+    <string name="iptv_poster_diag_no_answer">沒有回應</string>
+    <string name="iptv_poster_diag_results_no_match">%1$d 個結果，沒有完全匹配的標題</string>
+    <string name="iptv_poster_diag_results_no_poster">%1$d 個結果，匹配“%2$s”但沒有海報</string>
+    <string name="iptv_poster_diag_results_with_poster">%1$d 個結果，匹配“%2$s”且有海報 ✓</string>
+</resources>

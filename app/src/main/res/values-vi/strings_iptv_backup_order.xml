@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_backups_same_channel">"Cùng kênh"</string>
+    <string name="livetv_backups_addon_tag">"Tiện ích"</string>
+    <string name="livetv_backups_playlist_tag">"Danh sách phát"</string>
+    <string name="livetv_backups_quality_other">"Chất lượng khác"</string>
+    <string name="livetv_backups_country_unknown">"Quốc gia không xác định"</string>
+    <string name="iptv_backup_order_title">"Thứ tự kênh"</string>
+    <string name="iptv_backup_order_row_subtitle">"Cách kênh dự phòng, kênh nhanh và trang trận đấu sắp xếp các nguồn của một kênh, và Thể thao chọn nguồn nào"</string>
+    <string name="iptv_backup_order_gear_hint">"Tiêu đề và thứ tự"</string>
+    <string name="iptv_backup_order_group_by">"Nhóm theo"</string>
+    <string name="iptv_backup_order_group_by_hint">"OK để đổi. Trong mỗi tiêu đề, kênh theo thứ tự còn lại bên dưới"</string>
+    <string name="iptv_backup_order_by_source">"Danh sách phát / tiện ích"</string>
+    <string name="iptv_backup_order_by_quality">"Chất lượng"</string>
+    <string name="iptv_backup_order_no_headings">"Không tiêu đề"</string>
+    <string name="iptv_backup_order_sources">"Thứ tự danh sách phát &amp; tiện ích"</string>
+    <string name="iptv_backup_order_sources_hint">"mũi tên di chuyển một mục; mục mới ở cuối"</string>
+    <string name="iptv_backup_order_qualities">"Thứ tự chất lượng"</string>
+    <string name="iptv_backup_order_qualities_hint">"đặt FHD trên 4K nếu 4K bị giật trên TV này"</string>
+    <string name="iptv_backup_order_quality_unknown">"Tên không có chất lượng"</string>
+    <string name="iptv_backup_order_reset">"Trở về thứ tự mặc định"</string>
+    <string name="iptv_backup_order_no_sources">"Chưa có danh sách phát hoặc tiện ích"</string>
+    <string name="iptv_sports_recheck">Kiểm tra lại</string>
+    <string name="iptv_sports_recheck_unavailable">Chưa có kênh nào sẵn sàng để kiểm tra.</string>
+    <string name="iptv_sports_recheck_paused">Tạm dừng kiểm tra khi phát hoặc ghi hình</string>
+</resources>

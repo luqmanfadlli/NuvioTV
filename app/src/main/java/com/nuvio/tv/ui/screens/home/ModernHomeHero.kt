@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import com.nuvio.tv.livetv.mui.LocalPageCoat
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -608,9 +609,12 @@ internal fun ModernHeroGradientLayer(
     modifier: Modifier
 ) {
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    // Live TV fork: in On Demand the picture fades into that page's own background (null on Home).
+    val pageCoat = LocalPageCoat.current
+    var coatSpot by remember(pageCoat) { mutableStateOf<Pair<Offset, Size>?>(null) }
     val trailerController = LocalBackgroundTrailerController.current
     val surround = remember(bgColor, isRtl) { HeroGradientSurround(bgColor, isRtl) }
-    if (trailerController != null) {
+    if (trailerController != null && pageCoat == null) {
         DisposableEffect(trailerController, surround) {
             trailerController.registerSurround(surround)
             onDispose { trailerController.unregisterSurround(surround) }
@@ -618,13 +622,17 @@ internal fun ModernHeroGradientLayer(
     }
     Box(
         modifier = modifier
+            .then(if (pageCoat == null) Modifier else Modifier.onGloballyPositioned { coatSpot = pageCoat.spotOf(it) })
             .graphicsLayer {
                 compositingStrategy = CompositingStrategy.Offscreen
             }
             .drawWithCache {
+                val coatAt = coatSpot?.first ?: Offset.Zero
+                val paintCoat = pageCoat?.painter(coatSpot?.second ?: size)
                 val gradient = HeroGradient(size, bgColor, isRtl, isFullScreen())
                 onDrawBehind {
                     if (trailerController?.isDrawing(surround) != true) gradient.draw(this)
+                    if (paintCoat != null) translate(-coatAt.x, -coatAt.y) { paintCoat(true) }
                 }
             }
     )
@@ -722,7 +730,9 @@ internal fun HeroTitleBlock(
     mdbListRatingOrder: List<String> = com.nuvio.tv.domain.model.MDBListSettings.DEFAULT_RATING_ORDER,
     trailerPlaying: () -> Boolean = { false },
     descriptionAutoScrollEnabled: Boolean = false,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Live TV fork: a smaller logo and a shorter description, to stay clear of On Demand's top bar. */
+    compact: Boolean = false
 ) {
     // The providers read hero state that is rewritten on every focus move, often with an equal
     // value. Deriving the pair recomposes this block only when what it shows actually changes.
@@ -760,7 +770,8 @@ internal fun HeroTitleBlock(
             mdbListShowOnHero = mdbListShowOnHero,
             mdbListRatingOrder = mdbListRatingOrder,
             trailerPlaying = trailerPlaying,
-            descriptionAutoScrollEnabled = descriptionAutoScrollEnabled
+            descriptionAutoScrollEnabled = descriptionAutoScrollEnabled,
+            compact = compact
         )
     }
 }
@@ -773,11 +784,13 @@ private fun HeroTitleContent(
     mdbListShowOnHero: Boolean = false,
     mdbListRatingOrder: List<String> = com.nuvio.tv.domain.model.MDBListSettings.DEFAULT_RATING_ORDER,
     trailerPlaying: () -> Boolean = { false },
-    descriptionAutoScrollEnabled: Boolean = false
+    descriptionAutoScrollEnabled: Boolean = false,
+    compact: Boolean = false
 ) {
     val preview = previewProvider() ?: return
     val highlighterEnabled = LocalRecompositionHighlighterEnabled.current
-    val descriptionMaxLines = 4
+    val descriptionMaxLines = if (compact) 3 else 4
+    val logoHeight = if (compact) 56.dp else 100.dp
     val descriptionScale = if (portraitMode) 0.90f else 1f
     val titleScale = if (portraitMode) 0.92f else 1f
     val metaScale = 1f
@@ -834,7 +847,7 @@ private fun HeroTitleContent(
                 contentDescription = preview.title,
                 onError = { logoLoadFailed = true },
                 modifier = Modifier
-                    .height(100.dp)
+                    .height(logoHeight)
                     .widthIn(min = 100.dp, max = 220.dp)
                     .fillMaxWidth(),
                 contentScale = ContentScale.Fit,

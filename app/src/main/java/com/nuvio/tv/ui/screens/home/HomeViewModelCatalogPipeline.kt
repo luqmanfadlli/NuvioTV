@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.R
 import com.nuvio.tv.core.network.NetworkResult
+import com.nuvio.tv.data.mediaserver.ServerCatalog
 import com.nuvio.tv.domain.model.Addon
 import com.nuvio.tv.domain.model.CatalogDescriptor
 import com.nuvio.tv.domain.model.CatalogRow
@@ -48,6 +49,81 @@ private data class CatalogUpdateResult(
     val fullRows: List<CatalogRow>
 )
 
+internal class OpeningCatalogLoad(val keys: List<String>) {
+    val completed = mutableSetOf<String>()
+    val fresh = mutableMapOf<String, CatalogRow>()
+    val provisional = mutableSetOf<String>()
+    var cacheKey: HomeOpeningCatalogCache.Key? = null
+}
+
+private fun HomeViewModel.startOpeningCatalogLoad(
+    eager: List<Pair<Addon, CatalogDescriptor>>,
+    generation: Long,
+    signature: String,
+    showSnapshot: Boolean
+) {
+    val cache = openingCatalogCache ?: return
+    if (!cache.isEnabled()) return
+    val keys = eager.asSequence()
+        .filterNot { (addon, _) -> ServerCatalog.isServerAddon(addon.baseUrl) }
+        .map { (addon, catalog) -> catalogKey(addon.id, catalog.apiType, catalog.id) }
+        .distinct().take(HomeOpeningCatalogCache.MAX_ROWS).toList()
+    if (keys.isEmpty()) return
+    val load = OpeningCatalogLoad(keys)
+    openingCatalogLoad = load
+    val profile = profileManager.activeProfileId.value
+    val locale = com.nuvio.tv.LocaleCache.localeTag
+    openingCatalogJob = viewModelScope.launch {
+        val posterPattern = layoutPreferenceDataStore.customPosterUrlPattern.first()
+        val posterScreens = layoutPreferenceDataStore.customPosterEnabledScreens.first()
+        val cacheKey = cache.key(profile, listOf(
+            signature, locale, keys, currentHeroCatalogKeys, _uiState.value.homeLayout,
+            posterPattern, posterScreens.map { it.name }.sorted()
+        ).joinToString("\n")) ?: return@launch
+        if (generation != catalogLoadGeneration || profileManager.activeProfileId.value != profile) return@launch
+        load.cacheKey = cacheKey
+        saveOpeningCatalogLoad(load)
+        if (showSnapshot) {
+            // Let a fast catalog win without also parsing and publishing a provisional row.
+            delay(400)
+            if (openingCatalogLoad !== load || keys.all { it in load.completed }) return@launch
+            val rows = cache.read(cacheKey)
+            if (openingCatalogLoad !== load || generation != catalogLoadGeneration ||
+                profileManager.activeProfileId.value != profile ||
+                !cache.belongsToCurrentAccount(cacheKey)) return@launch
+            for (row in rows) {
+                val key = row.legacyKey()
+                if (key !in keys || key in load.completed || readCatalogRow(key) != null) continue
+                load.provisional.add(key)
+                replaceCatalogRow(key, row)
+            }
+            if (load.provisional.isNotEmpty()) {
+                Log.i(HomeViewModel.TAG, "Home opening snapshot used for ${load.provisional.size} rows")
+                // The saved rows are ready to show: don't keep holding Home back for the network.
+                if (startupFlushHold) releaseStartupFlushHoldAndFlush(reason = "opening snapshot")
+                else scheduleUpdateCatalogRows()
+            }
+        }
+    }
+}
+
+private fun HomeViewModel.saveOpeningCatalogLoad(load: OpeningCatalogLoad) {
+    val cache = openingCatalogCache ?: return
+    val key = load.cacheKey ?: return
+    if (openingCatalogLoad !== load || load.keys.any { it !in load.completed } ||
+        load.provisional.isNotEmpty() || profileManager.activeProfileId.value != key.profileId) return
+    val rows = load.keys.mapNotNull(load.fresh::get)
+    openingCatalogLoad = null
+    // On a network failure leave the last successful disk copy for the next attempt.
+    if (rows.isNotEmpty()) {
+        openingCatalogWriteJob = viewModelScope.launch {
+            // Keep persistence away from first draw and the first set of poster requests.
+            delay(2_500)
+            if (profileManager.activeProfileId.value == key.profileId) cache.write(key, rows)
+        }
+    }
+}
+
 @OptIn(FlowPreview::class)
 internal fun HomeViewModel.observeCollectionsPipeline() {
     viewModelScope.launch {
@@ -69,6 +145,46 @@ internal fun HomeViewModel.observeCollectionsPipeline() {
                 if (deduplicated == collectionsCache) return@collectLatest
                 collectionsCache = deduplicated
                 rebuildCatalogOrder(addonsCache)
+                scheduleUpdateCatalogRows()
+            }
+    }
+}
+
+private data class LiveRowsInput(
+    val rows: List<Pair<String, String>>,
+    val vodKeys: Set<String>,
+    val empty: Set<String>,
+    val vod: Map<String, CatalogRow>,
+    val tiles: Map<String, com.nuvio.tv.domain.model.Collection>
+)
+
+/** Live TV fork: Live TV, Sports and On Demand rows added from Reorder Home Catalogs. */
+@OptIn(FlowPreview::class)
+internal fun HomeViewModel.observeLiveRowsPipeline() {
+    homeLiveRows.keepPlaces()
+    viewModelScope.launch {
+        kotlinx.coroutines.flow.combine(
+            homeLiveRows.shownRows, homeLiveRows.names, homeLiveRows.emptyRowIds, homeLiveRows.vodRows, homeLiveRows.tileRows
+        ) { rows, names, empty, vod, tiles ->
+            LiveRowsInput(
+                rows = rows.map { it.key to (names[it.id] ?: it.title) },
+                vodKeys = rows.filter { it.isPosterRow }.mapTo(HashSet()) { it.key },
+                empty = rows.filter { it.id in empty }.mapTo(HashSet()) { it.key },
+                // On Demand rows under the row's own name (renaming it on Home renames it here).
+                vod = rows.mapNotNull { r -> vod[r.id]?.let { r.key to it.copy(catalogName = names[r.id] ?: it.catalogName) } }.toMap(),
+                tiles = rows.mapNotNull { r -> tiles[r.id]?.let { r.key to it.copy(title = names[r.id] ?: it.title) } }.toMap()
+            )
+        }
+            .distinctUntilChanged()
+            .debounce(300)
+            .collectLatest { input ->
+                val orderChanged = input.rows.map { it.first } != liveRowsCache.map { it.first }
+                liveRowsCache = input.rows
+                vodRowKeys = input.vodKeys
+                emptyLiveRowKeys = input.empty
+                vodRowsCache = input.vod
+                tileRowsCache = input.tiles
+                if (orderChanged) rebuildCatalogOrder(addonsCache)
                 scheduleUpdateCatalogRows()
             }
     }
@@ -206,6 +322,7 @@ internal suspend fun HomeViewModel.loadAllCatalogsPipeline(
     catalogLoadGeneration += 1
     val generation = catalogLoadGeneration
     cancelInFlightCatalogLoads()
+    discardOpeningCatalogLoad()
     pendingCatalogLoads = 0
 
     // On reload (not first load), keep existing UI data visible while new
@@ -376,6 +493,7 @@ internal suspend fun HomeViewModel.loadAllCatalogsPipeline(
         val shouldHoldStartupFlush = !isReload && !forceReload && !isGridLayout && eagerCatalogs.isNotEmpty()
         startupFlushHold = shouldHoldStartupFlush
         pendingCatalogLoads += eagerCatalogs.size
+        startOpeningCatalogLoad(eagerCatalogs, generation, signature, showSnapshot = !isReload)
         eagerCatalogs.forEach { (addon, catalog) ->
             val key = catalogKey(addonId = addon.id, type = catalog.apiType, catalogId = catalog.id)
             loadCatalogPipeline(
@@ -547,6 +665,16 @@ internal fun HomeViewModel.loadCatalogPipeline(
                                 replaceCatalogRow(key, result.data)
                             }
                             val rowChanged = !isRefresh || readCatalogRow(key) !== previousRow
+                            openingCatalogLoad?.let { load ->
+                                if (key in load.keys) {
+                                    load.completed.add(key)
+                                    load.provisional.remove(key)
+                                    if (result.data.items.isNotEmpty()) openingCatalogCache?.let {
+                                        load.fresh[key] = it.boundedRow(result.data)
+                                    }
+                                    saveOpeningCatalogLoad(load)
+                                }
+                            }
                             if (rowChanged) {
                                 // Trigger MDBList batch for newly loaded catalog data.
                                 onCatalogRowItemsChanged(key)
@@ -597,6 +725,13 @@ internal fun HomeViewModel.loadCatalogPipeline(
                             }
                         }
                         is NetworkResult.Error -> {
+                            openingCatalogLoad?.let { load ->
+                                if (key in load.keys) {
+                                    load.completed.add(key)
+                                    if (load.provisional.remove(key)) removeCatalogRow(key)
+                                    saveOpeningCatalogLoad(load)
+                                }
+                            }
                             // Remove placeholder on error so it doesn't show forever
                             synchronized(catalogStateLock) {
                                 placeholderDescriptors.removeAll { it.catalogKey == key }
@@ -681,6 +816,11 @@ internal fun HomeViewModel.loadCatalogPipeline(
 }
 
 internal fun HomeViewModel.loadMoreCatalogItemsPipeline(catalogId: String, addonId: String, type: String) {
+    // Live TV fork: an On Demand row set to show all its titles pages in from On Demand itself.
+    if (addonId == com.nuvio.tv.livetv.ondemand.VodHomeIds.ADDON_ID) {
+        com.nuvio.tv.livetv.ondemand.VodHomeIds.loadMore(catalogId)
+        return
+    }
     val key = catalogKey(addonId = addonId, type = type, catalogId = catalogId)
     val currentRow = readCatalogRow(key)
 
@@ -901,8 +1041,26 @@ internal suspend fun HomeViewModel.updateCatalogRowsPipeline() {
                 add(HomeRow.CollectionRow(collection))
             }
         }
+        val liveRowsSnapshot = liveRowsCache.toMap()
+        val vodSnapshot = vodRowsCache
+        val vodKeysSnapshot = vodRowKeys
+        val tilesSnapshot = tileRowsCache
+        val emptySnapshot = emptyLiveRowKeys
         for (key in orderedKeys) {
             if (key in disabledHomeCatalogKeys) continue
+            val liveTitle = liveRowsSnapshot[key]
+            if (liveTitle != null) {
+                // On Demand: a normal catalog row of posters. A row with nothing to show is left
+                // out altogether (no empty gap where it would be).
+                if (key in tilesSnapshot) {
+                    add(HomeRow.CollectionRow(tilesSnapshot.getValue(key)))
+                } else if (key in vodKeysSnapshot) {
+                    vodSnapshot[key]?.takeIf { it.items.isNotEmpty() }?.let { add(HomeRow.Catalog(it)) }
+                } else if (key !in emptySnapshot) {
+                    add(HomeRow.LiveRow(key, liveTitle))
+                }
+                continue
+            }
             val collectionEntry = collectionsSnapshot[key]
             if (collectionEntry != null) {
                 if (!collectionEntry.pinToTop && addedCollectionIds.add(collectionEntry.id)) {
@@ -1036,6 +1194,7 @@ internal suspend fun HomeViewModel.updateCatalogRowsPipeline() {
                     is HomeRow.PlaceholderCatalog -> {
                         // Grid layout: skip placeholders (grid loads all at once)
                     }
+                    is HomeRow.LiveRow -> add(GridItem.LiveRow(homeRow.key, homeRow.title))
                 }
             }
         }.let { replaceGridHeroItemsPipeline(it, baseHeroItems) }

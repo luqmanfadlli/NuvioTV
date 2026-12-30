@@ -1054,7 +1054,7 @@
     <string name="trakt_description">Synchronizujte svoj watchlist, postup sledovania, pokračovanie v sledovaní, scrobbly a osobné zoznamy s Trakt.</string>
     <string name="trakt_connected_as">Pripojený ako %1$s</string>
     <string name="trakt_account_login">Prihlásenie do účtu</string>
-    <string name="trakt_awaiting_instruction">Prejdite na trakt.tv/activate a zadajte tento kód:</string>
+    <string name="trakt_awaiting_instruction">Prejdite na auth.trakt.tv/activate a zadajte tento kód:</string>
     <string name="trakt_waiting_approval">Čaká sa na schválenie…</string>
     <string name="qr_login_approved">Prihlásenie schválené. Dokončuje sa prihlásenie…</string>
     <string name="qr_login_pending">Čaká sa na schválenie na vašom telefóne…</string>
@@ -1872,7 +1872,7 @@
     <string name="trakt_error_public_request_failed">Požiadavka Trakt zlyhala</string>
     <string name="trakt_error_list_not_found_or_private">Trakt zoznam sa nenašiel alebo nie je verejný</string>
     <string name="trakt_error_rate_limit_reached">Bol dosiahnutý limit požiadaviek Trakt</string>
-    <string name="trakt_status_enter_activation_code">Zadajte kód na trakt.tv/activate</string>
+    <string name="trakt_status_enter_activation_code">Zadajte kód na auth.trakt.tv/activate</string>
     <string name="trakt_status_syncing">Synchronizuje sa...</string>
     <string name="trakt_status_sync_completed">Synchronizácia dokončená</string>
     <string name="trakt_status_disconnected">Odpojené od Trakt</string>
@@ -3520,6 +3520,8 @@
     <string name="web_subtitle_font_added">Pridané do vášho televízora</string>
     <string name="web_subtitle_font_error">Nepodarilo sa importovať toto písmo. Vyberte platný súbor .ttf alebo .otf menší ako 10 MB.</string>
     <string name="web_subtitle_font_connection_error">Chyba pripojenia</string>
+    <string name="settings_home_screen_rows">Riadky domovskej obrazovky</string>
+    <string name="settings_home_screen_rows_subtitle">Vyberte poradie riadkov na domovskej obrazovke</string>
 
     <string name="about_update_optimize_install_title">Optimalizovať aktualizácie počas inštalácie</string>
     <string name="about_update_optimize_install_subtitle">Rýchlejšie prvé spustenie po aktualizácii, ale aplikácia sa počas inštalácie na približne minútu zatvorí. Vypnite, ak chcete radšej použiť inštalačnú obrazovku systému Android</string>
@@ -3701,4 +3703,5 @@
         <item quantity="many">%d klipov</item>
         <item quantity="other">%d klipov</item>
     </plurals>
+    <string name="settings_content_discovery_addons_subtitle">Spravujte doplnky, poradie katalógov a kolekcie</string>
 </resources>

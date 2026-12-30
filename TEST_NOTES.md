@@ -1,0 +1,35 @@
+# Test build notes
+
+<!--
+Public Beta notes: what's changed on dev since the last public Beta (Release Beta to Users). Users read
+these, so write them like release notes: short, what's new and what's fixed, no "To test" steps and nothing
+internal. The same change goes in PRIVATE_TEST_NOTES.md too, with its "To test" steps. When the "What
+changed" box is left empty, the Beta uses this list (headings with nothing under them are left out) and then
+removes the lines it used. Lines that went out in a Stable release (Release Stable to Users) are removed
+too. Typing in the box uses the box instead and leaves this file alone.
+-->
+
+## Live TV
+
+## Sports
+- Games now have your Sports card design everywhere a poster shows, instead of your guide provider's picture: the guide, the play bar, the overlay, search, Recordings, the Calendar, and Home's channel rows and big picture. Recordings and replays never show the score.
+
+## NuTube and Music
+
+## Settings
+
+## Movies, Shows and Home
+- Add Tidy View rows to Home: Trending, Popular and Top Rated movies or series from your own playlists, a row of genre tiles, a row of director tiles, or one genre or director as its own row. In Reorder Home Catalogs, pick Add a row, then On Demand. They work with Tidy View on or off.
+- Tidy View opens faster after restarting the app, because the finished page is saved.
+
+## From Nuvio 1.2.0-beta.11
+
+## Good to know
+
+## Fixed
+- The guide's shows now run all the way to the edge of the screen, and their fades at the right and bottom are as small as the ones in Sports.
+- New titles from your playlists go in their Tidy View genres again, instead of staying in Other.
+- Favorites, your own groups and hidden or locked groups you set to "This profile" or "All profiles" are combined between your devices, instead of one device's list replacing the other's.
+- How often playlists and guides update now syncs between your devices.
+
+## Thanks

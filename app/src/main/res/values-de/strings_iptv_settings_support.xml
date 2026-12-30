@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_support_poster_searching">"Suche läuft…"</string>
+    <string name="iptv_settings_support_poster_test_failed">"Test fehlgeschlagen: %1$s"</string>
+    <string name="iptv_settings_support_playlist_fallback">"Playlist"</string>
+    <string name="iptv_settings_support_remote_title">"Fernbedienungstest"</string>
+    <string name="iptv_settings_support_remote_instructions">"Drücke eine beliebige Taste. Neueste oben; farbige Zeilen sind eine andere Taste innerhalb von 250 ms nach der vorherigen (z. B. OK zusammen mit Hoch/Runter gesendet). Drücke dreimal hintereinander Zurück, um zu schließen."</string>
+    <string name="iptv_settings_support_remote_waiting">"Warte auf eine Taste…"</string>
+    <string name="iptv_settings_support_remote_action_down">"DOWN"</string>
+    <string name="iptv_settings_support_remote_action_up">"UP"</string>
+    <string name="iptv_settings_support_remote_action_multiple">"MULTI"</string>
+    <string name="iptv_settings_support_remote_repeat">"Wiederholung %1$d"</string>
+    <string name="iptv_settings_support_remote_long_press">"lang gedrückt"</string>
+    <string name="iptv_settings_support_remote_canceled">"abgebrochen"</string>
+    <string name="iptv_settings_support_remote_held">"%1$d ms gehalten"</string>
+    <string name="iptv_settings_support_remote_event">"%1$-5s %2$-16s code %3$-4d  +%4$5d ms  %5$s"</string>
+    <string name="iptv_settings_support_report_title">"Live-TV-Startbericht"</string>
+    <string name="iptv_settings_support_report_subtitle">"Seit dem App-Start. ▲ ▼ zum Scrollen."</string>
+    <string name="iptv_settings_support_report_empty">"Noch nichts: Öffne zuerst Live-TV."</string>
+    <string name="iptv_settings_support_report_send">"Den ganzen Bericht senden"</string>
+    <string name="iptv_settings_support_report_no_network">"Verbinde diesen Fernseher mit dem WLAN, um den Bericht vom Handy zu senden."</string>
+    <string name="iptv_settings_support_report_phone_instructions">"1. Verbinde dein Handy mit demselben WLAN wie diesen Fernseher.\n2. Scanne diesen Code mit der Kamera deines Handys oder gib die Adresse unten ein.\n3. Tippe auf „Kurzbericht kopieren“ (passt in eine Discord-Nachricht) und füge ihn in deine Nachricht ein."</string>
+    <string name="iptv_settings_support_capture_start">Bildschirmleistung 5 Minuten lang aufzeichnen</string>
+    <string name="iptv_settings_support_capture_stop">Leistungsaufzeichnung stoppen</string>
+    <string name="iptv_settings_support_capture_hint">Schließe diesen Bericht und nutze Programmführer, Sport oder Multi-view. Öffne ihn erneut, um Bild- und Aussetzer-Messungen zu sehen. Die Aufzeichnung stoppt, solange die App im Hintergrund ist.</string>
+    <string name="iptv_poster_diag_no_addons">Keine Add-ons installiert und aktiviert, also gibt es nichts zu suchen.</string>
+    <string name="iptv_poster_diag_no_searchable">Keines deiner %1$d Add-ons hat einen durchsuchbaren Film- oder Serienkatalog. Poster kommen aus der Add-on-Suche (Cinemeta, TMDB, AIOMetadata und ähnliche).</string>
+    <string name="iptv_poster_diag_searching">„%1$s“ wird in %2$d Katalogen gesucht (bis zu %3$d pro Typ werden gezeigt):</string>
+    <string name="iptv_poster_diag_catalog_line">• %1$s / %2$s (%3$s): %4$s</string>
+    <string name="iptv_poster_diag_timed_out">Zeitüberschreitung</string>
+    <string name="iptv_poster_diag_error">Fehler: %1$s</string>
+    <string name="iptv_poster_diag_no_answer">keine Antwort</string>
+    <string name="iptv_poster_diag_results_no_match">%1$d Ergebnisse, keine genaue Titelübereinstimmung</string>
+    <string name="iptv_poster_diag_results_no_poster">%1$d Ergebnisse, Treffer „%2$s“, aber ohne Poster</string>
+    <string name="iptv_poster_diag_results_with_poster">%1$d Ergebnisse, Treffer „%2$s“ mit Poster ✓</string>
+</resources>

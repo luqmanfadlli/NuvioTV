@@ -373,6 +373,10 @@ class TraktLibraryService @Inject constructor(
         refresh(RefreshMode.FULL)
     }
 
+    suspend fun refreshNowOrThrow() {
+        check(refresh(RefreshMode.FULL)) { appContext.getString(R.string.trakt_library_refresh_failed) }
+    }
+
 
     suspend fun clearCurrentProfile() = withContext(Dispatchers.IO) {
         val profileId = profileManager.activeProfileId.value
@@ -502,7 +506,14 @@ class TraktLibraryService @Inject constructor(
 
             refreshingState.value = true
             try {
-                val refreshed = runCatching { fetchAndPublish(profileId, generation, full) }.getOrNull()
+                val refreshed = try {
+                    fetchAndPublish(profileId, generation, full)
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    Log.w("TraktLibraryService", "Library refresh failed", error)
+                    null
+                }
                 if (!isCurrent(profileId, generation)) return@withLock false
                 lastRefreshMs = now
                 if (refreshed != null) save(profileId, generation, refreshed)

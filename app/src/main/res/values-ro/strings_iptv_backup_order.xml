@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_backups_same_channel">"Același canal"</string>
+    <string name="livetv_backups_addon_tag">"Supliment"</string>
+    <string name="livetv_backups_playlist_tag">"Listă"</string>
+    <string name="livetv_backups_quality_other">"Altă calitate"</string>
+    <string name="livetv_backups_country_unknown">"Țară necunoscută"</string>
+    <string name="iptv_backup_order_title">"Ordinea canalelor"</string>
+    <string name="iptv_backup_order_row_subtitle">"Cum ordonează rezervele, canalele rapide și paginile meciurilor sursele unui canal și pe care o alege Sport"</string>
+    <string name="iptv_backup_order_gear_hint">"Titluri și ordinea lor"</string>
+    <string name="iptv_backup_order_group_by">"Grupează după"</string>
+    <string name="iptv_backup_order_group_by_hint">"OK schimbă. În fiecare titlu, canalele urmează cealaltă ordine de mai jos"</string>
+    <string name="iptv_backup_order_by_source">"Listă / supliment"</string>
+    <string name="iptv_backup_order_by_quality">"Calitate"</string>
+    <string name="iptv_backup_order_no_headings">"Fără titluri"</string>
+    <string name="iptv_backup_order_sources">"Ordinea listelor și suplimentelor"</string>
+    <string name="iptv_backup_order_sources_hint">"săgețile mută unul; cele noi merg la final"</string>
+    <string name="iptv_backup_order_qualities">"Ordinea calității"</string>
+    <string name="iptv_backup_order_qualities_hint">"pune FHD deasupra 4K dacă 4K se blochează pe acest TV"</string>
+    <string name="iptv_backup_order_quality_unknown">"Calitatea nu apare în nume"</string>
+    <string name="iptv_backup_order_reset">"Înapoi la ordinea implicită"</string>
+    <string name="iptv_backup_order_no_sources">"Încă nu există liste sau suplimente"</string>
+    <string name="iptv_sports_recheck">Reverifică</string>
+    <string name="iptv_sports_recheck_unavailable">Niciun canal nu e gata de verificat.</string>
+    <string name="iptv_sports_recheck_paused">Verificări întrerupte în timpul redării sau înregistrării</string>
+</resources>

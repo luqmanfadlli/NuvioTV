@@ -77,6 +77,7 @@ import android.view.KeyEvent
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import androidx.compose.ui.platform.LocalContext
@@ -98,6 +99,8 @@ import com.nuvio.tv.core.streams.StreamBadgePlacement
 import com.nuvio.tv.core.streams.StreamBadgeSettings
 import com.nuvio.tv.data.local.PlayerPreference
 import com.nuvio.tv.domain.model.Stream
+import com.nuvio.tv.livetv.ondemand.rememberCatalogDownloadAction
+import com.nuvio.tv.livetv.ondemand.rememberPlaylistDownloadAction
 import com.nuvio.tv.ui.components.SourceChipItem
 import com.nuvio.tv.ui.components.SourceChipStatus
 import com.nuvio.tv.ui.components.P2pConsentDialog
@@ -138,7 +141,10 @@ fun StreamScreen(
     onAutoPlayResolved: (StreamPlaybackInfo) -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val watchProgress by viewModel.watchProgress.collectAsStateWithLifecycle()
+    val downloadMode = viewModel.downloadMode
+    val downloadAction = if (downloadMode) rememberCatalogDownloadAction() else null
+    val onDemandDownloadAction = if (downloadMode) rememberPlaylistDownloadAction("stream-list") else null
+    val watchProgress = if (downloadMode) null else viewModel.watchProgress.collectAsStateWithLifecycle().value
     val resumeProgress = streamResumeProgress(watchProgress, startFromBeginning)
     val resumePositionMs = resumeProgress?.position?.takeIf { it > 0L }
     val resumePercent = resumeProgress?.progressPercentage?.takeIf { it > 0f }
@@ -150,8 +156,8 @@ fun StreamScreen(
         resumePercent != null -> stringResource(R.string.stream_resume_from_percent, (resumePercent * 100).toInt())
         else -> null
     }
-    val sharedStream by viewModel.sharedStream.collectAsStateWithLifecycle()
-    val partySource by viewModel.partySource.collectAsStateWithLifecycle()
+    val sharedStream = if (downloadMode) null else viewModel.sharedStream.collectAsStateWithLifecycle().value
+    val partySource = if (downloadMode) null else viewModel.partySource.collectAsStateWithLifecycle().value
     val playerPreference by viewModel.playerPreference.collectAsStateWithLifecycle(
         initialValue = null
     )
@@ -164,6 +170,7 @@ fun StreamScreen(
     var pendingPlaybackInfo by remember { mutableStateOf<StreamPlaybackInfo?>(null) }
     var showP2pConsentDialog by remember { mutableStateOf(false) }
     var pendingTorrentPlaybackInfo by remember { mutableStateOf<StreamPlaybackInfo?>(null) }
+    var pendingTorrentAsksPlayer by remember { mutableStateOf(false) }
     val p2pEnabled by viewModel.p2pEnabled.collectAsStateWithLifecycle(initialValue = false)
     val streamBadgeSettings by viewModel.streamBadgeSettings.collectAsStateWithLifecycle(
         initialValue = StreamBadgeSettings()
@@ -176,12 +183,14 @@ fun StreamScreen(
      * player is navigated to; the activity host remains only as a fallback for questions raised
      * after this screen is gone.
      */
-    DisposableEffect(viewModel.rewatchConsentRepository) {
-        viewModel.rewatchConsentRepository.setLocalHostActive(true)
-        onDispose {
-            viewModel.rewatchConsentRepository.setLocalHostActive(false)
-            if (viewModel.rewatchConsentRepository.question.value != null) {
-                viewModel.rewatchConsentRepository.dismiss()
+    if (!downloadMode) {
+        DisposableEffect(viewModel.rewatchConsentRepository) {
+            viewModel.rewatchConsentRepository.setLocalHostActive(true)
+            onDispose {
+                viewModel.rewatchConsentRepository.setLocalHostActive(false)
+                if (viewModel.rewatchConsentRepository.question.value != null) {
+                    viewModel.rewatchConsentRepository.dismiss()
+                }
             }
         }
     }
@@ -233,12 +242,18 @@ fun StreamScreen(
         }
     }
 
-    fun routePlayback(playbackInfo: StreamPlaybackInfo) {
+    /** [askPlayer]: ask which player to use for this one source (hold OK), whatever the player setting is. */
+    fun routePlayback(playbackInfo: StreamPlaybackInfo, askPlayer: Boolean = false) {
         if (openExternalInBrowser(playbackInfo)) {
             return
         }
-        val preference = if (playbackInfo.forcesInternalPlayer) PlayerPreference.INTERNAL else playerPreference ?: return
+        val preference = when {
+            playbackInfo.forcesInternalPlayer -> PlayerPreference.INTERNAL
+            askPlayer -> PlayerPreference.ASK_EVERY_TIME
+            else -> playerPreference ?: return
+        }
         if (playbackInfo.isTorrent && !p2pEnabled) {
+            pendingTorrentAsksPlayer = askPlayer
             pendingTorrentPlaybackInfo = playbackInfo
             showP2pConsentDialog = true
             return
@@ -255,6 +270,37 @@ fun StreamScreen(
             PlayerPreference.ASK_EVERY_TIME -> {
                 pendingPlaybackInfo = playbackInfo
                 showPlayerChoiceDialog = true
+            }
+        }
+    }
+
+    fun openStream(stream: Stream, askPlayer: Boolean) {
+        val currentIndex = uiState.filteredStreams.indexOfFirst {
+            it.url == stream.url &&
+                it.infoHash == stream.infoHash &&
+                it.ytId == stream.ytId &&
+                it.serverTarget == stream.serverTarget &&
+                it.addonName == stream.addonName
+        }
+        if (currentIndex >= 0) {
+            focusedStreamIndex = currentIndex
+        }
+        if (downloadAction != null) {
+            val onDemandPick = viewModel.onDemandDownloadPick(stream)
+            if (onDemandPick != null) onDemandDownloadAction?.invoke(onDemandPick)
+            else viewModel.catalogDownloadPick(stream)?.let(downloadAction)
+        } else {
+            scope.coroutineLaunch {
+                val playbackInfo = viewModel.resolveStreamForPlayback(
+                    stream = stream,
+                    progressPercent = (resumePercent?.toDouble() ?: 0.0) * 100.0
+                )
+                if (playbackInfo != null) {
+                    viewModel.persistBingeGroupForStream(stream)
+                    pendingRestoreOnResume = true
+                    routePlayback(playbackInfo, askPlayer)
+                    viewModel.onEvent(StreamScreenEvent.OnAutoPlayConsumed)
+                }
             }
         }
     }
@@ -317,6 +363,7 @@ fun StreamScreen(
     }
 
     LaunchedEffect(uiState.autoPlayStream) {
+        if (downloadMode) return@LaunchedEffect
         val stream = uiState.autoPlayStream ?: return@LaunchedEffect
         // User aborted the auto-next chain that navigated here — don't auto-launch; show the list.
         if (viewModel.isAutoNextContinuationAborted()) {
@@ -349,7 +396,7 @@ fun StreamScreen(
     // Once streams are resolved, release the MainActivity auto-next loader so it doesn't
     // mask this screen (whether it auto-launches a player or shows the manual list).
     LaunchedEffect(uiState.isLoading) {
-        if (!uiState.isLoading) {
+        if (!downloadMode && !uiState.isLoading) {
             viewModel.dismissExternalAutoNextOverlay(
                 forceRelease = !uiState.isDirectAutoPlayFlow ||
                     playerPreference != PlayerPreference.EXTERNAL
@@ -358,6 +405,7 @@ fun StreamScreen(
     }
 
     LaunchedEffect(uiState.autoPlayPlaybackInfo) {
+        if (downloadMode) return@LaunchedEffect
         val playbackInfo = uiState.autoPlayPlaybackInfo ?: return@LaunchedEffect
         // User aborted the auto-next chain that navigated here — don't auto-launch; show the list.
         if (viewModel.isAutoNextContinuationAborted()) {
@@ -411,12 +459,12 @@ fun StreamScreen(
         }
     }
 
-    DisposableEffect(lifecycleOwner) {
+    DisposableEffect(lifecycleOwner, viewModel) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 // Always dismiss overlay and stop tracking on resume
                 // covers both ActivityResult path and fire-and-forget path.
-                viewModel.stopExternalPlayerTracking()
+                if (!downloadMode) viewModel.stopExternalPlayerTracking()
                 viewModel.onEvent(StreamScreenEvent.OnResume)
                 if (pendingRestoreOnResume) {
                     restoreFocusedStream = true
@@ -431,7 +479,7 @@ fun StreamScreen(
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
-            viewModel.abandonPendingUsenetPlayback()
+            if (!downloadMode) viewModel.abandonPendingUsenetPlayback()
         }
     }
 
@@ -497,9 +545,11 @@ fun StreamScreen(
 
                 // Right side - Streams container
                 RightStreamSection(
+                    downloadMode = downloadMode,
                     isLoading = uiState.isLoading,
                     resumeText = resumeText,
                     error = uiState.error,
+                    sourceNotice = uiState.sourceNotice,
                     streams = uiState.filteredStreams,
                     availableAddons = uiState.availableAddons,
                     sourceChips = uiState.sourceChips,
@@ -526,30 +576,11 @@ fun StreamScreen(
                             }
                         }
                     },
-                    onStreamSelected = { stream ->
-                        val currentIndex = uiState.filteredStreams.indexOfFirst {
-                            it.url == stream.url &&
-                                it.infoHash == stream.infoHash &&
-                                it.ytId == stream.ytId &&
-                                it.serverTarget == stream.serverTarget &&
-                                it.addonName == stream.addonName
-                        }
-                        if (currentIndex >= 0) {
-                            focusedStreamIndex = currentIndex
-                        }
-                        scope.coroutineLaunch {
-                            val playbackInfo = viewModel.resolveStreamForPlayback(
-                                stream = stream,
-                                progressPercent = (resumePercent?.toDouble() ?: 0.0) * 100.0
-                            )
-                            if (playbackInfo != null) {
-                                viewModel.persistBingeGroupForStream(stream)
-                                pendingRestoreOnResume = true
-                                routePlayback(playbackInfo)
-                                viewModel.onEvent(StreamScreenEvent.OnAutoPlayConsumed)
-                            }
-                        }
-                    },
+                    onStreamSelected = { stream -> openStream(stream, askPlayer = false) },
+                    // Hold OK: pick the player for this one source, whatever the player setting is.
+                    onStreamHeld = if (downloadAction == null) {
+                        { stream -> openStream(stream, askPlayer = true) }
+                    } else null,
                     focusedStreamIndex = focusedStreamIndex,
                     shouldRestoreFocusedStream = restoreFocusedStream,
                     onRestoreFocusedStreamHandled = {
@@ -568,10 +599,12 @@ fun StreamScreen(
             }
         }
 
-        RewatchPromptOverlay(
-            repository = viewModel.rewatchConsentRepository,
-            isLocalHost = true
-        )
+        if (!downloadMode) {
+            RewatchPromptOverlay(
+                repository = viewModel.rewatchConsentRepository,
+                isLocalHost = true
+            )
+        }
 
         // Player choice dialog for "Ask every time" preference
         if (showPlayerChoiceDialog && pendingPlaybackInfo != null) {
@@ -605,11 +638,14 @@ fun StreamScreen(
                     showP2pConsentDialog = false
                     val info = pendingTorrentPlaybackInfo!!
                     pendingTorrentPlaybackInfo = null
-                    routePlayback(info)
+                    val askPlayer = pendingTorrentAsksPlayer
+                    pendingTorrentAsksPlayer = false
+                    routePlayback(info, askPlayer)
                 },
                 onDismiss = {
                     showP2pConsentDialog = false
                     pendingTorrentPlaybackInfo = null
+                    pendingTorrentAsksPlayer = false
                     // Cancelled P2P consent — fall back to manual stream selection
                     viewModel.onEvent(StreamScreenEvent.OnAutoPlayConsumed)
                 }
@@ -808,9 +844,11 @@ private fun LeftContentSection(
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun RightStreamSection(
+    downloadMode: Boolean,
     isLoading: Boolean,
     resumeText: String?,
     error: String?,
+    sourceNotice: Int? = null,
     streams: List<Stream>,
     availableAddons: List<String>,
     sourceChips: List<SourceChipItem>,
@@ -825,6 +863,7 @@ private fun RightStreamSection(
     partySource: PartySource?,
     onSharedStreamSelected: (Stream) -> Unit,
     onStreamSelected: (Stream) -> Unit,
+    onStreamHeld: ((Stream) -> Unit)?,
     focusedStreamIndex: Int,
     shouldRestoreFocusedStream: Boolean,
     onRestoreFocusedStreamHandled: () -> Unit,
@@ -958,7 +997,10 @@ private fun RightStreamSection(
                     )
                     .padding(NuvioTheme.spacing.lg)
             ) {
-                resumeText?.let { text ->
+                val headerText = if (downloadMode) {
+                    stringResource(R.string.catalog_download_choose_source)
+                } else resumeText
+                headerText?.let { text ->
                     Box(
                         modifier = Modifier
                             .padding(bottom = NuvioTheme.spacing.sm)
@@ -980,7 +1022,7 @@ private fun RightStreamSection(
                 // Addon filter chips
                 Box(modifier = Modifier.height(NuvioTheme.spacing.huge)) {
                     androidx.compose.animation.AnimatedVisibility(
-                        visible = sourceChips.isNotEmpty() || (!isLoading && availableAddons.isNotEmpty()),
+                        visible = downloadMode || sourceChips.isNotEmpty() || (!isLoading && availableAddons.isNotEmpty()),
                         enter = fadeIn(animationSpec = tween(300)),
                         exit = fadeOut(animationSpec = tween(300))
                     ) {
@@ -1003,6 +1045,15 @@ private fun RightStreamSection(
                     }
                 }
 
+                if (sourceNotice != null) {
+                    Text(
+                        text = stringResource(sourceNotice),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = NuvioTheme.extendedColors.textSecondary,
+                        modifier = Modifier.padding(horizontal = NuvioTheme.spacing.xs, vertical = NuvioTheme.spacing.xs)
+                    )
+                }
+
                 // Streams / loading / error / empty
                 Box(
                     modifier = Modifier
@@ -1021,7 +1072,7 @@ private fun RightStreamSection(
                             )
                         }
                         sharedStream == null && streams.isEmpty() -> {
-                            EmptyState()
+                            EmptyState(downloadMode)
                         }
                         else -> {
                             StreamsList(
@@ -1030,6 +1081,7 @@ private fun RightStreamSection(
                                 partySource = partySource,
                                 onSharedStreamSelected = onSharedStreamSelected,
                                 onStreamSelected = onStreamSelected,
+                                onStreamHeld = onStreamHeld,
                                 focusedStreamIndex = focusedStreamIndex,
                                 shouldRestoreFocusedStream = shouldRestoreFocusedStream,
                                 onRestoreFocusedStreamHandled = onRestoreFocusedStreamHandled,
@@ -1121,14 +1173,16 @@ private fun ErrorState(
 }
 
 @Composable
-private fun EmptyState() {
+private fun EmptyState(downloadMode: Boolean) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
         modifier = Modifier.padding(NuvioTheme.spacing.xxl)
     ) {
         Text(
-            text = stringResource(R.string.stream_no_streams),
+            text = stringResource(
+                if (downloadMode) R.string.catalog_download_no_sources else R.string.stream_no_streams
+            ),
             style = MaterialTheme.typography.bodyLarge,
             color = NuvioTheme.extendedColors.textSecondary,
             textAlign = TextAlign.Center
@@ -1137,7 +1191,9 @@ private fun EmptyState() {
         Spacer(modifier = Modifier.height(NuvioTheme.spacing.md))
 
         Text(
-            text = stringResource(R.string.stream_no_streams_hint),
+            text = stringResource(
+                if (downloadMode) R.string.catalog_download_no_sources_hint else R.string.stream_no_streams_hint
+            ),
             style = MaterialTheme.typography.bodyMedium,
             color = NuvioTheme.extendedColors.textSecondary,
             textAlign = TextAlign.Center
@@ -1153,6 +1209,7 @@ private fun StreamsList(
     partySource: PartySource?,
     onSharedStreamSelected: (Stream) -> Unit,
     onStreamSelected: (Stream) -> Unit,
+    onStreamHeld: ((Stream) -> Unit)? = null,
     focusedStreamIndex: Int = 0,
     shouldRestoreFocusedStream: Boolean = false,
     onRestoreFocusedStreamHandled: () -> Unit = {},
@@ -1368,6 +1425,7 @@ private fun StreamsList(
                     reserveBadgeSpace = hasBadgeRules && stream.badges.isEmpty(),
                     label = partySourceLabel.takeIf { isPartySource },
                     onClick = { onStreamSelected(stream) },
+                    onLongClick = onStreamHeld?.let { held -> { held(stream) } },
                     focusRequester = when {
                         shouldRestoreFocusedStream && index == focusedStreamIndex.coerceIn(0, (streams.lastIndex).coerceAtLeast(0)) -> restoreFocusRequester
                         else -> streamFocusRequesters.getOrPut(streamKeys[index]) { FocusRequester() }
@@ -1415,6 +1473,7 @@ private fun StreamCard(
     badgePlacement: StreamBadgePlacement,
     reserveBadgeSpace: Boolean = false,
     onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
     focusRequester: FocusRequester? = null,
     onFocusChanged: ((Boolean) -> Unit)? = null,
     onUpKey: (() -> Unit)? = null,
@@ -1454,6 +1513,7 @@ private fun StreamCard(
 
     Card(
         onClick = onClick,
+        onLongClick = onLongClick,
         modifier = Modifier
             .fillMaxWidth()
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
@@ -1609,6 +1669,8 @@ internal fun PlayerChoiceDialog(
     onDismiss: () -> Unit
 ) {
     val focusRequester = remember { FocusRequester() }
+    // Opened by holding OK, the rest of that press lands in here: wait for a new one before choosing.
+    var freshPress by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()
@@ -1619,6 +1681,13 @@ internal fun PlayerChoiceDialog(
             modifier = Modifier
                 .clip(RoundedCornerShape(NuvioTheme.radii.xl))
                 .background(NuvioTheme.colors.BackgroundCard)
+                .onPreviewKeyEvent { event ->
+                    val isOk = event.key == Key.DirectionCenter || event.key == Key.Enter || event.key == Key.NumPadEnter
+                    if (isOk && event.nativeKeyEvent.action == KeyEvent.ACTION_DOWN && event.nativeKeyEvent.repeatCount == 0) {
+                        freshPress = true
+                    }
+                    isOk && !freshPress
+                }
         ) {
             Column(
                 modifier = Modifier

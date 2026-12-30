@@ -69,6 +69,8 @@ class ProfileDataStoreFactory @Inject constructor(
         "auth_session_notice_store",
         "debug_settings",
         "device_local_player_prefs",
+        "live_tv",
+        "live_tv_device",
         "profile_lock_state",
         "profile_settings",
         "sentry_settings",
@@ -82,7 +84,19 @@ class ProfileDataStoreFactory @Inject constructor(
     /** Set of DataStore file names that were reset due to corruption during this session. */
     val corruptedFileNames: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
-    fun get(profileId: Int, featureName: String): DataStore<Preferences> {
+    private val sharingStores = ConcurrentHashMap<String, DataStore<Preferences>>()
+    private val sharingLocks = ConcurrentHashMap<String, kotlinx.coroutines.sync.Mutex>()
+    fun get(profileId: Int, featureName: String): DataStore<Preferences> = sharingStores.getOrPut("$featureName:$profileId") {
+        com.nuvio.tv.settings.sharing.SharingScopedStore(getRaw(profileId, featureName), { getShared(featureName) },
+            profileId, "profile:$featureName", sharingLocks.getOrPut(featureName) { kotlinx.coroutines.sync.Mutex() })
+    }
+
+    internal fun getShared(featureName:String):DataStore<Preferences> = synchronized(lock) {
+        val fileName="${featureName}_shared"
+        cache[fileName]?.store ?: createAndCache(fileName).store
+    }
+
+    internal fun getRaw(profileId: Int, featureName: String): DataStore<Preferences> {
         val fileName = if (profileId == 1) featureName else "${featureName}_p$profileId"
         synchronized(lock) {
             cache[fileName]?.let { return it.store }
@@ -93,6 +107,12 @@ class ProfileDataStoreFactory @Inject constructor(
     suspend fun clearProfile(profileId: Int) {
         if (profileId == 1) return
         deletedProfileIds.add(profileId)
+        if(com.nuvio.tv.settings.sharing.SharingPolicy.initialized) {
+            val rules=com.nuvio.tv.settings.sharing.SharingPolicy.current
+            val next=rules.withoutProfile(profileId)
+            if(next.encode()!=rules.encode()) com.nuvio.tv.settings.sharing.SharingPolicy.save(next,rules.revision)
+        }
+        sharingStores.keys.removeAll { it.endsWith(":$profileId") }
         val suffix = "_p$profileId"
         val keysToRemove = synchronized(lock) {
             cache.keys.filter { it.endsWith(suffix) }
@@ -121,6 +141,7 @@ class ProfileDataStoreFactory @Inject constructor(
             runCatching { scoped.store.edit { it.clear() } }
             scoped.store.awaitShadowWrite()
         }
+        sharingStores.clear()
         deletedProfileIds.clear()
         corruptedFileNames.clear()
 

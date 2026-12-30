@@ -1590,7 +1590,7 @@
     <string name="trakt_description">Sincronizează lista de vizionare, progresul, Continuă vizionarea, scrobble-urile și listele personale cu Trakt.</string>
     <string name="trakt_connected_as">Conectat ca %1$s</string>
     <string name="trakt_account_login">Conectare cont</string>
-    <string name="trakt_awaiting_instruction">Intră pe trakt.tv/activate și introdu acest cod:</string>
+    <string name="trakt_awaiting_instruction">Intră pe auth.trakt.tv/activate și introdu acest cod:</string>
     <string name="trakt_waiting_approval">Se așteaptă aprobarea…</string>
     <string name="qr_login_approved">Conectare aprobată. Se finalizează…</string>
     <string name="qr_login_pending">Se așteaptă aprobarea pe telefon…</string>
@@ -2571,6 +2571,8 @@
     <string name="update_open_settings">Deschide Setările</string>
     <string name="update_install">Instalează</string>
     <string name="update_ignore">Ignoră</string>
+    <string name="settings_home_screen_rows">Rândurile ecranului de pornire</string>
+    <string name="settings_home_screen_rows_subtitle">Alege ordinea rândurilor de pe ecranul de pornire</string>
 
     <!-- Update flow errors -->
     <string name="update_error_check_failed">Verificarea actualizărilor a eșuat</string>
@@ -2624,7 +2626,7 @@
     <string name="trakt_error_public_request_failed">Cererea Trakt a eșuat</string>
     <string name="trakt_error_list_not_found_or_private">Lista Trakt nu a fost găsită sau nu este publică</string>
     <string name="trakt_error_rate_limit_reached">Limita de cereri Trakt a fost atinsă</string>
-    <string name="trakt_status_enter_activation_code">Introdu codul pe trakt.tv/activate</string>
+    <string name="trakt_status_enter_activation_code">Introdu codul pe auth.trakt.tv/activate</string>
     <string name="trakt_status_syncing">Se sincronizează...</string>
     <string name="trakt_status_sync_completed">Sincronizare finalizată</string>
     <string name="trakt_status_disconnected">Deconectat de la Trakt</string>
@@ -3569,4 +3571,5 @@
         <item quantity="few">%d clipuri</item>
         <item quantity="other">%d de clipuri</item>
     </plurals>
+    <string name="settings_content_discovery_addons_subtitle">Gestionează addonuri, ordinea cataloagelor și colecții</string>
 </resources>

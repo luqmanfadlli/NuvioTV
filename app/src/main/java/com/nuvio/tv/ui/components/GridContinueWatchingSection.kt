@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.components
 
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Row
 import com.nuvio.tv.ui.screens.home.continueWatchingItemKey
 
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -39,6 +41,7 @@ import com.nuvio.tv.R
 import com.nuvio.tv.domain.model.ContinueWatchingCardStyle
 import com.nuvio.tv.ui.screens.home.ContinueWatchingItem
 import kotlin.math.abs
+import com.nuvio.tv.ui.util.tryRequestFocus
 
 @OptIn(ExperimentalTvMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
@@ -82,7 +85,7 @@ fun GridContinueWatchingSection(
             for (attempt in 0 until 3) {
                 withFrameNanos { }
                 val requester = focusRequesters[focusedItemIndex] ?: continue
-                focused = runCatching { requester.requestFocus() }.isSuccess
+                focused = requester.tryRequestFocus()
                 if (focused) break
             }
             if (focused) {
@@ -100,11 +103,15 @@ fun GridContinueWatchingSection(
                 .padding(top = NuvioTheme.spacing.xl, bottom = NuvioTheme.spacing.md)
         ) {
             Column {
-                Text(
-                    text = title ?: stringResource(R.string.continue_watching),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = NuvioTheme.colors.TextPrimary
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = title ?: stringResource(R.string.continue_watching),
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = NuvioTheme.colors.TextPrimary
+                    )
+                    // Live TV fork: "Live TV ▲" hint when this is the top row.
+                    com.nuvio.tv.livetv.home.LiveTvHomeHint()
+                }
             }
         }
 
@@ -220,7 +227,7 @@ fun GridContinueWatchingSection(
                 var focused = false
                 for (attempt in 0 until 3) {
                     withFrameNanos { }
-                    focused = runCatching { requester.requestFocus() }.isSuccess
+                    focused = requester.tryRequestFocus()
                     if (focused) break
                 }
                 if (focused) {

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_support_poster_searching">"Đang tìm…"</string>
+    <string name="iptv_settings_support_poster_test_failed">"Thử thất bại: %1$s"</string>
+    <string name="iptv_settings_support_playlist_fallback">"Danh sách phát"</string>
+    <string name="iptv_settings_support_remote_title">"Kiểm tra nút điều khiển"</string>
+    <string name="iptv_settings_support_remote_instructions">"Nhấn nút bất kỳ. Mới nhất ở trên cùng; dòng có màu là nút khác trong vòng 250 ms so với nút trước (ví dụ OK gửi kèm Lên/Xuống). Nhấn Quay lại 3 lần liên tiếp để đóng."</string>
+    <string name="iptv_settings_support_remote_waiting">"Đang chờ nút…"</string>
+    <string name="iptv_settings_support_remote_action_down">"NHẤN"</string>
+    <string name="iptv_settings_support_remote_action_up">"NHẢ"</string>
+    <string name="iptv_settings_support_remote_action_multiple">"NHIỀU"</string>
+    <string name="iptv_settings_support_remote_repeat">"lặp %1$d"</string>
+    <string name="iptv_settings_support_remote_long_press">"nhấn giữ"</string>
+    <string name="iptv_settings_support_remote_canceled">"đã hủy"</string>
+    <string name="iptv_settings_support_remote_held">"giữ %1$d ms"</string>
+    <string name="iptv_settings_support_remote_event">"%1$-5s %2$-16s code %3$-4d  +%4$5d ms  %5$s"</string>
+    <string name="iptv_settings_support_report_title">"Báo cáo khởi động TV trực tiếp"</string>
+    <string name="iptv_settings_support_report_subtitle">"Từ khi ứng dụng khởi động. ▲ ▼ để cuộn."</string>
+    <string name="iptv_settings_support_report_empty">"Chưa có gì: hãy mở TV trực tiếp trước."</string>
+    <string name="iptv_settings_support_report_send">"Gửi toàn bộ báo cáo"</string>
+    <string name="iptv_settings_support_report_no_network">"Kết nối TV này với Wi-Fi để gửi báo cáo từ điện thoại."</string>
+    <string name="iptv_settings_support_report_phone_instructions">"1. Cho điện thoại dùng cùng Wi-Fi với TV này.\n2. Quét mã này bằng camera điện thoại, hoặc gõ địa chỉ bên dưới.\n3. Chạm Sao chép báo cáo ngắn (vừa một tin nhắn Discord), rồi dán vào tin nhắn của bạn."</string>
+    <string name="iptv_settings_support_capture_start">Ghi hiệu năng màn hình trong 5 phút</string>
+    <string name="iptv_settings_support_capture_stop">Dừng ghi hiệu năng</string>
+    <string name="iptv_settings_support_capture_hint">Đóng báo cáo này và dùng Lịch phát sóng, Thể thao hoặc Đa màn hình. Mở lại để xem số đo khung hình và độ khựng. Việc ghi số liệu dừng khi ứng dụng ở nền.</string>
+    <string name="iptv_poster_diag_no_addons">Không có tiện ích bổ sung nào được cài đặt và bật, nên không có gì để tìm kiếm.</string>
+    <string name="iptv_poster_diag_no_searchable">Không tiện ích bổ sung nào trong %1$d tiện ích của bạn có danh mục phim hoặc loạt chương trình tìm kiếm được. Áp phích đến từ tìm kiếm của tiện ích bổ sung (Cinemeta, TMDB, AIOMetadata và tương tự).</string>
+    <string name="iptv_poster_diag_searching">Đang tìm \"%1$s\" trong %2$d danh mục (hiển thị tối đa %3$d mỗi loại):</string>
+    <string name="iptv_poster_diag_catalog_line">• %1$s / %2$s (%3$s): %4$s</string>
+    <string name="iptv_poster_diag_timed_out">hết thời gian chờ</string>
+    <string name="iptv_poster_diag_error">lỗi: %1$s</string>
+    <string name="iptv_poster_diag_no_answer">không có phản hồi</string>
+    <string name="iptv_poster_diag_results_no_match">%1$d kết quả, không khớp chính xác tiêu đề</string>
+    <string name="iptv_poster_diag_results_no_poster">%1$d kết quả, khớp \"%2$s\" nhưng không có áp phích</string>
+    <string name="iptv_poster_diag_results_with_poster">%1$d kết quả, khớp \"%2$s\" và có áp phích ✓</string>
+</resources>

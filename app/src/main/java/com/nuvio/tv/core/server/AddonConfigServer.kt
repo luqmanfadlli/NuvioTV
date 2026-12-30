@@ -3,7 +3,6 @@ package com.nuvio.tv.core.server
 import android.content.Context
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
-import fi.iki.elonen.NanoHTTPD
 import java.io.ByteArrayInputStream
 import java.util.concurrent.ConcurrentHashMap
 
@@ -18,7 +17,7 @@ class AddonConfigServer(
     private val traktSearchProvider: ((TraktSourceSearchRequest) -> List<TraktSourceSearchResultInfo>)? = null,
     private val logoProvider: (() -> ByteArray?)? = null,
     port: Int = 8080
-) : NanoHTTPD(port) {
+) : PhonePageServer(port, context) {
 
     private val gson = Gson()
     private val pendingChanges = ConcurrentHashMap<String, PendingAddonChange>()
@@ -31,12 +30,13 @@ class AddonConfigServer(
         pendingChanges[id]?.status = AddonChangeStatus.REJECTED
     }
 
-    override fun serve(session: IHTTPSession): Response {
+    override fun page(): Response = serveWebPage()
+
+    override fun answer(session: IHTTPSession): Response {
         val uri = session.uri
         val method = session.method
 
         return when {
-            method == Method.GET && uri == "/" -> serveWebPage()
             method == Method.GET && uri == "/logo.png" -> serveLogo()
             method == Method.GET && uri == "/api/state" -> servePageState()
             method == Method.GET && uri == "/api/addons" -> serveAddonList()
@@ -174,6 +174,7 @@ class AddonConfigServer(
             val disabledCollectionKeys = parseStringList(parsed["disabledCollectionKeys"])
             val followAddonsOrder = parsed["followAddonsOrder"] as? Boolean
             val trackingConsentUrls = parseStringList(parsed["trackingConsentUrls"])
+            val liveRowsJson = (parsed["liveRows"] as? List<*>)?.let { gson.toJson(it) }
             sanitizePendingAddonChange(
                 mode = webConfigMode,
                 proposedChange = PendingAddonChange(
@@ -183,7 +184,8 @@ class AddonConfigServer(
                     proposedCollectionsJson = collectionsJson,
                     proposedDisabledCollectionKeys = disabledCollectionKeys,
                     proposedFollowAddonsOrder = followAddonsOrder,
-                    trackingConsentUrls = trackingConsentUrls
+                    trackingConsentUrls = trackingConsentUrls,
+                    proposedLiveRowsJson = liveRowsJson
                 ),
                 currentState = currentPageStateProvider()
             )

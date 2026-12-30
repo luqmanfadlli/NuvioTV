@@ -135,8 +135,14 @@ class TrackingSourceController @Inject constructor(
         if (profileManager.activeProfileId.value != profileId) return
         if (mode == LibrarySourceMode.LOCAL) {
             startupSyncService.requestRealtimeSurfacePull(profileId, "library")
-        } else {
+            return
+        }
+        try {
             mode.providerId?.let(libraryProviders::provider)?.refresh(TrackingRefreshIntent.USER_INITIATED)
+        } catch (error: kotlinx.coroutines.CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            // Source selection is already saved. Keep it selected and retain cached data.
         }
     }
 

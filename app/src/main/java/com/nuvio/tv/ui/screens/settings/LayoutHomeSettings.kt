@@ -234,7 +234,8 @@ internal fun LayoutSidebarSection(
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
             SidebarGlassRow(
                 glass = uiState.modernSidebarGlass,
-                onGlassSelected = { onEvent(LayoutSettingsEvent.SetModernSidebarGlass(it)) }
+                onGlassSelected = { onEvent(LayoutSettingsEvent.SetModernSidebarGlass(it)) },
+                choice = "profile:layout_settings/modern_sidebar_blur_enabled profile:layout_settings/modern_sidebar_glass"
             )
         }
         SettingsToggleRow(
@@ -251,17 +252,8 @@ internal fun LayoutSidebarSection(
             onToggle = { onEvent(LayoutSettingsEvent.SetSidebarCollapsed(!uiState.sidebarCollapsedByDefault)) }
         )
     }
-    DiscoverLocationRow(
-        selectedLocation = uiState.discoverLocation,
-        rememberedLocation = uiState.lastNonOffDiscoverLocation,
-        onLocationSelected = { location -> onEvent(LayoutSettingsEvent.SetDiscoverLocation(location)) }
-    )
-    SettingsToggleRow(
-        title = stringResource(R.string.layout_hide_calendar),
-        subtitle = stringResource(R.string.layout_hide_calendar_sub),
-        checked = uiState.hideCalendar,
-        onToggle = { onEvent(LayoutSettingsEvent.SetHideCalendar(!uiState.hideCalendar)) }
-    )
+    // Live TV fork: where Discover goes, and whether the Calendar is in the menu, are set in
+    // Settings → Menu & Features (with the rest of the menu).
 }
 
 @Composable

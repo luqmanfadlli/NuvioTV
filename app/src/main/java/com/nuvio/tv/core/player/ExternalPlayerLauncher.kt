@@ -22,6 +22,10 @@ object ExternalPlayerLauncher {
         subtitles: List<SubtitleInput>? = null,
         skipSegmentsJson: String? = null
     ): Boolean {
+        if (isStalkerPlaybackAddress(url)) {
+            Toast.makeText(context, context.getString(R.string.iptv_stalker_external_unavailable), Toast.LENGTH_LONG).show()
+            return false
+        }
         return try {
             val intent = Intent(Intent.ACTION_VIEW).apply {
                 setDataAndType(Uri.parse(url), "video/*")

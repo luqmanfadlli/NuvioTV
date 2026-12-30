@@ -215,6 +215,7 @@ class TrackingSettingsOverviewTest {
                     onRetryPolling = {},
                     onSync = {},
                     onDisconnect = {},
+                    onSync = {},
                     onDismiss = {}
                 )
             }
@@ -238,6 +239,7 @@ class TrackingSettingsOverviewTest {
                     onRetryPolling = {},
                     onSync = {},
                     onDisconnect = {},
+                    onSync = {},
                     onDismiss = {}
                 )
             }

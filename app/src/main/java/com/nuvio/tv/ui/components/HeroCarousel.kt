@@ -44,6 +44,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -119,7 +120,10 @@ fun HeroCarousel(
     mdbListShowOnHero: Boolean = false,
     mdbListRatingOrder: List<String> = com.nuvio.tv.domain.model.MDBListSettings.DEFAULT_RATING_ORDER,
     descriptionAutoScrollEnabled: Boolean = false,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Live TV fork: how tall it is (On Demand's top bar takes the first part), and where its text starts. */
+    height: Dp = 400.dp,
+    textStart: Dp = Dp.Unspecified
 ) {
     if (items.isEmpty()) return
 
@@ -166,7 +170,7 @@ fun HeroCarousel(
                 else
                     Modifier.fillMaxWidth()
             )
-            .height(400.dp)
+            .height(height)
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .onFocusChanged {
                 isFocused = it.hasFocus || it.isFocused
@@ -227,6 +231,7 @@ fun HeroCarousel(
                 mdbListShowOnHero = mdbListShowOnHero,
                 mdbListRatingOrder = mdbListRatingOrder,
                 descriptionAutoScrollEnabled = descriptionAutoScrollEnabled,
+                textStart = textStart,
                 onDescriptionScrollHoldChanged = { hold ->
                     // A slide can only clear its own hold, so the outgoing slide in the
                     // crossfade can't release the new one, and a slide without a
@@ -284,6 +289,7 @@ private fun HeroCarouselSlide(
     mdbListShowOnHero: Boolean = false,
     mdbListRatingOrder: List<String> = com.nuvio.tv.domain.model.MDBListSettings.DEFAULT_RATING_ORDER,
     descriptionAutoScrollEnabled: Boolean = false,
+    textStart: Dp = Dp.Unspecified,
     onDescriptionScrollHoldChanged: (Boolean) -> Unit = {}
 ) {
     val highlighterEnabled = LocalRecompositionHighlighterEnabled.current
@@ -349,7 +355,7 @@ private fun HeroCarouselSlide(
         Column(
             modifier = Modifier
                 .align(Alignment.BottomStart)
-                .padding(start = NuvioTheme.spacing.xxxl, bottom = NuvioTheme.spacing.xxxl, end = NuvioTheme.spacing.xxxl)
+                .padding(start = if (textStart != Dp.Unspecified) textStart else NuvioTheme.spacing.xxxl, bottom = NuvioTheme.spacing.xxxl, end = NuvioTheme.spacing.xxxl)
                 .fillMaxWidth(0.42f),
             verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)
         ) {
@@ -519,6 +525,8 @@ internal fun HeroCarouselBackdrop(
             .build()
     }
     val bgColor = NuvioTheme.colors.Background
+    // Live TV fork: in On Demand the picture itself fades out, onto that page's own background.
+    val fadeMode = if (com.nuvio.tv.livetv.mui.LocalPageCoat.current == null) BlendMode.SrcOver else BlendMode.DstOut
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
     Box(
@@ -576,12 +584,14 @@ internal fun HeroCarouselBackdrop(
                 drawRect(
                     brush = bottomGradient,
                     topLeft = Offset(0f, bottomStartY),
-                    size = Size(size.width, size.height - bottomStartY)
+                    size = Size(size.width, size.height - bottomStartY),
+                    blendMode = fadeMode
                 )
                 drawRect(
                     brush = leftGradient,
                     topLeft = Offset(if (isRtl) size.width - leftEndX else 0f, 0f),
-                    size = Size(leftEndX, size.height)
+                    size = Size(leftEndX, size.height),
+                    blendMode = fadeMode
                 )
             }
         }

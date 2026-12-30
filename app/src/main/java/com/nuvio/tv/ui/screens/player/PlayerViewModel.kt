@@ -103,6 +103,7 @@ class PlayerViewModel @Inject constructor(
     private val serverPlayback: com.nuvio.tv.data.mediaserver.ServerPlayback,
     private val serverStreams: com.nuvio.tv.data.mediaserver.ServerStreams,
     private val usenetSourceSettings: com.nuvio.tv.core.usenet.UsenetSourceSettings,
+    watchStatsRepository: com.nuvio.tv.data.watchstats.WatchStatsRepository,
     partyRepository: com.nuvio.tv.core.party.PartyRepository,
     profileManager: com.nuvio.tv.core.profile.ProfileManager,
     savedStateHandle: SavedStateHandle
@@ -155,6 +156,7 @@ class PlayerViewModel @Inject constructor(
         serverStreams = serverStreams,
         usenetSourceSettings = usenetSourceSettings,
         party = partyRepository,
+        watchStatsRepository = watchStatsRepository,
         profileId = savedStateHandle.get<String>("profileId")?.toIntOrNull()
             ?: profileManager.activeProfileId.value,
         savedStateHandle = savedStateHandle,
@@ -233,14 +235,18 @@ class PlayerViewModel @Inject constructor(
 
     fun getCurrentFileSizeBytes(): Long? = controller.currentVideoSize
 
-    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
-    fun getPlayerNativeMemoryBytes(): Long? {
-        val allocator = controller._loadControl?.allocator as? androidx.media3.exoplayer.upstream.DefaultAllocator ?: return null
-        return allocator.totalBytesAllocated.toLong().coerceAtLeast(0L)
-    }
+    internal fun getPlaybackMemorySnapshot(): PlaybackMemorySnapshot =
+        controller.capturePlaybackMemorySnapshot()
 
     fun stopAndRelease() {
         postPlayRecommendationController.stop()
+        // Let go of the picture before the player is shut down. On some boxes (Xiaomi and
+        // other Amlogic ones) a video view still tied to a shut-down player keeps its picture
+        // layer on screen, so the next page stays black or grey until the app is restarted.
+        controller.exoPlayerView?.let { view ->
+            runCatching { view.player = null }
+            runCatching { view.visibility = android.view.View.GONE }
+        }
         controller.stopAndRelease()
     }
 
@@ -308,6 +314,10 @@ class PlayerViewModel @Inject constructor(
         controller.onEvent(event)
     }
 
+    fun setRemotePaused(paused: Boolean) = controller.setRemotePaused(paused)
+
+    fun cancelRemoteNativeGesture() = controller.cancelRemoteNativeGesture()
+
     fun playerMediaInfo(): PlayerMediaInfo = controller.playerMediaInfo()
 
     fun playerStreamFilename(): String? = controller.currentFilename
@@ -354,6 +364,13 @@ class PlayerViewModel @Inject constructor(
         onResult: (Boolean) -> Unit
     ) {
         val url = controller.getCurrentStreamUrl()
+        if (com.nuvio.tv.core.player.isStalkerPlaybackAddress(url)) {
+            android.widget.Toast.makeText(activityContext,
+                activityContext.getString(com.nuvio.tv.R.string.iptv_stalker_external_unavailable),
+                android.widget.Toast.LENGTH_LONG).show()
+            onResult(false)
+            return
+        }
         if (url.isBlank()) {
             onResult(false)
             return

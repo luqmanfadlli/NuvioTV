@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_backups_same_channel">"Isti kanal"</string>
+    <string name="livetv_backups_addon_tag">"Dodatak"</string>
+    <string name="livetv_backups_playlist_tag">"Lista"</string>
+    <string name="livetv_backups_quality_other">"Drugi kvalitet"</string>
+    <string name="livetv_backups_country_unknown">"Nepoznata zemlja"</string>
+    <string name="iptv_backup_order_title">"Redosled kanala"</string>
+    <string name="iptv_backup_order_row_subtitle">"Kako rezervni kanali, brzi kanali i stranice utakmica ređaju izvore kanala i koji Sport bira"</string>
+    <string name="iptv_backup_order_gear_hint">"Naslovi i njihov redosled"</string>
+    <string name="iptv_backup_order_group_by">"Grupiši po"</string>
+    <string name="iptv_backup_order_group_by_hint">"OK menja. Unutar svakog naslova kanali prate drugi redosled ispod"</string>
+    <string name="iptv_backup_order_by_source">"Lista / dodatak"</string>
+    <string name="iptv_backup_order_by_quality">"Kvalitet"</string>
+    <string name="iptv_backup_order_no_headings">"Bez naslova"</string>
+    <string name="iptv_backup_order_sources">"Redosled lista i dodataka"</string>
+    <string name="iptv_backup_order_sources_hint">"strelice pomeraju jedan; novi idu na dno"</string>
+    <string name="iptv_backup_order_qualities">"Redosled kvaliteta"</string>
+    <string name="iptv_backup_order_qualities_hint">"stavite FHD iznad 4K ako 4K zapinje na ovom TV-u"</string>
+    <string name="iptv_backup_order_quality_unknown">"Kvalitet nije u nazivu"</string>
+    <string name="iptv_backup_order_reset">"Vrati podrazumevani redosled"</string>
+    <string name="iptv_backup_order_no_sources">"Još nema lista ni dodataka"</string>
+    <string name="iptv_sports_recheck">Ponovo proverite</string>
+    <string name="iptv_sports_recheck_unavailable">Nema kanala spremnih za proveru.</string>
+    <string name="iptv_sports_recheck_paused">Provere su pauzirane tokom reprodukcije ili snimanja</string>
+</resources>

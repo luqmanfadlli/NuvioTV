@@ -1630,7 +1630,7 @@
     <string name="trakt_description">ウォッチリスト、視聴進行状況、視聴を続ける、スクロブル、個人リストをTraktで同期</string>
     <string name="trakt_connected_as">%1$s としてログイン中</string>
     <string name="trakt_account_login">アカウントログイン</string>
-    <string name="trakt_awaiting_instruction">trakt.tv/activate にアクセスしてこのコードを入力してください:</string>
+    <string name="trakt_awaiting_instruction">auth.trakt.tv/activate にアクセスしてこのコードを入力してください:</string>
     <string name="trakt_waiting_approval">承認待ち…</string>
     <string name="qr_login_approved">ログイン承認済み。サインインを完了中…</string>
     <string name="qr_login_pending">スマートフォンで承認待ち…</string>
@@ -2693,7 +2693,7 @@
     <string name="trakt_error_public_request_failed">Traktリクエストに失敗しました</string>
     <string name="trakt_error_list_not_found_or_private">Traktリストが見つからないか非公開です</string>
     <string name="trakt_error_rate_limit_reached">Traktのレート制限に達しました</string>
-    <string name="trakt_status_enter_activation_code">trakt.tv/activate でコードを入力してください</string>
+    <string name="trakt_status_enter_activation_code">auth.trakt.tv/activate でコードを入力してください</string>
     <string name="trakt_status_syncing">同期中...</string>
     <string name="trakt_status_sync_completed">同期完了</string>
     <string name="trakt_status_disconnected">Traktから切断されました</string>
@@ -3649,6 +3649,8 @@
     <string name="player_subtitles_turned_off">字幕オフ</string>
     <string name="stream_resume_from_time">%1$s から再開</string>
     <string name="stream_resume_from_percent">%1$d%% から再開</string>
+    <string name="settings_home_screen_rows">ホーム画面の行</string>
+    <string name="settings_home_screen_rows_subtitle">ホーム画面の行の並び順を選択します</string>
     <string name="player_disc_titles">ディスクのタイトル</string>
     <string name="player_disc_title_feature">本編 · %1$d分</string>
     <string name="player_disc_title_extra">特典 · %1$d分</string>
@@ -3658,4 +3660,5 @@
         <item quantity="one">%d クリップ</item>
         <item quantity="other">%d クリップ</item>
     </plurals>
+    <string name="settings_content_discovery_addons_subtitle">アドオン、カタログの順序、コレクションを管理</string>
 </resources>

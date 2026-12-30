@@ -74,7 +74,7 @@ internal object PlayerPlaybackNetworking {
         }
         OkHttpClient.Builder()
             .dispatcher(dispatcher)
-            .dns(IPv4FirstDns())
+            .dns(IPv4FirstDns(com.nuvio.tv.livetv.data.ForkDns.playback))
             .socketFactory(PlaybackSocketFactory)
             .eventListenerFactory(PlaybackConnectionEvents)
             .sslSocketFactory(sslContext.socketFactory, trustAllManager)
@@ -101,7 +101,7 @@ internal object PlayerPlaybackNetworking {
         }
         val http1Client = OkHttpClient.Builder()
             .dispatcher(dispatcher)
-            .dns(IPv4FirstDns())
+            .dns(IPv4FirstDns(com.nuvio.tv.livetv.data.ForkDns.playback))
             .socketFactory(PlaybackSocketFactory)
             .eventListenerFactory(PlaybackConnectionEvents)
             .protocols(listOf(okhttp3.Protocol.HTTP_1_1))
@@ -118,7 +118,7 @@ internal object PlayerPlaybackNetworking {
                     chain.proceed(request)
                 } catch (e: SSLException) {
                     // Fallback to trust-all client if standard system SSL fails (e.g. self-signed local server)
-                    trustAllPlaybackHttpClient.newCall(request).execute()
+                    com.nuvio.vpn.android.VpnHttpClient.wrap(trustAllPlaybackHttpClient).newCall(request).execute()
                 }
             }
             .build()
@@ -356,7 +356,8 @@ internal object PlayerPlaybackNetworking {
     @UnstableApi
     fun createHttpDataSourceFactory(
         defaultHeaders: Map<String, String> = emptyMap(),
-        useLongReadTimeout: Boolean = false
+        useLongReadTimeout: Boolean = false,
+        recordVpnMedia: Boolean = true,
     ): DataSource.Factory {
         val requestHeaders = defaultHeaders.mapNotNull { (rawKey, rawValue) ->
             val key = rawKey.trim()
@@ -368,21 +369,23 @@ internal object PlayerPlaybackNetworking {
             }
         }.toMap()
         val client = createHttpClient(requestHeaders, useLongReadTimeout)
-        val httpFactory = OkHttpDataSource.Factory(client).apply {
+        val httpFactory = OkHttpDataSource.Factory(com.nuvio.vpn.android.VpnHttpClient.wrap(client)).apply {
             setDefaultRequestProperties(requestHeaders)
             if (requestHeaders.none { it.key.equals("User-Agent", ignoreCase = true) }) {
                 setUserAgent(PlayerMediaSourceFactory.DEFAULT_USER_AGENT)
             }
         }
-        return LoggingDataSourceFactory(httpFactory, "HTTP")
+        val observed = if (recordVpnMedia) com.nuvio.vpn.android.VpnByteBufferDataSources.observe(httpFactory) else httpFactory
+        return LoggingDataSourceFactory(observed, "HTTP")
     }
 
     @UnstableApi
     fun createDataSourceFactory(
         context: android.content.Context,
-        defaultHeaders: Map<String, String> = emptyMap()
+        defaultHeaders: Map<String, String> = emptyMap(),
+        recordVpnMedia: Boolean = true,
     ): DataSource.Factory {
-        return DefaultDataSource.Factory(context, createHttpDataSourceFactory(defaultHeaders))
+        return DefaultDataSource.Factory(context, createHttpDataSourceFactory(defaultHeaders, recordVpnMedia = recordVpnMedia))
     }
 
     fun openConnection(
@@ -393,7 +396,7 @@ internal object PlayerPlaybackNetworking {
         readTimeoutMs: Int,
         range: String? = null
     ): HttpURLConnection {
-        return (URL(url).openConnection() as HttpURLConnection).apply {
+        return com.nuvio.vpn.android.VpnHttpClient.openConnection(URL(url)).apply {
             instanceFollowRedirects = true
             connectTimeout = connectTimeoutMs
             readTimeout = readTimeoutMs

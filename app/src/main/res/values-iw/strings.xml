@@ -1619,7 +1619,7 @@
     <string name="trakt_description">סנכרון רשימת הצפייה, ההתקדמות, המשך הצפייה, הסקרובלינג והרשימות האישיות עם Trakt.</string>
     <string name="trakt_connected_as">מחוברים בתור %1$s</string>
     <string name="trakt_account_login">התחברות לחשבון</string>
-    <string name="trakt_awaiting_instruction">יש לעבור אל trakt.tv/activate ולהזין את הקוד:</string>
+    <string name="trakt_awaiting_instruction">יש לעבור אל auth.trakt.tv/activate ולהזין את הקוד:</string>
     <string name="trakt_waiting_approval">ממתין לאישור…</string>
     <string name="qr_login_approved">ההתחברות אושרה. מסיים כניסה…</string>
     <string name="qr_login_pending">ממתין לאישור בטלפון שלך…</string>
@@ -2677,7 +2677,7 @@
     <string name="trakt_error_public_request_failed">בקשת Trakt נכשלה</string>
     <string name="trakt_error_list_not_found_or_private">רשימת Trakt לא נמצאה או שאינה ציבורית</string>
     <string name="trakt_error_rate_limit_reached">הגעת למגבלת הקצב של Trakt</string>
-    <string name="trakt_status_enter_activation_code">הזנת הקוד בכתובת trakt.tv/activate</string>
+    <string name="trakt_status_enter_activation_code">הזנת הקוד בכתובת auth.trakt.tv/activate</string>
     <string name="trakt_status_syncing">מסנכרן…</string>
     <string name="trakt_status_sync_completed">הסנכרון הושלם</string>
     <string name="trakt_status_disconnected">מנותק מ-Trakt</string>
@@ -3611,6 +3611,8 @@
     <string name="autosync_status_failed">נכשל</string>
     <string name="stream_resume_from_time">המשך מ-%1$s</string>
     <string name="stream_resume_from_percent">המשך מ-%1$d%%</string>
+    <string name="settings_home_screen_rows">שורות במסך הבית</string>
+    <string name="settings_home_screen_rows_subtitle">בחרו את סדר השורות במסך הבית</string>
     <string name="player_disc_titles">כותרות הדיסק</string>
     <string name="player_disc_title_feature">סרט ראשי · %1$d דק׳</string>
     <string name="player_disc_title_extra">תוספת · %1$d דק׳</string>
@@ -3621,4 +3623,5 @@
         <item quantity="two">שני קטעים</item>
         <item quantity="other">%d קטעים</item>
     </plurals>
+    <string name="settings_content_discovery_addons_subtitle">ניהול תוספים, סדר קטלוגים ואוספים</string>
 </resources>

@@ -77,6 +77,6 @@ class TraktTrackingLibraryProvider @Inject constructor(
     override suspend fun refresh(intent: TrackingRefreshIntent) = when (intent) {
         TrackingRefreshIntent.AUTOMATIC -> service.ensureFresh()
         TrackingRefreshIntent.USER_INITIATED,
-        TrackingRefreshIntent.INVALIDATED -> service.refreshNow()
+        TrackingRefreshIntent.INVALIDATED -> service.refreshNowOrThrow()
     }
 }

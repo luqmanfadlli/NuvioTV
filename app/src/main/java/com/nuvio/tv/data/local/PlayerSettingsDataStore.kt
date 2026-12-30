@@ -361,6 +361,8 @@ data class PlayerSettings(
     val pauseOverlayEnabled: Boolean = true,
     val osdClockEnabled: Boolean = true,
     val skipIntroEnabled: Boolean = true,
+    val recognizeOpenings: Boolean = false,
+    val shareOpenings: Boolean = false,
     val parentalGuideEnabled: Boolean = true,
     val autoSkipSegmentTypes: Set<AutoSkipSegmentType> = emptySet(),
     // Dolby Vision settings (libdovi conversion). dv7HandlingMode == HDR10_BASE_LAYER
@@ -392,6 +394,10 @@ data class PlayerSettings(
     val streamAutoPlaySelectedAddons: Set<String> = emptySet(),
     val streamAutoPlaySelectedPlugins: Set<String> = emptySet(),
     val streamAutoPlayRegex: String = "",
+    // Best quality auto-play and the source list order (Quality rules apply to every source).
+    val streamListSort: StreamListSort = StreamListSort.SOURCE_ORDER,
+    val streamQualityRules: com.nuvio.tv.domain.model.DebridStreamPreferences = com.nuvio.tv.core.player.QualityRules.DEFAULT,
+    val streamLowQualityGroups: com.nuvio.tv.core.player.LowQualityGroups = com.nuvio.tv.core.player.LowQualityGroups.PUSH_DOWN,
     val postPlayRecommendationsEnabled: Boolean = true,
     val postPlayMovieThresholdPercent: Int = DEFAULT_POST_PLAY_MOVIE_THRESHOLD_PERCENT,
     val streamAutoPlayNextEpisodeEnabled: Boolean = false,
@@ -416,6 +422,7 @@ data class PlayerSettings(
 
     // Networking
     val bufferEngineEnabled: Boolean = false,
+    val adaptiveVodBufferEnabled: Boolean = false,
     val parallelNetworkEnabled: Boolean = false,
     /** When true the device memory budget caps the buffer; when false Target Buffer Size drives it. */
     val bufferBudgetManaged: Boolean = DEFAULT_BUFFER_BUDGET_MANAGED,
@@ -519,7 +526,12 @@ data class PlayerSettings(
 }
 
 enum class StreamAutoPlayMode {
-    MANUAL, FIRST_STREAM, REGEX_MATCH
+    MANUAL, FIRST_STREAM, REGEX_MATCH, QUALITY_RANK
+}
+
+/** Source list order: as the sources send them, or best quality first (Quality rules). */
+enum class StreamListSort {
+    SOURCE_ORDER, BEST_QUALITY_FIRST
 }
 
 enum class StreamAutoPlaySource {
@@ -717,6 +729,8 @@ class PlayerSettingsDataStore @Inject constructor(
     private val pauseOverlayEnabledKey = booleanPreferencesKey("pause_overlay_enabled")
     private val osdClockEnabledKey = booleanPreferencesKey("osd_clock_enabled")
     private val skipIntroEnabledKey = booleanPreferencesKey("skip_intro_enabled")
+    private val recognizeOpeningsKey = booleanPreferencesKey("recognize_openings_enabled")
+    private val shareOpeningsKey = booleanPreferencesKey("share_openings_enabled")
     private val parentalGuideEnabledKey = booleanPreferencesKey("parental_guide_enabled")
     private val autoSkipSegmentTypesKey = stringSetPreferencesKey("auto_skip_segment_types")
 
@@ -744,6 +758,9 @@ class PlayerSettingsDataStore @Inject constructor(
     private val streamAutoPlaySelectedAddonsKey = stringSetPreferencesKey("stream_auto_play_selected_addons")
     private val streamAutoPlaySelectedPluginsKey = stringSetPreferencesKey("stream_auto_play_selected_plugins")
     private val streamAutoPlayRegexKey = stringPreferencesKey("stream_auto_play_regex")
+    private val streamListSortKey = stringPreferencesKey("stream_list_sort")
+    private val streamQualityRulesKey = stringPreferencesKey("stream_quality_rules")
+    private val streamLowQualityGroupsKey = stringPreferencesKey("stream_low_quality_groups")
     private val postPlayRecommendationsEnabledKey = booleanPreferencesKey("post_play_recommendations_enabled")
     private val postPlayMovieThresholdPercentKey = intPreferencesKey("post_play_movie_threshold_percent")
     private val streamAutoPlayNextEpisodeEnabledKey = booleanPreferencesKey("stream_auto_play_next_episode_enabled")
@@ -775,6 +792,7 @@ class PlayerSettingsDataStore @Inject constructor(
     private val vodCacheSizeMbKey = intPreferencesKey("vod_cache_size_mb")
     private val useParallelConnectionsKey = booleanPreferencesKey("use_parallel_connections")
     private val bufferEngineEnabledKey = booleanPreferencesKey("buffer_engine_enabled")
+    private val adaptiveVodBufferEnabledKey = booleanPreferencesKey("adaptive_vod_buffer_enabled")
     private val parallelNetworkEnabledKey = booleanPreferencesKey("parallel_network_enabled")
     private val allowLargeTargetBufferKey = booleanPreferencesKey("allow_large_target_buffer")
     private val bufferBudgetManagedKey = booleanPreferencesKey("buffer_budget_managed")
@@ -856,7 +874,7 @@ class PlayerSettingsDataStore @Inject constructor(
         }
     }
 
-    private suspend fun migrateProfile(profileId: Int) {
+    internal suspend fun migrateProfile(profileId: Int) {
         factory.get(profileId, FEATURE).edit { prefs ->
                 val loadControlMigrated = prefs[migrationLoadControlDefaultsAlignedDoneKey] ?: false
                 if (!loadControlMigrated) {
@@ -1136,6 +1154,8 @@ class PlayerSettingsDataStore @Inject constructor(
                 pauseOverlayEnabled = prefs[pauseOverlayEnabledKey] ?: true,
                 osdClockEnabled = prefs[osdClockEnabledKey] ?: true,
                 skipIntroEnabled = prefs[skipIntroEnabledKey] ?: true,
+                recognizeOpenings = prefs[recognizeOpeningsKey] ?: false,
+                shareOpenings = prefs[shareOpeningsKey] ?: false,
                 parentalGuideEnabled = prefs[parentalGuideEnabledKey] ?: true,
                 autoSkipSegmentTypes = prefs[autoSkipSegmentTypesKey]
                     ?.mapNotNull(AutoSkipSegmentType::fromStoredValue)
@@ -1169,6 +1189,13 @@ class PlayerSettingsDataStore @Inject constructor(
                 streamAutoPlaySelectedAddons = prefs[streamAutoPlaySelectedAddonsKey] ?: emptySet(),
                 streamAutoPlaySelectedPlugins = prefs[streamAutoPlaySelectedPluginsKey] ?: emptySet(),
                 streamAutoPlayRegex = prefs[streamAutoPlayRegexKey] ?: "",
+                streamListSort = prefs[streamListSortKey]?.let {
+                    runCatching { StreamListSort.valueOf(it) }.getOrNull()
+                } ?: StreamListSort.SOURCE_ORDER,
+                streamQualityRules = com.nuvio.tv.core.player.QualityRulesJson.decode(prefs[streamQualityRulesKey]),
+                streamLowQualityGroups = prefs[streamLowQualityGroupsKey]?.let {
+                    runCatching { com.nuvio.tv.core.player.LowQualityGroups.valueOf(it) }.getOrNull()
+                } ?: com.nuvio.tv.core.player.LowQualityGroups.PUSH_DOWN,
                 postPlayRecommendationsEnabled = prefs[postPlayRecommendationsEnabledKey] ?: true,
                 postPlayMovieThresholdPercent = (prefs[postPlayMovieThresholdPercentKey]
                     ?: PlayerSettings.DEFAULT_POST_PLAY_MOVIE_THRESHOLD_PERCENT).coerceIn(
@@ -1234,6 +1261,7 @@ class PlayerSettingsDataStore @Inject constructor(
                 vodCacheSizeMb = (prefs[vodCacheSizeMbKey] ?: PlayerSettings.DEFAULT_VOD_CACHE_SIZE_MB).coerceIn(PlayerSettings.MIN_VOD_CACHE_SIZE_MB, PlayerSettings.MAX_VOD_CACHE_SIZE_MB),
                 useParallelConnections = prefs[useParallelConnectionsKey] ?: PlayerSettings.DEFAULT_USE_PARALLEL_CONNECTIONS,
                 bufferEngineEnabled = prefs[bufferEngineEnabledKey] ?: false,
+                adaptiveVodBufferEnabled = prefs[adaptiveVodBufferEnabledKey] ?: false,
                 parallelNetworkEnabled = prefs[parallelNetworkEnabledKey] ?: false,
                 allowLargeTargetBuffer = prefs[allowLargeTargetBufferKey] ?: PlayerSettings.DEFAULT_ALLOW_LARGE_TARGET_BUFFER,
                 bufferBudgetManaged = prefs[bufferBudgetManagedKey] ?: PlayerSettings.DEFAULT_BUFFER_BUDGET_MANAGED,
@@ -1501,6 +1529,18 @@ class PlayerSettingsDataStore @Inject constructor(
         }
     }
 
+    suspend fun setRecognizeOpenings(enabled: Boolean) {
+        store().edit { prefs ->
+            prefs[recognizeOpeningsKey] = enabled
+        }
+    }
+
+    suspend fun setShareOpenings(enabled: Boolean) {
+        store().edit { prefs ->
+            prefs[shareOpeningsKey] = enabled
+        }
+    }
+
     suspend fun setParentalGuideEnabled(enabled: Boolean) {
         store().edit { prefs ->
             prefs[parentalGuideEnabledKey] = enabled
@@ -1564,6 +1604,26 @@ class PlayerSettingsDataStore @Inject constructor(
     suspend fun setStreamAutoPlayMode(mode: StreamAutoPlayMode) {
         store().edit { prefs ->
             prefs[streamAutoPlayModeKey] = mode.name
+        }
+    }
+
+    suspend fun setStreamListSort(sort: StreamListSort) {
+        store().edit { prefs -> prefs[streamListSortKey] = sort.name }
+    }
+
+    suspend fun setStreamQualityRules(rules: com.nuvio.tv.domain.model.DebridStreamPreferences) {
+        store().edit { prefs -> prefs[streamQualityRulesKey] = com.nuvio.tv.core.player.QualityRulesJson.encode(rules) }
+    }
+
+    suspend fun setStreamLowQualityGroups(value: com.nuvio.tv.core.player.LowQualityGroups) {
+        store().edit { prefs -> prefs[streamLowQualityGroupsKey] = value.name }
+    }
+
+    /** Back to the recommended Quality rules. */
+    suspend fun resetStreamQualityRules() {
+        store().edit { prefs ->
+            prefs.remove(streamQualityRulesKey)
+            prefs.remove(streamLowQualityGroupsKey)
         }
     }
 
@@ -2103,6 +2163,7 @@ class PlayerSettingsDataStore @Inject constructor(
 
     suspend fun resetBufferSettingsToDefaults() {
         store().edit { prefs ->
+            prefs.remove(adaptiveVodBufferEnabledKey)
             // Native exo installs its own buffer profile when it is turned on, so resetting to the
             // exo custom values here would leave the mode running on settings it never chose.
             val nativeEnabled = prefs[nuvioPerformanceModeEnabledKey] ?: false
@@ -2155,6 +2216,10 @@ class PlayerSettingsDataStore @Inject constructor(
     suspend fun setUseParallelConnections(enabled: Boolean) { store().edit { it[useParallelConnectionsKey] = enabled } }
     suspend fun setBufferEngineEnabled(enabled: Boolean) {
         store().edit { it[bufferEngineEnabledKey] = enabled }
+    }
+
+    suspend fun setAdaptiveVodBufferEnabled(enabled: Boolean) {
+        store().edit { it[adaptiveVodBufferEnabledKey] = enabled }
     }
 
     suspend fun setParallelNetworkEnabled(enabled: Boolean) {

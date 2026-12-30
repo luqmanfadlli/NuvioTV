@@ -5,6 +5,7 @@ import com.nuvio.tv.cachedNextUp
 import com.nuvio.tv.data.local.ContinueWatchingEnrichmentCache
 import com.nuvio.tv.data.local.ProfileDataStore
 import com.nuvio.tv.data.local.ProfileDataStoreFactory
+import com.nuvio.tv.data.watchstats.WatchStatsRepository
 import com.nuvio.tv.domain.model.UserProfile
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -42,6 +43,7 @@ class ProfileManagerRemovedProfileDataTest {
     private lateinit var profileDataStore: ProfileDataStore
     private lateinit var factory: ProfileDataStoreFactory
     private lateinit var credentialStore: ProfileScopedCredentialStore
+    private lateinit var watchStats: WatchStatsRepository
     private lateinit var manager: ProfileManager
     private val storedProfiles = MutableStateFlow(listOf(profile(1), profile(2), profile(3)))
 
@@ -65,7 +67,8 @@ class ProfileManagerRemovedProfileDataTest {
         }
         factory = mockk(relaxed = true)
         credentialStore = mockk(relaxed = true)
-        manager = ProfileManager(profileDataStore, factory, setOf(credentialStore), context)
+        watchStats = mockk(relaxed = true)
+        manager = ProfileManager(profileDataStore, factory, setOf(credentialStore), context, watchStats)
     }
 
     @After
@@ -85,6 +88,7 @@ class ProfileManagerRemovedProfileDataTest {
         verify(exactly = 1) { credentialStore.removeProfile(2) }
         verify(exactly = 0) { credentialStore.removeProfile(3) }
         coVerify(exactly = 1) { factory.clearProfile(2) }
+        coVerify(exactly = 1) { watchStats.clearProfile(2) }
     }
 
     @Test
@@ -94,6 +98,7 @@ class ProfileManagerRemovedProfileDataTest {
         verify(exactly = 1) { factory.markProfileCreated(4) }
         verify(exactly = 0) { credentialStore.removeProfile(any()) }
         coVerify(exactly = 0) { factory.clearProfile(any()) }
+        coVerify(exactly = 0) { watchStats.clearProfile(any()) }
     }
 
     @Test
@@ -112,7 +117,7 @@ class ProfileManagerRemovedProfileDataTest {
     @Test
     fun `a sync listing an id whose local delete has not finished lets that profile's writes through`() = runTest {
         val realFactory = ProfileDataStoreFactory(context)
-        val manager = ProfileManager(profileDataStore, realFactory, setOf(credentialStore), context)
+        val manager = ProfileManager(profileDataStore, realFactory, setOf(credentialStore), context, watchStats)
         realFactory.clearProfile(3)
 
         manager.replaceAllProfiles(listOf(profile(1), profile(2), profile(3)))
@@ -123,7 +128,7 @@ class ProfileManagerRemovedProfileDataTest {
     @Test
     fun `a profile reusing a deleted id has its writes stored from the moment a sync lists it`() = runTest {
         val realFactory = ProfileDataStoreFactory(context)
-        val manager = ProfileManager(profileDataStore, realFactory, setOf(credentialStore), context)
+        val manager = ProfileManager(profileDataStore, realFactory, setOf(credentialStore), context, watchStats)
         val cache = ContinueWatchingEnrichmentCache(context, manager)
         manager.profiles.first { profiles -> profiles.any { it.id == 3 } }
         manager.deleteProfile(3)
@@ -147,7 +152,7 @@ class ProfileManagerRemovedProfileDataTest {
             coEvery { clearProfile(2) } coAnswers { markedDeleted += 2; clearing.complete(Unit); releaseClear.await() }
             every { isProfileDeleted(any()) } answers { firstArg<Int>() in markedDeleted }
         }
-        val manager = ProfileManager(profileDataStore, gatedFactory, setOf(credentialStore), context)
+        val manager = ProfileManager(profileDataStore, gatedFactory, setOf(credentialStore), context, watchStats)
         manager.profiles.first { profiles -> profiles.any { it.id == 2 } }
 
         val deletion = launch(Dispatchers.Default) { manager.deleteProfile(2) }

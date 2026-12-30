@@ -42,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -110,7 +111,6 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.util.localizedContentType
 import com.nuvio.tv.ui.util.localizedGenreLabel
 import com.nuvio.tv.ui.util.restoreGridFocus
-import kotlinx.coroutines.delay
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.TextStyle
@@ -153,6 +153,7 @@ fun LibraryScreen(
     viewModel: LibraryViewModel = hiltViewModel(),
     serversViewModel: LibraryServersViewModel = hiltViewModel(),
     showBuiltInHeader: Boolean = true,
+    onOpenDownloads: () -> Unit,
     onNavigateToDetail: (String, String, String?) -> Unit,
     onNavigateToCatalogSeeAll: (String, String, String) -> Unit = { _, _, _ -> },
     onCloudPlaybackResolved: (CloudLibraryPlaybackInfo) -> Unit = {}
@@ -184,6 +185,7 @@ fun LibraryScreen(
     }
     // Only read this in effects and focus callbacks, never on every grid recomposition.
     var lastFocusedPosterKey by rememberSaveable { mutableStateOf<String?>(null) }
+    var handledSortVersion by remember(viewModel) { mutableLongStateOf(uiState.sortSelectionVersion) }
     val visibleItemKeys = remember(uiState.visibleItems) {
         uiState.visibleItems.map { "${it.type}:${it.id}" }
     }
@@ -194,7 +196,6 @@ fun LibraryScreen(
         mutableMapOf<String, FocusRequester>()
     }
     val layoutDirection = LocalLayoutDirection.current
-    val firstVisiblePosterKey = visibleItemKeys.firstOrNull()
     val firstVisibleCardKey = visibleItemKeys.let { keys ->
         if (layoutDirection == LayoutDirection.Rtl) {
             keys.lastOrNull()  // Last in logical order = rightmost in RTL
@@ -268,9 +269,13 @@ fun LibraryScreen(
         }
     }
 
-    LaunchedEffect(uiState.sortSelectionVersion, firstVisiblePosterKey) {
-        if (uiState.sortSelectionVersion <= 0L) return@LaunchedEffect
-        val targetKey = firstVisiblePosterKey ?: return@LaunchedEffect
+    LaunchedEffect(uiState.sortSelectionVersion) {
+        val version = uiState.sortSelectionVersion
+        if (version == handledSortVersion) return@LaunchedEffect
+        // Only a new sort selection can move focus. Filtering and returning from details
+        // can also change the first card, including after this selection was handled.
+        handledSortVersion = version
+        val targetKey = visibleItemKeys.firstOrNull() ?: return@LaunchedEffect
         runCatching { gridState.scrollToItem(0) }
         val targetRequester = posterFocusRequesters.getOrPut(targetKey) { FocusRequester() }
         requestLibraryFocus(attempts = 6, retryDelayMs = 24) { targetRequester.requestFocus() }
@@ -382,8 +387,10 @@ fun LibraryScreen(
                     expandedPicker = null
                 },
                 // Refresh belongs to the cloud view only, pinned right in line with the tabs.
-                trailing = if (viewMode == LibraryViewMode.Cloud) {
-                    {
+                // Live TV fork: Downloads beside it (a way in when On Demand is off the menu).
+                trailing = {
+                    Row(horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)) {
+                    if (viewMode == LibraryViewMode.Cloud) {
                         Button(
                             onClick = viewModel::refreshCloudLibrary,
                             enabled = !uiState.cloudLibrary.isRefreshing,
@@ -401,8 +408,16 @@ fun LibraryScreen(
                             )
                         }
                     }
-                } else {
-                    null
+                    Button(
+                        onClick = onOpenDownloads,
+                        colors = ButtonDefaults.colors(
+                            containerColor = NuvioTheme.colors.BackgroundCard,
+                            contentColor = NuvioTheme.colors.TextPrimary
+                        )
+                    ) {
+                        Text(stringResource(R.string.iptv_od_downloads))
+                    }
+                    }
                 }
             )
         }

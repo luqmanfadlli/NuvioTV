@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_repository_status_updating_playlist">"正在更新播放清單“%1$s”…"</string>
+    <string name="iptv_repository_status_reading_channels">"正在讀取頻道…"</string>
+    <string name="iptv_repository_status_downloading_guide">"正在下載節目指南“%1$s”…"</string>
+    <string name="iptv_repository_status_downloading_guide_label">"正在下載節目指南“%1$s”"</string>
+    <string name="iptv_repository_status_matching_data">"正在匹配節目指南資料…"</string>
+    <string name="iptv_repository_status_updating_guide">"正在更新節目指南…"</string>
+    <string name="iptv_repository_status_adding_playlist">"正在從“%1$s”新增頻道…"</string>
+    <string name="iptv_repository_status_reading_channels_from">"正在從“%1$s”讀取頻道…"</string>
+    <string name="iptv_repository_status_reading_channels_from_numbered">"正在從“%1$s”讀取頻道（%2$d/%3$d）…"</string>
+    <string name="iptv_repository_status_guide_memory_skipped">"記憶體不足，已跳過節目指南“%1$s”"</string>
+    <string name="iptv_repository_status_reading_guide">"正在讀取節目指南“%1$s”…"</string>
+    <string name="iptv_repository_status_reading_guide_numbered">"正在讀取節目指南“%1$s”（%2$d/%3$d）…"</string>
+    <string name="iptv_repository_status_reading_guide_progress">"正在讀取節目指南“%1$s”… %2$d%%"</string>
+    <string name="iptv_repository_status_reading_guide_progress_numbered">"正在讀取節目指南“%1$s”（%2$d/%3$d）… %4$d%%"</string>
+    <string name="iptv_repository_status_matching_guide">"正在匹配節目指南“%1$s”…"</string>
+    <string name="iptv_repository_status_matching_guide_numbered">"正在匹配節目指南“%1$s”（%2$d/%3$d）…"</string>
+    <string name="iptv_repository_status_downloading_playlist_label">"正在下載播放清單“%1$s”"</string>
+    <string name="iptv_repository_status_download_progress">"%1$s… %2$s"</string>
+    <string name="iptv_repository_status_download_progress_total">"%1$s… %2$s / %3$s"</string>
+    <string name="iptv_repository_status_loading_channels">"正在從 %1$s 載入頻道… %2$,d"</string>
+    <string name="iptv_repository_status_size_gb">"%1$.1f GB"</string>
+    <string name="iptv_repository_status_size_mb">"%1$.1f MB"</string>
+    <string name="iptv_repository_status_size_kb">"%1$d KB"</string>
+    <string name="iptv_repository_status_unknown_host_short">"找不到供應商的伺服器。"</string>
+    <string name="iptv_repository_status_timeout_short">"供應商響應超時。"</string>
+    <string name="iptv_repository_status_generic_error">"出錯了。"</string>
+    <string name="iptv_repository_status_unknown_host_address">"找不到供應商的伺服器（%1$s）。請檢查地址或網路，或稍後再試。"</string>
+    <string name="iptv_repository_status_provider_timeout">"供應商響應時間過長（超時）。可能正忙，請稍後再試。"</string>
+    <string name="iptv_repository_status_address">"地址"</string>
+    <string name="iptv_repository_status_playlist_update_failed">"播放清單“%1$s”無法更新。%2$s"</string>
+    <string name="iptv_repository_status_guide_update_failed">"節目指南“%1$s”無法更新。%2$s"</string>
+    <string name="iptv_repository_status_expired">"“%1$s”已過期"</string>
+    <string name="iptv_repository_status_expires_today">"“%1$s”今天到期"</string>
+    <string name="iptv_repository_status_expires_tomorrow">"“%1$s”明天到期"</string>
+    <plurals name="iptv_repository_status_adding_playlists">
+        <item quantity="other">"正在從 %1$d 個新播放清單新增頻道…"</item>
+    </plurals>
+    <plurals name="iptv_repository_status_expires_days">
+        <item quantity="other">"“%1$s”將在 %2$d 天后到期"</item>
+    </plurals>
+    <string name="iptv_repository_status_storage_full_short">"此裝置儲存空間不足。已保留先前的節目表。"</string>
+    <string name="iptv_repository_default_guide_name">%1$s 節目單</string>
+    <string name="iptv_repository_default_addon_name">外掛頻道</string>
+    <string name="iptv_repository_default_stalker_name">Stalker 門戶</string>
+    <string name="iptv_repository_built_in_guide_name">%1$s（內建）</string>
+    <string name="iptv_repository_uncategorized">未分類</string>
+    <string name="iptv_repository_unnamed_channel">%1$s 頻道</string>
+    <string name="iptv_repository_not_a_playlist">該連結返回的是 %1$s，而不是頻道清單。如果提供方要求特定的使用者代理，請在此播放清單的設定中輸入。</string>
+    <string name="iptv_repository_not_a_playlist_video">影片或其他檔案</string>
+    <string name="iptv_repository_not_a_playlist_web_page">網頁</string>
+    <string name="iptv_repository_http_refused">HTTP %1$d：提供方拒絕了請求（登入錯誤，或它遮蔽了本應用程式；請嘗試設定使用者代理）</string>
+    <string name="iptv_repository_http_not_found">HTTP 404：該地址沒有任何內容（請檢查伺服器、埠和連結）</string>
+    <string name="iptv_repository_http_too_many">HTTP 429：請求過多，請幾分鐘後再試</string>
+    <string name="iptv_repository_http_login_refused">HTTP %1$d：提供方暫時拒絕了此次登入（連線過多、已過期或被遮蔽）。請關閉其他使用它的應用程式，稍後再試。</string>
+    <string name="iptv_repository_http_server_error">HTTP %1$d：提供方的伺服器沒有回應，請稍後再試</string>
+    <string name="iptv_repository_http_blocked">HTTP 884：提供方遮蔽了本應用程式（請嘗試設定使用者代理）</string>
+    <string name="iptv_repository_guide_user_agent_hint">如果此節目單的提供方要求特定的使用者代理，請在節目單的設定中輸入。</string>
+    <string name="iptv_repository_empty_response">回應為空</string>
+    <string name="iptv_repository_addon_list_removed">此外掛清單已被移除。</string>
+    <string name="iptv_repository_xtream_login_failed">登入失敗：請檢查使用者名稱和密碼</string>
+    <string name="iptv_repository_xtream_account_status">賬號 %1$s</string>
+    <string name="iptv_repository_xtream_account_expired">賬號已於 %1$s 過期</string>
+    <string name="iptv_repository_not_xtream_response">不是 Xtream API 回應</string>
+    <string name="iptv_repository_no_live_channels">提供方沒有返回直播頻道</string>
+</resources>

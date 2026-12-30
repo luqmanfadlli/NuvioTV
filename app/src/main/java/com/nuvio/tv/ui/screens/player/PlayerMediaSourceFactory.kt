@@ -46,6 +46,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.yield
 import com.nuvio.tv.core.network.IPv4FirstDns
 import com.nuvio.tv.core.network.NoDelaySocketFactory
+import com.nuvio.tv.core.player.MovieStartupStep
+import com.nuvio.tv.core.player.MovieStartupTrace
 import com.nuvio.tv.data.local.PlayerSettings
 import com.nuvio.tv.data.local.VodCacheSizeMode
 import okhttp3.ConnectionPool
@@ -69,6 +71,12 @@ import javax.net.ssl.TrustManager
 import javax.net.ssl.X509TrustManager
 
 internal class PlayerMediaSourceFactory(private val context: Context) {
+    // Ephemeral provider credentials stay in a per-hop policy, never in generic request headers.
+    var stalkerMediaPolicy: com.nuvio.tv.livetv.stalker.StalkerMediaPolicy? = null
+        set(value) {
+            if (field !== value) field?.retire()
+            field = value
+        }
     private var customExtractorsFactory: ExtractorsFactory? = null
     private var customSubtitleParserFactory: SubtitleParser.Factory? = null
     // Blu-ray clips use their own extractors instead of customExtractorsFactory; this lets the
@@ -191,6 +199,7 @@ internal class PlayerMediaSourceFactory(private val context: Context) {
         mediaMetadata: androidx.media3.common.MediaMetadata? = null,
         cacheKey: String? = null,
         bluray: BlurayPlaylistResolver.RemoteLayout? = null,
+        startupTrace: MovieStartupTrace.Attempt? = null,
         clearKeys: String? = null
     ): MediaSource {
         val sanitizedHeaders = sanitizeHeaders(headers)
@@ -208,7 +217,9 @@ internal class PlayerMediaSourceFactory(private val context: Context) {
                         context,
                         PlayerPlaybackNetworking.createHttpDataSourceFactory(
                             sanitizedHeaders,
-                            useLongReadTimeout = isLoopbackUrl(url)
+                            useLongReadTimeout = isLoopbackUrl(url),
+                            // This clip factory also loads external subtitles; do not count those as media.
+                            recordVpnMedia = false,
                         )
                     ),
                     subtitleConfigurations = subtitleConfigurations,
@@ -225,7 +236,10 @@ internal class PlayerMediaSourceFactory(private val context: Context) {
         )
         val isHls = resolvedMimeType == MimeTypes.APPLICATION_M3U8
         val isDash = resolvedMimeType == MimeTypes.APPLICATION_MPD
-        val httpDataSourceFactory = if (isHls || isDash) {
+        val httpDataSourceFactory = if (stalkerMediaPolicy != null) {
+            // Stalker links can be single-use: no extra segment reads (HLS start check) here.
+            DefaultDataSource.Factory(context, stalkerMediaPolicy!!.httpFactory())
+        } else if (isHls || isDash) {
             val adaptiveFactory = DefaultDataSource.Factory(
                 context,
                 PlayerPlaybackNetworking.createHttpDataSourceFactory(
@@ -272,11 +286,11 @@ internal class PlayerMediaSourceFactory(private val context: Context) {
                 "safeNativeMb=${NuvioExoPlayerPerformanceHelper.getSafeNativeMemoryLimitMb(context)} " +
                 "parallel=${if (useParallelConnections) parallelConnectionCount else 0} chunkKb=$parallelChunkSizeKb"
         )
-        val useChunkSessionSource = !nativeUsenet && useParallelConnections && !isHls && !isDash
+        val useChunkSessionSource = stalkerMediaPolicy == null && !nativeUsenet && useParallelConnections && !isHls && !isDash
         parallelStartupPrefetchUnlocked.set(!useChunkSessionSource)
         val networkProgressiveFactory: DataSource.Factory = if (useChunkSessionSource) {
             val sessionConnections = parallelConnectionCount
-            val okHttpFactory = OkHttpDataSource.Factory(playbackHttpClient).apply {
+            val okHttpFactory = OkHttpDataSource.Factory(com.nuvio.vpn.android.VpnHttpClient.wrap(playbackHttpClient)).apply {
                 setDefaultRequestProperties(sanitizedHeaders)
                 if (sanitizedHeaders.none { it.key.equals("User-Agent", ignoreCase = true) }) {
                     setUserAgent(DEFAULT_USER_AGENT)
@@ -299,7 +313,7 @@ internal class PlayerMediaSourceFactory(private val context: Context) {
                 shouldAllowBackgroundPrefetch = { parallelStartupPrefetchUnlocked.get() },
                 onResolvedUri = { resolved -> currentVodCacheResolvedUrl = resolved?.toString() }
             )
-        } else if (directLoopback) {
+        } else if (stalkerMediaPolicy == null && directLoopback) {
             PlayerPlaybackNetworking.createHttpDataSourceFactory(sanitizedHeaders, useLongReadTimeout = true)
         } else if (!isHls && !isDash && RedirectPinningDataSource.isHttpUrl(url)) {
             RedirectPinningDataSource.Factory(
@@ -311,12 +325,17 @@ internal class PlayerMediaSourceFactory(private val context: Context) {
             httpDataSourceFactory
         }
         val progressiveUpstreamFactory: DataSource.Factory =
-            RedirectReportingDataSource.Factory(networkProgressiveFactory, url) { resolvedUrl ->
+            RedirectReportingDataSource.Factory(
+                networkProgressiveFactory, url,
+                startupTrace = if (isHls || isDash) null else startupTrace
+            ) { resolvedUrl ->
                 onStreamRedirected?.invoke(url, resolvedUrl)
             }
 
         // 2. VOD disk cache (opt-in).
-        val useVodCache = ENABLE_VOD_CACHE && vodCacheEnabled && !isHls && !isDash && shouldUseVodCache(url)
+        // SimpleCache persists both request keys and redirected URIs. Temporary portal links may
+        // contain credentials, so keep them in the playback-owned memory transport only.
+        val useVodCache = stalkerMediaPolicy == null && ENABLE_VOD_CACHE && vodCacheEnabled && !isHls && !isDash && shouldUseVodCache(url)
         // A playback started inside the delay window would have its own data swept out from under it.
         pendingEvictionJob?.cancel()
         pendingEvictionJob = null
@@ -331,7 +350,7 @@ internal class PlayerMediaSourceFactory(private val context: Context) {
             val cache = obtainVodCache(context, vodCacheMaxBytes)
             if (cache != null) {
                 currentVodCacheActive = true
-                buildVodCacheDataSourceFactory(progressiveUpstreamFactory, cache)
+                buildVodCacheDataSourceFactory(progressiveUpstreamFactory, cache, startupTrace)
             } else {
                 currentVodCacheActive = false
                 progressiveUpstreamFactory
@@ -459,6 +478,7 @@ internal class PlayerMediaSourceFactory(private val context: Context) {
     }
 
     fun shutdown() {
+        stalkerMediaPolicy = null
         ParallelRangeDataSource.releaseRetainedSession()
     }
 
@@ -485,7 +505,11 @@ internal class PlayerMediaSourceFactory(private val context: Context) {
         }
     }
 
-    private fun buildVodCacheDataSourceFactory(upstreamFactory: DataSource.Factory, cache: SimpleCache): DataSource.Factory {
+    private fun buildVodCacheDataSourceFactory(
+        upstreamFactory: DataSource.Factory,
+        cache: SimpleCache,
+        startupTrace: MovieStartupTrace.Attempt?
+    ): DataSource.Factory {
         val dataSinkFactory = DataSink.Factory {
             VodCacheWriteSink(
                 CacheDataSink.Factory().setCache(cache)
@@ -502,6 +526,7 @@ internal class PlayerMediaSourceFactory(private val context: Context) {
             .setEventListener(object : CacheDataSource.EventListener {
                 override fun onCachedBytesRead(cacheSizeBytes: Long, cachedBytesRead: Long) {
                     vodCacheBytesReadFromCache.addAndGet(cachedBytesRead)
+                    if (cachedBytesRead > 0) startupTrace?.mark(MovieStartupStep.CACHE_READ)
                 }
 
                 override fun onCacheIgnored(reason: Int) {
@@ -1133,7 +1158,7 @@ internal class PlayerMediaSourceFactory(private val context: Context) {
                         requestBuilder.header("User-Agent", DEFAULT_USER_AGENT)
                     }
 
-                    probeClient.newCall(requestBuilder.build()).execute().use { response ->
+                    com.nuvio.vpn.android.VpnHttpClient.wrap(probeClient).newCall(requestBuilder.build()).execute().use { response ->
                         if (!response.isSuccessful && response.code !in 200..308) {
                             return@use null
                         }

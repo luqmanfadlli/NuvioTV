@@ -455,6 +455,7 @@ internal fun HomeViewModel.loadContinueWatchingPipeline(
                 val (cachedNextUp, cachedInProgress) = coroutineScope {
                     val nextUpDeferred = async(Dispatchers.IO) {
                         readOrDefault(emptyList()) { cwEnrichmentCache.getNextUpSnapshot(pipelineProfileId) }
+                            .map { it.withCurrentRelease() }
                     }
                     val inProgressDeferred = async(Dispatchers.IO) {
                         readOrDefault(emptyList()) { cwEnrichmentCache.getInProgressSnapshot(pipelineProfileId) }
@@ -602,12 +603,7 @@ internal fun HomeViewModel.loadContinueWatchingPipeline(
                     if (inProgressOnly.any { it.progress.contentId == cached.contentId }) return@mapNotNull null
                     // Skip dismissed items
                     if (nextUpDismissKey(cached.contentId, cached.seedSeason, cached.seedEpisode) in dismissedNextUp) return@mapNotNull null
-                    // Recalculate release alert flags from persisted timestamps so that
-                    // badges appear correctly even when the cache was written before the
-                    // new season aired (fixes stale isNewSeasonRelease/isReleaseAlert/hasAired).
-                    val (freshHasAired, freshIsReleaseAlert, freshIsNewSeasonRelease) = recalculateCachedReleaseBadge(cached)
-                    // Respect "show unaired" setting (use recalculated hasAired)
-                    if (!freshHasAired && !showUnairedNextUp) return@mapNotNull null
+                    if (!cached.hasAired && !showUnairedNextUp) return@mapNotNull null
                     // Drop if the series no longer has any watched-episode seeds
                     // (e.g. user unmarked all episodes as watched).
                     if (snapshot.hasLoadedRemoteProgress && cached.contentId !in activeSeedContentIds) return@mapNotNull null
@@ -615,7 +611,7 @@ internal fun HomeViewModel.loadContinueWatchingPipeline(
                     // - the cached item is an unaired upcoming episode (new season in 7-day window)
                     // - the series has an active seed (user is rewatching)
                     if (cached.contentId in fullyWatchedSeriesIds.fullyWatchedSeriesIds.value) {
-                        if (freshHasAired && cached.contentId !in activeSeedContentIds) return@mapNotNull null
+                        if (cached.hasAired && cached.contentId !in activeSeedContentIds) return@mapNotNull null
                     }
                     val currentSeed = currentSeedByContentId[cached.contentId]
                     if (currentSeed != null && cached.seedSeason != null && cached.seedEpisode != null) {
@@ -639,16 +635,16 @@ internal fun HomeViewModel.loadContinueWatchingPipeline(
                             episodeDescription = cached.episodeDescription,
                             thumbnail = cached.thumbnail,
                             released = cached.released,
-                            hasAired = freshHasAired,
+                            hasAired = cached.hasAired,
                             airDateLabel = cached.airDateLabel,
                             lastWatched = cached.lastWatched,
                             imdbRating = cached.imdbRating,
                             genres = cached.genres,
                             releaseInfo = cached.releaseInfo,
-                            sortTimestamp = if (freshIsReleaseAlert && cached.releaseTimestamp != null) cached.releaseTimestamp else cached.lastWatched,
+                            sortTimestamp = cached.sortTimestamp,
                             releaseTimestamp = cached.releaseTimestamp,
-                            isReleaseAlert = freshIsReleaseAlert,
-                            isNewSeasonRelease = freshIsNewSeasonRelease,
+                            isReleaseAlert = cached.isReleaseAlert,
+                            isNewSeasonRelease = cached.isNewSeasonRelease,
                             seedSeason = cached.seedSeason,
                             seedEpisode = cached.seedEpisode,
                             contentLanguage = cached.contentLanguage
@@ -1136,7 +1132,6 @@ internal fun HomeViewModel.loadContinueWatchingPipeline(
                 val cachedOlderNextUp = cachedNextUp
                     .filter { !snapshot.hasLoadedRemoteProgress || it.contentId in activeSeedContentIds }
                     .map { cached ->
-                        val (freshHasAired, freshIsReleaseAlert, freshIsNewSeasonRelease) = recalculateCachedReleaseBadge(cached)
                         ContinueWatchingItem.NextUp(
                             info = NextUpInfo(
                                 contentId = cached.contentId,
@@ -1152,16 +1147,16 @@ internal fun HomeViewModel.loadContinueWatchingPipeline(
                                 episodeDescription = cached.episodeDescription,
                                 thumbnail = cached.thumbnail,
                                 released = cached.released,
-                                hasAired = freshHasAired,
+                                hasAired = cached.hasAired,
                                 airDateLabel = cached.airDateLabel,
                                 lastWatched = cached.lastWatched,
                                 imdbRating = cached.imdbRating,
                                 genres = cached.genres,
                                 releaseInfo = cached.releaseInfo,
-                                sortTimestamp = if (freshIsReleaseAlert && cached.releaseTimestamp != null) cached.releaseTimestamp else cached.lastWatched,
+                                sortTimestamp = cached.sortTimestamp,
                                 releaseTimestamp = cached.releaseTimestamp,
-                                isReleaseAlert = freshIsReleaseAlert,
-                                isNewSeasonRelease = freshIsNewSeasonRelease,
+                                isReleaseAlert = cached.isReleaseAlert,
+                                isNewSeasonRelease = cached.isNewSeasonRelease,
                                 seedSeason = cached.seedSeason,
                                 seedEpisode = cached.seedEpisode,
                                 contentLanguage = cached.contentLanguage
@@ -1376,7 +1371,8 @@ internal fun HomeViewModel.loadContinueWatchingPipeline(
 }
 
 private fun deduplicateInProgress(items: List<WatchProgress>): List<WatchProgress> {
-    val (series, nonSeries) = items.partition { isSeriesTypeCW(it.contentType) }
+    // Live TV fork: a title watched from your provider and from your addons shows once.
+    val (series, nonSeries) = com.nuvio.tv.livetv.ondemand.VodContinueTwins.collapse(items).partition { isSeriesTypeCW(it.contentType) }
     val latestPerShow = series
         .sortedByDescending { it.lastWatched }
         .distinctBy { it.contentId }
@@ -2043,20 +2039,22 @@ internal fun mergeContinueWatchingItems(
 /**
  * Splits items into (mainRow, upcomingRow) for [ContinueWatchingSortMode.SPLIT_UPCOMING].
  * Upcoming items are unaired NextUp episodes; everything else stays in the main row.
- * For other modes, all items go into mainRow and upcomingRow is empty.
+ * For other modes, all items go into mainRow and upcomingRow only holds the Calendar's row, when it's on.
  */
 internal fun splitUpcomingItems(
     items: List<ContinueWatchingItem>,
     mode: ContinueWatchingSortMode
 ): Pair<List<ContinueWatchingItem>, List<ContinueWatchingItem>> {
     if (mode != ContinueWatchingSortMode.SPLIT_UPCOMING) {
-        return items to emptyList()
+        // Live TV fork: the Calendar's cards (new episodes of shows whose bell is rung, and the
+        // Upcoming row) go in here, where every update of Continue Watching passes.
+        return com.nuvio.tv.livetv.calendar.CalendarHomeFeed.apply(items, emptyList(), mode = mode)
     }
     val (upcoming, main) = items.partition { item ->
         item is ContinueWatchingItem.NextUp && !item.info.hasAired
     }
     val sortedUpcoming = upcoming.sortedWith(upcomingReleaseComparator)
-    return main to sortedUpcoming
+    return com.nuvio.tv.livetv.calendar.CalendarHomeFeed.apply(main, sortedUpcoming, mode = mode)
 }
 
 private suspend fun HomeViewModel.buildNextUpItem(
@@ -3415,33 +3413,6 @@ private fun resolveNextUpReleaseState(
     )
 }
 
-/**
- * Recalculates release alert badge flags from persisted timestamps in a cached next-up item.
- * This ensures that badges are correct even when the cache was written before the
- * new season actually aired (the cached flags would be stale in that case).
- *
- * Returns a triple of (hasAired, isReleaseAlert, isNewSeasonRelease).
- */
-private fun recalculateCachedReleaseBadge(cached: com.nuvio.tv.data.local.CachedNextUpItem): Triple<Boolean, Boolean, Boolean> {
-    val releaseTimestamp = cached.releaseTimestamp
-    val nowMs = System.currentTimeMillis()
-    // Recalculate hasAired: if we have a release timestamp and it's in the past, it has aired.
-    val hasAired = if (releaseTimestamp != null) {
-        nowMs >= releaseTimestamp
-    } else {
-        cached.hasAired
-    }
-    val sixtyDaysMs = 60L * 24 * 60 * 60 * 1000
-    val isReleaseAlert = hasAired &&
-        releaseTimestamp != null &&
-        releaseTimestamp > cached.lastWatched &&
-        (nowMs - releaseTimestamp) < sixtyDaysMs
-    val isNewSeasonRelease = isReleaseAlert &&
-        cached.seedSeason != null &&
-        cached.season != cached.seedSeason
-    return Triple(hasAired, isReleaseAlert, isNewSeasonRelease)
-}
-
 private fun String?.normalizeImageUrl(): String? = this
     ?.trim()
     ?.takeIf { it.isNotEmpty() }
@@ -3581,6 +3552,8 @@ internal fun HomeViewModel.removeContinueWatchingPipeline(
         }
         return
     }
+    // Live TV fork: the same title's other copies (provider / addons) go with it.
+    val ids = listOf(contentId) + com.nuvio.tv.livetv.ondemand.VodContinueTwins.twinsOf(contentId)
     viewModelScope.launch {
         // Optimistic UI: remove the item from the CW list immediately
         // so the user sees instant feedback while the DataStore write propagates.
@@ -3588,25 +3561,27 @@ internal fun HomeViewModel.removeContinueWatchingPipeline(
             state.copy(
                 continueWatchingItems = state.continueWatchingItems.filterNot { item ->
                     when (item) {
-                        is ContinueWatchingItem.InProgress -> item.progress.contentId == contentId
-                        is ContinueWatchingItem.NextUp -> item.info.contentId == contentId
+                        is ContinueWatchingItem.InProgress -> item.progress.contentId in ids
+                        is ContinueWatchingItem.NextUp -> item.info.contentId in ids
                     }
                 },
                 upcomingItems = state.upcomingItems.filterNot { item ->
                     when (item) {
-                        is ContinueWatchingItem.InProgress -> item.progress.contentId == contentId
-                        is ContinueWatchingItem.NextUp -> item.info.contentId == contentId
+                        is ContinueWatchingItem.InProgress -> item.progress.contentId in ids
+                        is ContinueWatchingItem.NextUp -> item.info.contentId in ids
                     }
                 }
             )
         }
         val targetSeason = if (isNextUp) season else null
         val targetEpisode = if (isNextUp) episode else null
-        watchProgressRepository.removeProgress(
-            contentId = contentId,
-            season = targetSeason,
-            episode = targetEpisode
-        )
+        ids.forEach { id ->
+            watchProgressRepository.removeProgress(
+                contentId = id,
+                season = targetSeason,
+                episode = targetEpisode
+            )
+        }
     }
 }
 

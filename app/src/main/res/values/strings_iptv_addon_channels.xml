@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Live TV: channel lists from add-ons -->
+    <string name="iptv_addon_add_title">"Add channels from an add-on"</string>
+    <string name="iptv_addon_add_subtitle">"Channel lists from your installed add-ons, like Pengu Play"</string>
+    <string name="iptv_addon_suffix">" (Add-on)"</string>
+    <string name="iptv_addon_pick_title">"Choose a channel list"</string>
+    <string name="iptv_addon_pick_loading">"Looking at your add-ons…"</string>
+    <string name="iptv_addon_pick_empty">"None of your installed add-ons has a channel list. Install one (like Pengu Play) in Add-ons first."</string>
+    <string name="iptv_addon_pick_hint">"Each list is added as its own playlist. If the add-on is an app on this TV, keep it running."</string>
+    <string name="iptv_addon_pick_added">"Added"</string>
+    <string name="iptv_addon_guide_matching_on">"Guide matching: On"</string>
+    <string name="iptv_addon_guide_matching_off">"Guide matching: Off"</string>
+<string name="iptv_addon_link_damaged">This channel\'s add-on details are damaged. Update the playlist.</string>
+<string name="iptv_addon_link_no_link">%1$s has no link at the moment. Try again later or pick another channel.</string>
+<string name="iptv_addon_link_no_longer_offers">The add-on no longer offers \"%1$s\". It may have been changed or removed.</string>
+<string name="iptv_addon_link_unreachable_local">Couldn\'t reach the add-on for %1$s. If it\'s an app on this TV (like CNCVerse Bridge), open it and try again.</string>
+<string name="iptv_addon_link_unreachable_remote">The add-on for %1$s didn\'t answer. If it\'s an app on this TV (like CNCVerse Bridge), make sure it\'s running, then try again.</string>
+</resources>

@@ -1,6 +1,7 @@
 package com.nuvio.tv.ui.screens.player
 
 import com.nuvio.tv.R
+import com.nuvio.tv.ui.screens.player.openings.OpeningSound
 import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.data.local.AutoSkipSegmentType
 import com.nuvio.tv.data.repository.SkipInterval
@@ -61,6 +62,9 @@ internal fun PlayerRuntimeController.initializeCloudPlaybackSequence() {
 internal fun PlayerRuntimeController.applyMetaDetails(meta: Meta) {
     metaVideos = meta.videos
     metaGenres = meta.genres
+    watchStatsActivity?.let { activity ->
+        if (activity.genres != meta.genres) watchStatsActivity = activity.copy(genres = meta.genres)
+    }
     metaCountry = meta.country
     // Fill in content language from meta if not provided via navigation args.
     if (contentLanguage == null) {
@@ -111,6 +115,9 @@ internal fun PlayerRuntimeController.updateEpisodeDescription() {
 
 private suspend fun PlayerRuntimeController.enrichDescriptionFromTmdb(id: String?, type: String?) {
     if (id.isNullOrBlank() || type.isNullOrBlank()) return
+    val videoId = currentVideoId
+    val season = currentSeason
+    val episode = currentEpisode
     val settings = tmdbSettingsDataStore.settings.first()
     if (!settings.enabled || !settings.useBasicInfo) return
 
@@ -128,8 +135,6 @@ private suspend fun PlayerRuntimeController.enrichDescriptionFromTmdb(id: String
     }.getOrNull() ?: return
 
     val isSeries = type.lowercase() in listOf("series", "tv")
-    val season = currentSeason
-    val episode = currentEpisode
 
     // For series, try to get episode-level overview and title from TMDB.
     val episodeEnrichment = if (isSeries && season != null && episode != null) {
@@ -141,6 +146,9 @@ private suspend fun PlayerRuntimeController.enrichDescriptionFromTmdb(id: String
             )[season to episode]
         }.getOrNull()
     } else null
+
+    // A slow season lookup can finish after playback has switched to a different episode.
+    if (videoId != currentVideoId || season != currentSeason || episode != currentEpisode) return
 
     val tmdbDescription = episodeEnrichment?.overview ?: enrichment.description
     if (settings.useBasicInfo && !tmdbDescription.isNullOrBlank()) {
@@ -503,9 +511,11 @@ internal fun PlayerRuntimeController.updateActiveSkipInterval(positionMs: Long) 
             segmentType != null &&
             segmentType in autoSkipSegmentTypes &&
             activeKey !in autoSkippedIntervalKeys &&
+            OpeningSound.isSkippable(active, positionMs / 1000.0) &&
             !isPartyControlLocked
         ) {
-            autoSkippedIntervalKeys.add(activeKey)
+            // Skipped only as far as it was heard, it goes on once more of it was.
+            if (OpeningSound.skippableEnd(active) >= active.endTime) autoSkippedIntervalKeys.add(activeKey)
             skipInterval(active)
         }
     } else if (currentActive != null) {

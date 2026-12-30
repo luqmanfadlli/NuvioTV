@@ -46,6 +46,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -88,6 +89,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import com.nuvio.tv.core.util.parseEpisodeReleaseInstant
 import com.nuvio.tv.core.util.parseEpisodeReleaseLocalDate
 import androidx.tv.material3.Border
 import androidx.tv.material3.Button
@@ -136,6 +141,7 @@ import com.nuvio.tv.ui.util.localizeEpisodeTitle
 import com.nuvio.tv.ui.util.SmoothDownscaleTransformation
 import com.nuvio.tv.ui.util.rememberLongPressKeyTracker
 import com.nuvio.tv.ui.util.toAbsoluteAlignment
+import com.nuvio.tv.ui.util.tryRequestFocus
 
 private const val EPISODE_CARD_CONTENT_TYPE = "episode_card"
 private val episodeRuntimeLabels = java.util.concurrent.ConcurrentHashMap<Pair<Locale, Int>, String>()
@@ -267,7 +273,7 @@ fun SeasonTabs(
                         if (pendingSeason != null) {
                             cancelFocusChange()
                         } else {
-                            selectedTabFocusRequester.requestFocus()
+                            selectedTabFocusRequester.tryRequestFocus()
                         }
                     }
                 }
@@ -519,6 +525,7 @@ fun EpisodesRow(
     onEpisodeClick: (Video) -> Unit,
     canPlayEpisode: (Video) -> Boolean = { true },
     onEpisodeManualPlayClick: (Video) -> Unit = onEpisodeClick,
+    onDownload: ((Video) -> Unit)? = null,
     onEpisodeStartFromBeginningClick: (Video) -> Unit = onEpisodeClick,
     onToggleEpisodeWatched: (Video) -> Unit,
     onMarkEpisodeRewatched: (Video) -> Unit = {},
@@ -557,6 +564,10 @@ fun EpisodesRow(
     val dedupedEpisodes = remember(episodes) { episodes.distinctBy { it.id } }
     var focusedEpisodeId by remember { mutableStateOf<String?>(null) }
     var optionsEpisode by remember { mutableStateOf<Video?>(null) }
+    // Live TV fork: Record and the Live TV options for the episode whose menu is open.
+    val liveTvLines = com.nuvio.tv.livetv.calendar.rememberEpisodeLiveTv(
+        optionsEpisode?.id, optionsEpisode?.season, optionsEpisode?.episode
+    )
     val isOverlayOpen = optionsEpisode != null
     val cardMetrics = rememberEpisodeCardMetrics(posterCardCornerRadiusDp)
     val density = LocalDensity.current
@@ -786,6 +797,15 @@ fun EpisodesRow(
                 adjacentEpisode(dedupedEpisodes, selectedEpisode, step)?.let { optionsEpisode = it }
             },
             isPlayEnabled = canPlayEpisode(selectedEpisode),
+            extraActions = buildList {
+                if (onDownload != null && selectedEpisode.season != null && selectedEpisode.episode != null) {
+                    add("Download episode" to {
+                        optionsEpisode = null
+                        onDownload(selectedEpisode)
+                    })
+                }
+                liveTvLines.forEach { (label, action) -> add(label to { optionsEpisode = null; action() }) }
+            },
             onPlay = {
                 onEpisodeClick(selectedEpisode)
                 optionsEpisode = null
@@ -884,8 +904,17 @@ private fun EpisodeCard(
     val context = LocalContext.current
     val density = LocalDensity.current
     val configuration = LocalConfiguration.current
-    val formattedDate = remember(episode.released) {
-        episode.released?.let(::formatEpisodeCardDate).orEmpty()
+    val calendarVersion by com.nuvio.tv.livetv.calendar.CalendarHomeFeed.version.collectAsState()
+    val calendarAir = remember(episode.id, episode.season, episode.episode, calendarVersion) {
+        com.nuvio.tv.livetv.calendar.CalendarHomeFeed.episodeAirInfoForVideo(
+            episode.id,
+            episode.season,
+            episode.episode,
+        )
+    }
+    val effectiveReleased = calendarAir?.releasedIso ?: episode.released
+    val formattedDate = remember(effectiveReleased) {
+        effectiveReleased?.let(::formatEpisodeCardDate).orEmpty()
     }
     val runtimeLabel = remember(episode.runtime) {
         episode.runtime?.takeIf { it > 0 }?.let(::formatEpisodeRuntime)
@@ -903,7 +932,22 @@ private fun EpisodeCard(
     // when the running session has covered this exact episode.
     val showRewatchBadge = showCompletedBadge && isMarkedRewatched
     val showNotStartedBadge = !showCompletedBadge && !showProgress
-    val isUnavailable = remember(episode.available) { episode.available == false }
+    val releaseAt = remember(calendarAir, effectiveReleased) {
+        calendarAir?.releaseMs ?: parseEpisodeReleaseInstant(effectiveReleased)?.toEpochMilli()
+    }
+    var beforeRelease by remember(releaseAt) {
+        mutableStateOf(releaseAt != null && System.currentTimeMillis() < releaseAt)
+    }
+    val isUnavailable = episode.available == false || beforeRelease
+    if (episode.available != false && beforeRelease && releaseAt != null) {
+        val lifecycle = LocalLifecycleOwner.current.lifecycle
+        LaunchedEffect(lifecycle, releaseAt) {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                delay(releaseAt - System.currentTimeMillis())
+                beforeRelease = false
+            }
+        }
+    }
     val cardBgColor = NuvioTheme.colors.BackgroundCard
     val isFocusedState = remember { mutableStateOf(false) }
     val cardCornerRadius = remember(cardMetrics.cornerRadius, density) {
@@ -1564,6 +1608,8 @@ private fun formatEpisodeCardDate(isoDate: String): String {
         java.time.format.DateTimeFormatter.ofPattern(bestPattern, locale)
     }
     val localDate = parseEpisodeReleaseLocalDate(isoDate) ?: return ""
+    // Live TV fork: episodes not out yet say when they air (instead of looking like they're missing).
+    if (localDate.isAfter(java.time.LocalDate.now())) return "Airs " + formatter.format(localDate)
     return formatter.format(localDate)
 }
 

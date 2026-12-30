@@ -21,6 +21,12 @@ class UpdateDownloadStore @Inject constructor(
     private val updatePreferences: UpdatePreferences,
     private val apkDownloader: ApkDownloader
 ) {
+    // A re-signed Stable APK still has its original BuildConfig constants.
+    @Suppress("DEPRECATION")
+    private val installedCode by lazy { context.packageManager.getPackageInfo(context.packageName, 0).versionCode }
+
+    fun isNewer(tag: String): Boolean = VersionUtils.isRemoteNewer(tag, BuildConfig.VERSION_NAME, installedCode)
+
     // Files storage instead of cache, which the system may clear before the update is installed.
     private val updatesDir: File get() = File(context.filesDir, "updates")
 
@@ -45,7 +51,7 @@ class UpdateDownloadStore @Inject constructor(
     suspend fun pendingInstall(): Pair<String, File>? {
         val (tag, path) = updatePreferences.downloadedUpdate.first() ?: return null
         val file = File(path)
-        if (!file.exists() || !VersionUtils.isRemoteNewer(tag, BuildConfig.VERSION_NAME)) return null
+        if (!file.exists() || !isNewer(tag)) return null
         return tag to file
     }
 
@@ -55,7 +61,7 @@ class UpdateDownloadStore @Inject constructor(
     ): Result<File> = downloadMutex.withLock {
         downloadedFileFor(update)?.let { return@withLock Result.success(it) }
         val destination = destinationFor(update)
-        apkDownloader.download(update.assetUrl, destination, onProgress)
+        apkDownloader.download(update.assetUrl, destination, update.assetSha256, onProgress)
             .onSuccess { file ->
                 updatesDir.listFiles()?.filter { it != file }?.forEach { it.delete() }
                 updatePreferences.setDownloadedUpdate(update.tag, file.absolutePath)
@@ -70,6 +76,6 @@ class UpdateDownloadStore @Inject constructor(
 
     suspend fun clearIfInstalled() {
         val (tag, _) = updatePreferences.downloadedUpdate.first() ?: return
-        if (!VersionUtils.isRemoteNewer(tag, BuildConfig.VERSION_NAME)) clear()
+        if (!isNewer(tag)) clear()
     }
 }

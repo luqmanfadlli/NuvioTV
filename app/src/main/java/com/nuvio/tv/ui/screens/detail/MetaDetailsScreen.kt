@@ -120,6 +120,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.nuvio.tv.ui.util.localizedGenreLabel
 import com.nuvio.tv.ui.util.recompositionHighlighter
 import com.nuvio.tv.ui.util.towardEnd
+import com.nuvio.tv.ui.util.tryRequestFocus
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListPrefetchStrategy
 import androidx.compose.foundation.lazy.LazyRow
@@ -280,7 +281,7 @@ internal fun Modifier.episodeRowFocusLanding(
     .focusProperties {
         onEnter = {
             if (isCurrentRow) {
-                resolveTarget()?.requestFocus()
+                resolveTarget()?.tryRequestFocus()
             }
         }
     }
@@ -481,6 +482,7 @@ fun MetaDetailsScreen(
     heroBackdropUrl: String? = null,
     playOnLoad: Boolean = false,
     playOnLoadManually: Boolean = false,
+    onDownload: ((Meta, Video?) -> Unit)? = null,
     onBackPress: () -> Unit,
     onReturnFocusConsumed: () -> Unit = {},
     onNavigateToCastDetail: (personId: Int, personName: String, preferCrew: Boolean) -> Unit = { _, _, _ -> },
@@ -1085,6 +1087,9 @@ fun MetaDetailsScreen(
                     onEpisodeClick = playEpisode,
                     onEpisodeManualPlayClick = playEpisodeManually,
                     onPlayClick = playTitle,
+                    onDownload = onDownload?.takeIf {
+                        meta.apiType.equals("movie", ignoreCase = true) || isSeriesLikeType(meta.apiType)
+                    }?.let { download -> { video -> download(meta, video) } },
                     onPlayManuallyClick = playTitleManually,
                     onEpisodeStartFromBeginningClick = onEpisodeStartFromBeginningClick@{ video ->
                         if (!playbackAvailability.canStream(meta.apiType, video.id, meta.id, video)) {
@@ -1436,6 +1441,7 @@ private fun MetaDetailsContent(
     onEpisodeManualPlayClick: (Video) -> Unit,
     onEpisodeStartFromBeginningClick: (Video) -> Unit = {},
     onPlayClick: (String) -> Unit,
+    onDownload: ((Video?) -> Unit)?,
     onPlayManuallyClick: (String) -> Unit,
     onPlayStartFromBeginningClick: (String) -> Unit = {},
     showManualPlayOption: Boolean,
@@ -1492,6 +1498,7 @@ private fun MetaDetailsContent(
     onNavigateToDetail: (itemId: String, itemType: String, addonBaseUrl: String?) -> Unit = { _, _, _ -> },
     onPosterLongPress: (MetaPreview) -> Unit = {}
 ) {
+    val downloadButton = com.nuvio.tv.livetv.ondemand.downloadButtonShown()
     val playbackAvailability = LocalPlaybackAvailability.current
     val canLoadMoreComments = commentsCurrentPage in 1 until commentsPageCount
     val selectedCommentIndex = remember(comments, selectedComment?.id) {
@@ -2809,6 +2816,7 @@ private fun MetaDetailsContent(
                         meta = meta,
                         nextEpisode = nextEpisode,
                         nextToWatch = nextToWatch,
+                        onDownloadMovie = if (isSeries || !downloadButton) null else onDownload?.let { { it(null) } },
                         onPlayClick = { if (shufflePoolEmpty) showRandomEpisodeOverlay = true else heroPlayClick() },
                         isPlayEnabled = shufflePoolEmpty || isPlayEnabled,
                         onPlayLongPress = if (!shufflePoolEmpty && isPlayEnabled && (showManualPlayOption || nextToWatch?.isResume == true)) {
@@ -2987,6 +2995,12 @@ private fun MetaDetailsContent(
                                 episodeOptionsOverlayStyle = episodeOptionsOverlayStyle,
                                 posterCardCornerRadiusDp = posterCardCornerRadiusDp,
                                 onEpisodeClick = episodeClick,
+                                onDownload = onDownload?.let { download ->
+                                    { video ->
+                                        markEpisodeRestore(video.id)
+                                        download(video)
+                                    }
+                                },
                                 canPlayEpisode = canPlayEpisode,
                                 onEpisodeManualPlayClick = episodeManualClick,
                                 onEpisodeStartFromBeginningClick = { video ->

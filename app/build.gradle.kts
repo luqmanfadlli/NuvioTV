@@ -130,6 +130,8 @@ val releaseKeyPasswordValue = env("NUVIO_RELEASE_KEY_PASSWORD")
 val releaseStorePasswordValue = env("NUVIO_RELEASE_STORE_PASSWORD")
     ?: localProperties.getProperty("NUVIO_RELEASE_STORE_PASSWORD", "815787")
 
+val dvrMpvVersion = "0.2.2"
+
 android {
     namespace = "com.nuvio.tv"
     compileSdk = 36
@@ -137,11 +139,17 @@ android {
 
     defaultConfig {
         applicationId = "com.nuvio.tv"
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = providers.gradleProperty("nuvioTestInstrumentationRunner")
+            .orElse("androidx.test.runner.AndroidJUnitRunner")
+            .get()
         minSdk = 24
         targetSdk = 36
         versionCode = 1090
         versionName = "1.2.0-beta.11"
+        // Faster Rewind Anytime start (picture first, rewind history saved alongside): on in every
+        // build; -PfastTsRewind=false turns it off.
+        buildConfigField("boolean", "FAST_TS_REWIND",
+            (providers.gradleProperty("fastTsRewind").orNull?.toBoolean() ?: true).toString())
 
         buildConfigField("String", "PARENTAL_GUIDE_API_URL", "\"${localProperties.getProperty("PARENTAL_GUIDE_API_URL", "")}\"")
         buildConfigField("String", "INTRODB_API_URL", "\"${localProperties.getProperty("INTRODB_API_URL", "")}\"")
@@ -155,10 +163,26 @@ android {
         buildConfigField("String", "SIMKL_APP_NAME", buildConfigString(resolveProperty(devProperties, localProperties, "SIMKL_APP_NAME", "nuvio")))
         buildConfigField("String", "MDBLIST_CLIENT_ID", buildConfigString(resolveProperty(devProperties, localProperties, "MDBLIST_CLIENT_ID")))
         buildConfigField("String", "TMDB_API_KEY", "\"${localProperties.getProperty("TMDB_API_KEY", "")}\"")
+        // TheSportsDB (Sports event posters and fanart). A build secret (CI writes it to local.properties) or the
+        // THESPORTSDB_API_KEY environment variable; blank means the public demo key "123". Never put the key in the source.
+        buildConfigField(
+            "String", "THESPORTSDB_API_KEY",
+            buildConfigString(
+                resolveProperty(devProperties, localProperties, "THESPORTSDB_API_KEY")
+                    .ifBlank { System.getenv("THESPORTSDB_API_KEY")?.trim().orEmpty() }
+                    .ifBlank { "123" }
+            )
+        )
         buildConfigField("String", "TV_LOGIN_WEB_BASE_URL", "\"${localProperties.getProperty("TV_LOGIN_WEB_BASE_URL", "https://nuvio.tv/tv-login")}\"")
         buildConfigField("String", "DEVICE_LOGIN_WEB_BASE_URL", "\"${localProperties.getProperty("DEVICE_LOGIN_WEB_BASE_URL", "https://nuvio.tv/link")}\"")
         buildConfigField("boolean", "DOVI_NATIVE_ENABLED", enableDoviNative.toString())
         buildConfigField("boolean", "DOVI_EXTRACTOR_HOOK_READY", doviExtractorHookReady.toString())
+        // libnuvioseekthumb (seek thumbnails) is always built; dovi_bridge only when enabled.
+        externalNativeBuild {
+            cmake {
+                arguments("-DNUVIO_BUILD_DOVI=${if (enableDoviNative) "ON" else "OFF"}")
+            }
+        }
         if (enableDoviNative) {
             externalNativeBuild {
                 cmake {
@@ -180,8 +204,8 @@ android {
         buildConfigField("String", "SENTRY_DSN", buildConfigString(sentryDsn))
 
         // In-app updater (GitHub Releases)
-        buildConfigField("String", "GITHUB_OWNER", "\"NuvioMedia\"")
-        buildConfigField("String", "GITHUB_REPO", "\"NuvioTV\"")
+        buildConfigField("String", "GITHUB_OWNER", "\"homelessbrian\"")
+        buildConfigField("String", "GITHUB_REPO", "\"NuvioPlusIPTV\"")
     }
 
     flavorDimensions += "distribution"
@@ -207,11 +231,9 @@ android {
         }
     }
 
-    if (enableDoviNative) {
-        externalNativeBuild {
-            cmake {
-                path = file("src/main/cpp/CMakeLists.txt")
-            }
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
         }
     }
 
@@ -226,6 +248,8 @@ android {
 
     buildTypes {
         debug {
+            buildConfigField("boolean", "FAST_TS_REWIND",
+                (providers.gradleProperty("fastTsRewind").orNull?.toBoolean() ?: true).toString())
             signingConfig = signingConfigs.getByName(if (prCi) "debug" else "release")
             isDebuggable = parseBooleanProperty(providers.gradleProperty("debuggable").orNull)
             isMinifyEnabled = false
@@ -302,9 +326,14 @@ android {
 
     splits {
         abi {
-            isEnable = !buildingAppBundle && !prCi
+            // Live TV fork: test builds are one APK for every device (no per-processor copies),
+            // which is all a test needs and builds quicker.
+            isEnable = !buildingAppBundle && !prCi &&
+                (findProperty("livetvTestBuild") as String?)?.toBoolean() != true
             reset()
-            include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+            // Live TV fork: TV boxes are all ARM. The x86 copies (for PC emulators) only made
+            // the all-in-one APK, the one most people install, far bigger.
+            include("armeabi-v7a", "arm64-v8a")
             isUniversalApk = true
         }
     }
@@ -319,13 +348,13 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
         isCoreLibraryDesugaringEnabled = true
     }
     kotlin {
         compilerOptions {
-            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
         }
     }
     buildFeatures {
@@ -337,6 +366,8 @@ android {
         getByName("main") {
             jniLibs.srcDirs("src/main/jniLibs")
             jniLibs.srcDir(layout.buildDirectory.dir("generated/usenet/jniLibs"))
+            jniLibs.srcDir(layout.buildDirectory.dir("generated/dvr/jniLibs"))
+            assets.srcDir(rootProject.file("native/dvr/licenses"))
             assets.srcDir(rootProject.file("native/usenet/licenses"))
         }
     }
@@ -370,13 +401,78 @@ android {
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+        // Gradle gives tests 512 MB, which the whole suite runs out of partway through.
+        unitTests.all { it.maxHeapSize = "2g" }
     }
+}
+
+// Live TV fork: Google Drive sync (OAuth client of type "TVs and Limited Input devices").
+android.defaultConfig.buildConfigField(
+    "String", "GOOGLE_DRIVE_CLIENT_ID", "\"${localProperties.getProperty("GOOGLE_DRIVE_CLIENT_ID", "")}\""
+)
+android.defaultConfig.buildConfigField(
+    "String", "GOOGLE_DRIVE_CLIENT_SECRET", "\"${localProperties.getProperty("GOOGLE_DRIVE_CLIENT_SECRET", "")}\""
+)
+
+// The Nuvio version this fork is built on ("1.1.0-beta.4"), before the fork's own build number is
+// added: addons and their proxies see exactly what official Nuvio sends ("Nuvio/1.1.0-beta.4").
+android.defaultConfig.buildConfigField(
+    "String", "NUVIO_BASE_VERSION", "\"${android.defaultConfig.versionName ?: ""}\""
+)
+
+// Stable and opt-in Beta share a strictly increasing public version code.
+// Local builds and the separate release check keep their upstream-based default.
+val livetvBuildNumber = (findProperty("livetvBuildNumber") as String?)?.toIntOrNull() ?: 0
+android.defaultConfig.versionCode = (findProperty("livetvVersionCode") as String?)?.toInt()
+    ?: ((android.defaultConfig.versionCode ?: 1) * 100 + livetvBuildNumber)
+(findProperty("livetvVersionName") as String?)?.takeIf { it.isNotBlank() }?.let {
+    android.defaultConfig.versionName = it
+}
+
+// Test builds (-PlivetvTestBuild=true) are their own app ("Nuvio + IPTV Test") on their own update track.
+// Version code: 200000000 + minutes since 2026, so every new test build is newer than the last.
+// Version name: "1.1.0-test.<minutes>+beta.9" (the Nuvio base after the "+"), which the updater compares
+// by the build number even when the Nuvio base changes.
+// They update from the tester-only service, using the key in the LIVETV_TESTER_KEY secret (never in the code),
+// and show a TEST band on their icon and banner (src/livetvTest/res).
+val livetvIsTestBuild = (findProperty("livetvTestBuild") as String?)?.toBoolean() == true
+val livetvTesterKey = if (livetvIsTestBuild) {
+    (System.getenv("LIVETV_TESTER_KEY") ?: localProperties.getProperty("LIVETV_TESTER_KEY", "")).trim()
+} else ""
+// Our own builds carry the app key (GitHub secret LIVETV_APP_KEY, never in the code), which our
+// livetv-cloud service asks for before it hands out cloud sync and the sports files. Builds
+// without it fall back to the old public addresses.
+val livetvAppKey = (System.getenv("LIVETV_APP_KEY") ?: localProperties.getProperty("LIVETV_APP_KEY", "")).trim()
+android.defaultConfig.buildConfigField("String", "LIVETV_APP_KEY", buildConfigString(livetvAppKey))
+android.defaultConfig.buildConfigField("String", "NUVIO_CHANNEL", "\"${if (livetvIsTestBuild) "test" else "stable"}\"")
+android.defaultConfig.buildConfigField("String", "TEST_UPDATES_URL", "\"https://livetv-cloud.nuvioplusiptv.workers.dev\"")
+android.defaultConfig.buildConfigField("String", "TESTER_KEY", buildConfigString(livetvTesterKey))
+if (livetvIsTestBuild) {
+    // 1767225600 = 2026-01-01 00:00 UTC, in seconds.
+    val minutesSince2026: Int = ((System.currentTimeMillis() / 1000L - 1767225600L) / 60L).toInt()
+    android.defaultConfig.versionCode = 200_000_000 + minutesSince2026
+    if ((findProperty("livetvVersionName") as String?).isNullOrBlank()) {
+        val base = android.defaultConfig.versionName ?: "0.0.0"
+        val core = base.substringBefore('-').substringBefore('+')
+        val nuvioPart = base.substringAfter('-', "").substringBefore('+')
+        android.defaultConfig.versionName = "$core-test.$minutesSince2026" + if (nuvioPart.isNotEmpty()) "+$nuvioPart" else ""
+    }
+    android.sourceSets.getByName("release").res.srcDir("src/livetvTest/res")
 }
 
 androidComponents {
     onVariants(selector().withBuildType("debug")) { variant ->
         val isPlaystore = variant.productFlavors.any { it.second == "playstore" }
-        variant.applicationId.set(if (isPlaystore) "com.nuvio.appdebug" else "com.nuviodebug.com")
+        variant.applicationId.set(if (isPlaystore) "com.nuvio.appdebug" else "com.nuvio.livetv")
+    }
+    // Live TV fork: release builds get their own app ID too, so they install next to official
+    // Nuvio and update the fork's earlier builds in place.
+    onVariants(selector().withBuildType("release")) { variant ->
+        val isPlaystore = variant.productFlavors.any { it.second == "playstore" }
+        // Test builds (-PlivetvTestBuild=true) get their own ID, so they install next to the
+        // real app instead of replacing it.
+        val testBuild = (findProperty("livetvTestBuild") as String?)?.toBoolean() == true
+        if (!isPlaystore) variant.applicationId.set(if (testBuild) "com.nuvio.livetv.test" else "com.nuvio.livetv")
     }
     // Only the full flavor ships the in-app updater.
     onVariants(selector().withFlavor("distribution" to "full")) { variant ->
@@ -417,6 +513,12 @@ configurations.all {
     exclude(group = "androidx.media3", module = "media3-datasource-okhttp")
     exclude(group = "androidx.media3", module = "media3-exoplayer-hls")
     exclude(group = "androidx.media3", module = "media3-extractor")
+}
+
+// Host tests need Robolectric's OpenJDK Conscrypt provider. The full app's Android
+// provider has the same class names but requires an Android-only JNI library.
+configurations.matching { it.name.contains("UnitTest") }.configureEach {
+    exclude(group = "org.conscrypt", module = "conscrypt-android")
 }
 
 baselineProfile {
@@ -480,7 +582,37 @@ val downloadAudioSyncRuntime by tasks.registering {
     }
 }
 
+val videoSources = rootProject.file("optional-videos")
+val musicSources = rootProject.file("music-tv")
+android {
+    sourceSets.getByName("main") {
+        for (sources in listOf(videoSources, musicSources)) {
+            java.srcDir(sources.resolve("kotlin"))
+            res.srcDir(sources.resolve("res"))
+            assets.srcDir(sources.resolve("assets"))
+        }
+    }
+    sourceSets.getByName("test").java.srcDirs(videoSources.resolve("test"), musicSources.resolve("test"))
+    for (key in listOf("LASTFM_API_KEY", "LASTFM_SECRET")) {
+        val value = providers.environmentVariable(key).orNull?.trim()?.takeIf { it.isNotEmpty() }
+            ?: resolveProperty(devProperties, localProperties, key)
+        defaultConfig.buildConfigField("String", key, buildConfigString(value))
+    }
+    defaultConfig.proguardFile(videoSources.resolve("proguard-rules.pro"))
+    buildTypes.forEach { type ->
+        sourceSets.getByName(type.name).manifest.srcFile(musicSources.resolve("AndroidManifest.xml"))
+    }
+}
+
 dependencies {
+    implementation(project(":mediaservicecore:youtubeapi"))
+    implementation(project(":mediaservicecore:sharedutils"))
+    implementation("io.ktor:ktor-client-content-negotiation:" + libs.versions.ktor.get())
+    implementation("io.ktor:ktor-serialization-kotlinx-json:" + libs.versions.ktor.get())
+    implementation("androidx.security:security-crypto:1.1.0-alpha06")
+    implementation(project(":opening-sound"))
+    implementation(project(":vpn-android"))
+    implementation(project(":vpn-core"))
     implementation(files(sherpaOnnxAar).builtBy(downloadAudioSyncRuntime))
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     val composeBom = platform("androidx.compose:compose-bom:2026.05.01")
@@ -523,6 +655,16 @@ dependencies {
     // Bounded-time matching for native stream profile rules.
     implementation(libs.re2j)
     implementation(libs.okhttp.logging)
+    // Seek thumbnails: Seekr's pictures where this TV has none of its own (lookup only).
+    implementation("tv.seekr:seekr-android:0.6.0")
+    // Live TV: recording to a network folder (NAS / shared folder on a computer)
+    implementation(libs.smbj)
+    constraints {
+        // smbj pulls in BouncyCastle 1.85, whose Java 25 classes break the release build's Compose mapping step
+        implementation(libs.bouncycastle.bcprov) {
+            version { strictly(libs.versions.bouncycastle.get()) }
+        }
+    }
     implementation(libs.moshi)
     ksp(libs.moshi.codegen)
 
@@ -555,6 +697,7 @@ dependencies {
     implementation(libs.media3.session)
     implementation(libs.media3.container)
     implementation("androidx.media3:media3-effect:1.8.0")
+    implementation("androidx.media3:media3-transformer:1.8.0")
 
     // Transitive dependencies required by forked local AARs (not bundled in AARs):
     // - Guava: needed by lib-common (ImmutableList/ImmutableSet in Tracks, Player API)
@@ -592,7 +735,7 @@ dependencies {
     implementation(files("libs/nuvio-libass-release.aar"))
     // Local nextlib-mediainfo fork (static FFmpeg; no libav*.so in final AAR)
     implementation(files("libs/nextlib-mediainfo-local.aar"))
-    implementation("io.github.abdallahmehiz:mpv-android-lib:0.2.2")
+    implementation("io.github.abdallahmehiz:mpv-android-lib:$dvrMpvVersion")
     implementation("dev.chrisbanes.haze:haze-android:1.7.2") {
         exclude(group = "org.jetbrains.compose.ui")
         exclude(group = "org.jetbrains.compose.foundation")
@@ -647,6 +790,15 @@ dependencies {
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.espresso.core)
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.17")
+    // Remote-control focus tests run on the JVM (ChoiceLineFocusTest).
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    // Robolectric's newer BOM conflicts with the app's strict crypto pin. Keep test
+    // providers aligned with the runtime we ship, including bcutil/bcpkix.
+    testImplementation(enforcedPlatform("org.bouncycastle:bc-jdk18on-bom:${libs.versions.bouncycastle.get()}"))
+    testImplementation(kotlin("test-junit"))
+    testImplementation("org.json:json:20240303")
     testImplementation(kotlin("test"))
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")
     testImplementation("io.mockk:mockk:1.13.12")
@@ -659,3 +811,8 @@ dependencies {
 extra["usenetSdkDirectory"] = android.sdkDirectory.absolutePath
 extra["usenetNdkVersion"] = android.ndkVersion
 apply(from = rootProject.file("native/usenet/android.gradle.kts"))
+
+extra["dvrSdk"] = android.sdkDirectory.absolutePath
+extra["dvrNdk"] = android.ndkVersion
+extra["dvrMpvVersion"] = dvrMpvVersion
+apply(from = rootProject.file("native/dvr/android.gradle.kts"))

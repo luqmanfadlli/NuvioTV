@@ -66,7 +66,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.withTimeoutOrNull
-import java.time.Clock
 import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
@@ -102,9 +101,12 @@ class HomeViewModel @Inject constructor(
     internal val simklSyncRepository: com.nuvio.tv.data.simkl.SimklSyncRepository,
     internal val simklRewatchWriter: com.nuvio.tv.data.simkl.SimklRewatchWriter,
     internal val serverCatalog: ServerCatalog,
+    // Live TV fork: Live TV and Sports rows added to Home.
+    internal val homeLiveRows: com.nuvio.tv.livetv.home.HomeLiveRows,
     internal val calendarRepository: com.nuvio.tv.core.calendar.CalendarRepository,
     internal val trailerPlayerPool: com.nuvio.tv.core.player.TrailerPlayerPool,
     internal val backgroundTrailerController: com.nuvio.tv.core.player.BackgroundTrailerController,
+    internal val openingCatalogCache: HomeOpeningCatalogCache? = null,
     internal val metaPreviewEnricher: MetaPreviewEnricher = MetaPreviewEnricher(
         tmdbService,
         tmdbMetadataService,
@@ -256,6 +258,14 @@ class HomeViewModel @Inject constructor(
     internal val catalogOrder = mutableListOf<String>()
     internal var addonsCache: List<Addon> = emptyList()
     internal var collectionsCache: List<Collection> = emptyList()
+    /** Live TV fork: the Live TV and Sports rows (key to name), in no particular order. */
+    internal var liveRowsCache: List<Pair<String, String>> = emptyList()
+    /** Live TV fork: On Demand rows' titles (by row key), and Live TV/Sports rows with nothing to show. */
+    internal var vodRowsCache: Map<String, CatalogRow> = emptyMap()
+    internal var vodRowKeys: Set<String> = emptySet()
+    /** Home's Genres and Directors rows (On Demand), by row key. */
+    internal var tileRowsCache: Map<String, com.nuvio.tv.domain.model.Collection> = emptyMap()
+    internal var emptyLiveRowKeys: Set<String> = emptySet()
     internal var homeCatalogOrderKeys: List<String> = emptyList()
     internal var disabledHomeCatalogKeys: Set<String> = emptySet()
     internal var followAddonsOrderEnabled: Boolean = false
@@ -263,6 +273,9 @@ class HomeViewModel @Inject constructor(
     internal var currentHeroCatalogKeys: List<String> = emptyList()
     internal var catalogUpdateJob: Job? = null
     internal var hasRenderedFirstCatalog = false
+    internal var openingCatalogLoad: OpeningCatalogLoad? = null
+    internal var openingCatalogJob: Job? = null
+    internal var openingCatalogWriteJob: Job? = null
     internal var firstCatalogRenderPending = false
     internal var catalogUpdateComputing = false
     internal var catalogUpdateDirty = false
@@ -370,6 +383,8 @@ class HomeViewModel @Inject constructor(
     internal val cwInitialZeroDebounceConsumed = java.util.concurrent.atomic.AtomicBoolean(false)
     internal val fullyWatchedSeriesIds get() = watchedSeriesStateHolder
     internal var tmdbEnrichFocusJob: Job? = null
+    /** Live TV fork: waiting for a highlighted On Demand card's match (see onItemFocusPipeline). */
+    internal var vodMatchWaitJob: Job? = null
     internal var pendingTmdbEnrichItemId: String? = null
     /** Item that was focused during startup grace period — will be enriched once grace ends. */
     internal var deferredEnrichItem: MetaPreview? = null
@@ -415,6 +430,18 @@ class HomeViewModel @Inject constructor(
         get() = trailerPreviewAudioUrlsState
 
     init {
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.Default) {
+            com.nuvio.tv.livetv.data.PlaybackMemory.compact.collect { compact ->
+                if (compact) {
+                    synchronized(catalogStateLock) { truncatedRowCache.clear() }
+                    modernCarouselRowBuildCache.apply {
+                        catalogItemCache.clear()
+                        catalogRows.clear()
+                        collectionRows.clear()
+                    }
+                }
+            }
+        }
         // Each Home session, including the one a profile switch starts, begins without the
         // previous session's hero backdrop (the nav session end resets it too). Home -> Details ->
         // Back keeps this ViewModel, and the seed.
@@ -441,6 +468,18 @@ class HomeViewModel @Inject constructor(
         }
 
         observeStartupAuthNotice()
+        // Live TV fork: the Calendar's cards changed (a new episode is out, a bell rung): put
+        // them in again without waiting for Continue Watching's next update.
+        viewModelScope.launch {
+            com.nuvio.tv.livetv.calendar.CalendarHomeFeed.version.collect {
+                val sortMode = layoutPreferenceDataStore.continueWatchingSortMode.first()
+                _uiState.update { st ->
+                    val (main, up) = com.nuvio.tv.livetv.calendar.CalendarHomeFeed.apply(st.continueWatchingItems, st.upcomingItems, mode = sortMode)
+                    if (main == st.continueWatchingItems && up == st.upcomingItems) st
+                    else st.copy(continueWatchingItems = main, upcomingItems = up)
+                }
+            }
+        }
         viewModelScope.launch {
             profileManager.activeProfileReady.first { it }
             observeLayoutPreferences()
@@ -473,6 +512,8 @@ class HomeViewModel @Inject constructor(
             profileManager.activeProfileId.collect { newId ->
                 if (newId != previousProfileId) {
                     previousProfileId = newId
+                    discardOpeningCatalogLoad()
+                    scheduleUpdateCatalogRows()
                     // Backstop only: a profile switch ends the nav session, which resets the seed and
                     // tears this Home down. This covers a profile change while this ViewModel lives.
                     HeroBackdropState.reset()
@@ -916,12 +957,17 @@ class HomeViewModel @Inject constructor(
             is HomeEvent.OnItemClick -> navigateToDetail(event.itemId, event.itemType)
             is HomeEvent.OnLoadMoreCatalog -> loadMoreCatalogItems(event.catalogId, event.addonId, event.type)
             is HomeEvent.OnMarkContinueWatchingWatched -> markContinueWatchingWatched(event.item)
-            is HomeEvent.OnRemoveContinueWatching -> removeContinueWatching(
-                contentId = event.contentId,
-                season = event.season,
-                episode = event.episode,
-                isNextUp = event.isNextUp
-            )
+            is HomeEvent.OnRemoveContinueWatching -> {
+                // Live TV fork: a Calendar card is just taken away (there's no progress to remove).
+                if (!com.nuvio.tv.livetv.calendar.CalendarHomeFeed.dismiss(event.contentId, event.season, event.episode)) {
+                    removeContinueWatching(
+                        contentId = event.contentId,
+                        season = event.season,
+                        episode = event.episode,
+                        isNextUp = event.isNextUp
+                    )
+                }
+            }
             HomeEvent.OnRetry -> viewModelScope.launch { loadAllCatalogs(addonsCache, forceReload = true) }
         }
     }
@@ -944,7 +990,7 @@ class HomeViewModel @Inject constructor(
                 throw e
             } catch (_: Exception) {
                 emptyList()
-            }
+            }.map { it.withCurrentRelease() }
             if (cachedInProgress.isEmpty() && cachedNextUp.isEmpty()) return@launch
             if (profileManager.activeProfileId.value != targetProfileId) return@launch
             val dismissedNextUp = traktSettingsDataStore.dismissedNextUpKeys.first()
@@ -978,9 +1024,8 @@ class HomeViewModel @Inject constructor(
                     )
                 }
             val showUnaired = layoutPreferenceDataStore.showUnairedNextUp.first()
-            val clock = Clock.systemDefaultZone()
             val nextUpItems = cachedNextUp
-                .filter { showUnaired || !isNextUpEpisodeUnaired(it.released, clock) }
+                .filter { showUnaired || it.hasAired }
                 .filter { !watchProgressRepository.isDroppedShow(it.contentId) }
                 .filter { nextUpDismissKey(it.contentId, it.seedSeason, it.seedEpisode) !in dismissedNextUp }
                 .map { cached ->
@@ -1119,7 +1164,10 @@ class HomeViewModel @Inject constructor(
         )
     }
 
-    private fun observeCollections() = observeCollectionsPipeline()
+    private fun observeCollections() {
+        observeCollectionsPipeline()
+        observeLiveRowsPipeline()
+    }
 
     private fun observeInstalledAddons() = observeInstalledAddonsPipeline()
 

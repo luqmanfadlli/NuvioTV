@@ -84,6 +84,10 @@ class HomeEnrichmentRepositoryBoundaryTest {
         // The failed lookup came back as a codeless Error, so the item was never marked prefetched
         // and the focus gate let it through again.
         awaitAtLeast(metaCalls, 2)
+        // The request is counted when it is made; its answer is worked in a little later.
+        runCatching {
+            withTimeout(5_000) { while (itemId !in viewModel.prefetchedExternalMetaIds) delay(25) }
+        }
         assertEquals(
             "the resolved item should now be cached",
             true,
@@ -209,7 +213,14 @@ class HomeEnrichmentRepositoryBoundaryTest {
                 every { premiereRefreshIds } returns kotlinx.coroutines.flow.flowOf(emptySet())
             },
             trailerPlayerPool = mockk(relaxed = true),
-            backgroundTrailerController = mockk(relaxed = true)
+            backgroundTrailerController = mockk(relaxed = true),
+            homeLiveRows = mockk(relaxed = true) {
+                every { shownRows } returns MutableStateFlow(emptyList())
+                every { names } returns MutableStateFlow(emptyMap())
+                every { emptyRowIds } returns MutableStateFlow(emptySet())
+                every { vodRows } returns MutableStateFlow(emptyMap())
+                every { tileRows } returns MutableStateFlow(emptyMap())
+            }
         )
         viewModel.startupGracePeriodActive = false
         viewModel.externalMetaPrefetchEnabled = true

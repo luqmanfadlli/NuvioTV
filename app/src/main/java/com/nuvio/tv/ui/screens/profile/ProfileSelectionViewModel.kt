@@ -35,6 +35,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
+enum class ProfileUpdateResult { SAVED, LOCAL_ONLY, FAILED }
+
 sealed interface CreateProfileResult {
     data class Created(
         val profile: UserProfile,
@@ -53,10 +55,15 @@ class ProfileSelectionViewModel @Inject constructor(
     private val profileBackgroundRepository: ProfileBackgroundRepository,
     memberAccessRepository: MemberAccessRepository,
     private val profileLockStateDataStore: ProfileLockStateDataStore,
-    private val themeDataStore: com.nuvio.tv.data.local.ThemeDataStore
+    private val themeDataStore: com.nuvio.tv.data.local.ThemeDataStore,
+    private val liveTvPreferences: com.nuvio.tv.livetv.data.LiveTvPreferences
 ) : ViewModel() {
     val activeProfileId: StateFlow<Int> = profileManager.activeProfileId
     val profiles: StateFlow<List<UserProfile>> = profileManager.profiles
+
+    /** Groups of profiles kept matched (Live TV fork). */
+    val profileMatchGroups: StateFlow<List<Set<Int>>> = liveTvPreferences.profileMatchGroups
+        .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, emptyList())
 
     val canAddProfile: Boolean
         get() = profileManager.canCreateProfile
@@ -190,19 +197,22 @@ class ProfileSelectionViewModel @Inject constructor(
         avatarId: String? = null,
         copyFromProfileId: Int? = null,
         copyProviderCredentials: Boolean = false,
+        keepMatched: Boolean = false,
         onComplete: (CreateProfileResult) -> Unit = {}
     ) {
         if (_isCreating.value) return
         viewModelScope.launch {
             _isCreating.value = true
             val result = try {
-                val profile = profileManager.createProfile(
+                val profile = profileSyncService.createProfile(
                     name = name,
                     avatarColorHex = avatarColorHex,
                     avatarId = avatarId
                 )
                 if (profile != null) {
-                    profileSyncService.pushToRemote()
+                    copyFromProfileId?.let { sourceProfileId ->
+                        copyLiveTvChoices(sourceProfileId, profile.id, keepMatched)
+                    }
                     val copyResult = copyFromProfileId?.let { sourceProfileId ->
                         profileSettingsSyncService.copyProfileSetup(
                             sourceProfileId = sourceProfileId,
@@ -231,12 +241,15 @@ class ProfileSelectionViewModel @Inject constructor(
         sourceProfileId: Int,
         targetProfileId: Int,
         copyProviderCredentials: Boolean,
+        copyLiveTv: Boolean = true,
+        keepMatched: Boolean = false,
         onComplete: (Result<Unit>) -> Unit
     ) {
         if (_isCopyingSettings.value) return
         viewModelScope.launch {
             _isCopyingSettings.value = true
             val result = try {
+                if (copyLiveTv || keepMatched) copyLiveTvChoices(sourceProfileId, targetProfileId, keepMatched)
                 profileSettingsSyncService.copyProfileSetup(
                     sourceProfileId = sourceProfileId,
                     targetProfileId = targetProfileId,
@@ -249,19 +262,57 @@ class ProfileSelectionViewModel @Inject constructor(
         }
     }
 
-    fun updateProfile(profile: UserProfile) {
+    /** Live TV's own per-profile choices are kept on this TV (and in Live TV's cloud copy). */
+    private suspend fun copyLiveTvChoices(sourceProfileId: Int, targetProfileId: Int, keepMatched: Boolean = false) {
+        try {
+            if (keepMatched) {
+                liveTvPreferences.matchProfiles(sourceProfileId, targetProfileId)
+            } else {
+                liveTvPreferences.copyProfileChoices(sourceProfileId, targetProfileId)
+            }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            Log.e("ProfileSelectionVM", "Failed to copy Live TV choices", error)
+        }
+    }
+
+    fun updateProfile(profile: UserProfile, onResult: (ProfileUpdateResult) -> Unit = {}) {
         if (_isSaving.value) return
+        _isSaving.value = true
         viewModelScope.launch {
-            _isSaving.value = true
-            profileManager.updateProfile(profile)
-            profileSyncService.pushToRemote()
-            refreshProfilePinStates()
-            _isSaving.value = false
+            var localSaved = false
+            try {
+                localSaved = profileManager.updateProfile(profile)
+                if (!localSaved) {
+                    onResult(ProfileUpdateResult.FAILED)
+                    return@launch
+                }
+                val synced = profileSyncService.pushToRemote().isSuccess
+                refreshProfilePinStates()
+                onResult(if (synced) ProfileUpdateResult.SAVED else ProfileUpdateResult.LOCAL_ONLY)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Log.e("ProfileSelectionVM", "Failed to update profile", error)
+                onResult(if (localSaved) ProfileUpdateResult.LOCAL_ONLY else ProfileUpdateResult.FAILED)
+            } finally {
+                _isSaving.value = false
+            }
+        }
+    }
+
+    /** The profile stops matching; it keeps a copy of the current settings. */
+    fun stopMatching(id: Int) {
+        viewModelScope.launch {
+            runCatching { liveTvPreferences.stopMatching(id, keepCopy = true) }
+                .onFailure { Log.e("ProfileSelectionVM", "Failed to stop matching", it) }
         }
     }
 
     fun deleteProfile(id: Int) {
         viewModelScope.launch {
+            runCatching { liveTvPreferences.stopMatching(id, keepCopy = false) }
             // Not cancellable as a whole: Back mid-delete cancels this scope, and a delete that stops after
             // its local half leaves the profile on the server, so the next pull lists it again, empty.
             withContext(NonCancellable) {

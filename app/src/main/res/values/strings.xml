@@ -328,6 +328,10 @@
     <string name="detail_lists_fallback">Lists</string>
     <string name="detail_lists_subtitle">Select which lists should include this title.</string>
     <string name="action_save">Save</string>
+    <string name="iptv_rec_rename_title">Rename recording</string>
+    <string name="iptv_rec_rename">Rename</string>
+    <string name="iptv_rec_rename_hint">Recording name</string>
+    <string name="iptv_rec_rename_saving">Saving…</string>
     <string name="action_saving">Saving…</string>
 
     <string name="appearance_language">App Language</string>
@@ -442,6 +446,9 @@
     <string name="about_check_updates_subtitle">Download latest release</string>
     <string name="update_channel_stable">Stable</string>
     <string name="update_channel_beta">Beta</string>
+    <string name="update_channel_confirm_title">Switch to Beta?</string>
+    <string name="update_channel_confirm_message">You may receive several test builds a day. They can be unstable, crash or break features. Switching back offers the last Stable version when compatible. Otherwise, you’ll get the next Stable release.</string>
+    <string name="update_channel_confirm_action">Switch to Beta</string>
     <string name="update_channel_dialog_subtitle">Choose the type of updates you want to receive</string>
     <string name="update_channel_stable_description">Intended for everyday use.</string>
     <string name="update_channel_beta_description">Early updates that may contain bugs, break features, or behave unexpectedly.</string>
@@ -490,6 +497,9 @@
     <string name="settings_layout">Layout</string>
     <string name="settings_content_discovery">Content &amp; Discovery</string>
     <string name="settings_content_discovery_subtitle">Add-ons, plugins, catalogs, and discovery sources</string>
+    <string name="settings_home_screen_rows">Home Screen Rows</string>
+    <string name="settings_home_screen_rows_subtitle">Choose the order of rows on your home screen</string>
+    <string name="settings_content_discovery_addons_subtitle">Manage add-ons, catalog order, and collections</string>
     <string name="settings_content_discovery_addons_list_subtitle">Install, remove, and order your add-ons</string>
     <string name="settings_content_discovery_section_sources">Sources</string>
     <string name="settings_content_discovery_section_home">Home</string>
@@ -798,6 +808,10 @@
     <string name="playback_osd_clock">OSD Clock</string>
     <string name="playback_skip_intro">Skip Intro</string>
     <string name="playback_skip_intro_sub">Use introdb.app to detect intros and recaps.</string>
+    <string name="playback_recognize_openings">Recognize Openings by Sound</string>
+    <string name="playback_recognize_openings_sub">Find the opening by its music in the file you play, by comparing a season\'s episodes with each other and with the open database nuvio-openings on GitHub. The sound never leaves this device.</string>
+    <string name="playback_share_openings">Share Found Openings</string>
+    <string name="playback_share_openings_sub">Send the times and the opening\'s fingerprint to that public database, with the episode and the file\'s size, length and hashed name. Nothing about you or your add-ons.</string>
     <string name="playback_parental_guide">Content Warnings</string>
     <string name="playback_parental_guide_sub">Show parental guidance overlay when playback starts.</string>
     <string name="playback_auto_skip_segments">Automatic Skipping</string>
@@ -1643,7 +1657,7 @@
     <string name="trakt_description">Sync your watchlist, watch progress, continue watching, scrobbles, and personal lists with Trakt.</string>
     <string name="trakt_connected_as">Connected as %1$s</string>
     <string name="trakt_account_login">Account Login</string>
-    <string name="trakt_awaiting_instruction">Go to trakt.tv/activate and enter this code:</string>
+    <string name="trakt_awaiting_instruction">Go to auth.trakt.tv/activate and enter this code:</string>
     <string name="trakt_waiting_approval">Waiting for approval…</string>
     <string name="qr_login_approved">Login approved. Finishing sign in…</string>
     <string name="qr_login_pending">Waiting for approval on your phone…</string>
@@ -2226,6 +2240,14 @@
     <string name="search_voice_unavailable">Voice search is unavailable on this device.</string>
     <string name="search_no_results_title">No Results</string>
     <string name="search_no_results_subtitle">Try searching with different keywords</string>
+    <string name="search_placeholder_live">Search channels &amp; shows</string>
+    <string name="search_placeholder_on_demand">Search On Demand</string>
+    <string name="search_placeholder_live_on_demand">Search channels, shows &amp; On Demand</string>
+    <string name="search_start_subtitle_live">Type a channel name, number or show</string>
+    <string name="search_start_subtitle_on_demand">Type a movie or series name</string>
+    <string name="search_no_results_live">No channels or shows found</string>
+    <string name="search_no_results_on_demand">Nothing found in On Demand</string>
+    <string name="search_no_results_live_on_demand">No channels, shows or On Demand found</string>
     <string name="search_error_no_catalogs">No searchable catalogs found in installed addons</string>
 
     <string name="library_syncing">Syncing Trakt library\u2026</string>
@@ -2639,6 +2661,7 @@
     <string name="cd_expand_sidebar">Expand sidebar</string>
 
     <string name="update_checking">Checking for updates…</string>
+    <string name="update_return_stable">Return to Stable %1$s</string>
     <string name="update_waiting_for_stable">You’ll receive the next stable release when it becomes available</string>
     <string name="update_download_complete">Download complete. Ready to install.</string>
     <string name="update_ready_closes">Download complete. The app closes while the update installs, which can take a minute. Open it again afterwards.</string>
@@ -2706,7 +2729,7 @@
     <string name="trakt_error_public_request_failed">Trakt request failed</string>
     <string name="trakt_error_list_not_found_or_private">Trakt list not found or not public</string>
     <string name="trakt_error_rate_limit_reached">Trakt rate limit reached</string>
-    <string name="trakt_status_enter_activation_code">Enter code on trakt.tv/activate</string>
+    <string name="trakt_status_enter_activation_code">Enter code on auth.trakt.tv/activate</string>
     <string name="trakt_status_syncing">Syncing...</string>
     <string name="trakt_status_sync_completed">Sync completed</string>
     <string name="trakt_status_disconnected">Disconnected from Trakt</string>
@@ -3460,6 +3483,8 @@
     <string name="playback_net_nuvio_performance_mode_not_supported">This feature is not supported by your device.</string>
     <string name="playback_buffer_custom">Custom Playback Buffers</string>
     <string name="playback_buffer_custom_sub">Override Media3\'s default buffering with the values below. When off, the player uses Media3\'s stock buffer durations and target size.</string>
+    <string name="playback_buffer_adaptive">Adaptive Buffer Limit (Experimental)</string>
+    <string name="playback_buffer_adaptive_sub">Reduce how much ExoPlayer downloads ahead during movies and episodes when memory is low. Applies the next time you open playback.</string>
     <string name="playback_buffer_header">Buffer</string>
     <string name="playback_buffer_warning">These settings affect buffering behavior. Incorrect values may cause playback issues.</string>
     <string name="playback_buffer_min">Min Buffer Duration</string>
@@ -3672,4 +3697,36 @@
         <item quantity="one">%d clip</item>
         <item quantity="other">%d clips</item>
     </plurals>
+    <string name="livetv_guide_filters">Channel filters</string>
+    <string name="livetv_guide_filtered">Filtered</string>
+    <string name="livetv_guide_filter_language">Language</string>
+    <string name="livetv_guide_filter_listings">Provider listings</string>
+    <string name="livetv_guide_filter_all">All</string>
+    <string name="livetv_guide_filter_unknown">Unknown language</string>
+    <string name="livetv_guide_filter_include_unknown">Include unknown languages</string>
+    <string name="livetv_guide_filter_on">On</string>
+    <string name="livetv_guide_filter_off">Off</string>
+    <string name="livetv_guide_filter_has_listings">Has listings</string>
+    <string name="livetv_guide_filter_no_listings">No listings</string>
+    <string name="livetv_guide_filter_placeholder">Channel name or placeholder only</string>
+    <string name="livetv_guide_filter_clear">Clear filters</string>
+    <string name="livetv_guide_filter_language_help">Uses playlist language labels. The English guide shows an English event title when available and hides dedicated events with clearly non-English titles. Other unlabeled feeds follow Include unknown languages.</string>
+    <string name="livetv_guide_dedicated_event">Live event</string>
+    <string name="livetv_guide_filter_listings_help">Checks your provider guide for the next 24 hours.</string>
+    <string name="livetv_guide_filter_checking">Checking provider listings…</string>
+    <string name="livetv_guide_filter_unavailable">Provider listings are unavailable</string>
+    <string name="livetv_guide_filter_empty">No channels match these filters</string>
+    <string name="livetv_guide_filter_empty_help">Change or clear Channel filters in the guide\'s ⚙ menu to show more channels.</string>
+    <string name="livetv_guide_filter_unknown_help">Turn on Include unknown languages in Channel filters to show feeds without a language label.</string>
+    <string name="livetv_guide_channel_name_schedule">From channel name</string>
+    <string name="livetv_guide_channel_name_estimated">From channel name · estimated end</string>
+    <string name="iptv_recording_optimization">Recording optimization</string>
+    <string name="iptv_recording_optimization_off">Off</string>
+    <string name="iptv_recording_optimization_note">Compress new finished recordings on this device or USB to HEVC. This choice stays on this device. Some picture detail may be lost. Runs while the app is open and playback is stopped. The screen stays awake during conversion. Requires a supported hardware encoder and temporary free space. The original is kept if conversion is unsupported or does not save space. Shared-folder recordings stay in their original format.</string>
+    <string name="iptv_recording_optimization_cancel">Cancel HEVC conversion</string>
+    <string name="iptv_recording_optimization_heading">Recording optimization</string>
+    <string name="main_settings_search_title">Search Settings</string>
+    <string name="main_settings_search_hint">Enter a setting name or keyword</string>
+    <string name="main_settings_search_submit">Search</string>
+    <string name="main_settings_search_empty">No settings found.</string>
 </resources>

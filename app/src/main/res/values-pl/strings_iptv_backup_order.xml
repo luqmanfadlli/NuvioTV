@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_backups_same_channel">"Ten sam kanał"</string>
+    <string name="livetv_backups_addon_tag">"Dodatek"</string>
+    <string name="livetv_backups_playlist_tag">"Playlista"</string>
+    <string name="livetv_backups_quality_other">"Inna jakość"</string>
+    <string name="livetv_backups_country_unknown">"Nieznany kraj"</string>
+    <string name="iptv_backup_order_title">"Kolejność kanałów"</string>
+    <string name="iptv_backup_order_row_subtitle">"Jak kanały zapasowe, szybkie kanały i strony meczów sortują źródła kanału i który wybiera Sport"</string>
+    <string name="iptv_backup_order_gear_hint">"Nagłówki i ich kolejność"</string>
+    <string name="iptv_backup_order_group_by">"Grupuj według"</string>
+    <string name="iptv_backup_order_group_by_hint">"OK zmienia. W każdym nagłówku kanały idą według drugiej kolejności poniżej"</string>
+    <string name="iptv_backup_order_by_source">"Playlista / dodatek"</string>
+    <string name="iptv_backup_order_by_quality">"Jakość"</string>
+    <string name="iptv_backup_order_no_headings">"Bez nagłówków"</string>
+    <string name="iptv_backup_order_sources">"Kolejność playlist i dodatków"</string>
+    <string name="iptv_backup_order_sources_hint">"strzałki przesuwają jeden; nowe trafiają na koniec"</string>
+    <string name="iptv_backup_order_qualities">"Kolejność jakości"</string>
+    <string name="iptv_backup_order_qualities_hint">"ustaw FHD nad 4K, jeśli 4K się zacina na tym TV"</string>
+    <string name="iptv_backup_order_quality_unknown">"Jakość nie w nazwie"</string>
+    <string name="iptv_backup_order_reset">"Przywróć domyślną kolejność"</string>
+    <string name="iptv_backup_order_no_sources">"Brak playlist i dodatków"</string>
+    <string name="iptv_sports_recheck">Sprawdź ponownie</string>
+    <string name="iptv_sports_recheck_unavailable">Żadne kanały nie są gotowe do sprawdzenia.</string>
+    <string name="iptv_sports_recheck_paused">Sprawdzanie wstrzymane podczas odtwarzania lub nagrywania</string>
+</resources>

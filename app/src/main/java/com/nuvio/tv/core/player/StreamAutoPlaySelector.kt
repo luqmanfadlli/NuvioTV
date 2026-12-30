@@ -18,6 +18,13 @@ object StreamAutoPlaySelector {
         firstAddonName: String? = null
     ): List<AddonStreams> {
         if (streams.isEmpty()) return streams
+        // Live TV fork: the On Demand tab goes where it's set in Live TV settings (first, after
+        // the first addon, or last), not wherever sorting by installed addons would put it.
+        val onDemand = streams.firstOrNull { it.addonName == com.nuvio.tv.livetv.ondemand.OnDemandStreams.GROUP_NAME }
+        if (onDemand != null) {
+            val rest = orderAddonStreams(streams.filter { it !== onDemand }, installedOrder, preferredNames, firstAddonName)
+            return com.nuvio.tv.livetv.ondemand.OnDemandStreams.placeTab(rest, onDemand)
+        }
         // The addon being watched goes ahead of every other source, servers and debrid included.
         if (!firstAddonName.isNullOrBlank()) {
             val (first, rest) = streams.partition { isFromAddon(it, firstAddonName) }
@@ -119,7 +126,9 @@ object StreamAutoPlaySelector {
         selectedPlugins: Set<String>,
         preferredBingeGroup: String? = null,
         preferBingeGroupInSelection: Boolean = false,
-        bingeGroupOnly: Boolean = false
+        bingeGroupOnly: Boolean = false,
+        qualityRules: com.nuvio.tv.domain.model.DebridStreamPreferences? = null,
+        lowQualityGroups: LowQualityGroups = LowQualityGroups.PUSH_DOWN
     ): Stream? {
         if (streams.isEmpty()) return null
 
@@ -138,6 +147,13 @@ object StreamAutoPlaySelector {
             StreamAutoPlaySource.ALL_SOURCES -> streams
             StreamAutoPlaySource.INSTALLED_ADDONS_ONLY -> streams.filter { it.serverTarget != null || isAddonStream(it) }
             StreamAutoPlaySource.ENABLED_PLUGINS_ONLY -> streams.filter { !isAddonStream(it) }
+        }.filterNot {
+            // Live TV fork: provider copies (📡 On Demand) aren't picked automatically, except to
+            // carry on a show you're already watching from your provider (same binge group), or
+            // when set to be allowed in Live TV settings (with On Demand as the first tab).
+            it.addonName == com.nuvio.tv.livetv.ondemand.OnDemandStreams.GROUP_NAME &&
+                !com.nuvio.tv.livetv.ondemand.OnDemandStreams.autoPlayAllowed &&
+                preferredBingeGroup?.trim() != com.nuvio.tv.livetv.ondemand.OnDemandStreams.BINGE_GROUP
         }
         val candidateStreams = sourceScopedStreams.filter { stream ->
             if (stream.serverTarget != null) {
@@ -155,7 +171,17 @@ object StreamAutoPlaySelector {
         // filter would otherwise drop a plugin result set and open the sidebar.
         val targetBingeGroup = preferredBingeGroup?.trim().orEmpty()
         if (preferBingeGroupInSelection && targetBingeGroup.isNotEmpty()) {
-            val bingeGroupMatch = selectBingeGroupMatch(streams, targetBingeGroup)
+            // Best quality: when several links share the binge group, take the best of them.
+            val sameGroup = if (mode == StreamAutoPlayMode.QUALITY_RANK) {
+                streams.filter { !it.isExternal() && it.behaviorHints?.bingeGroup == targetBingeGroup && isPlayable(it) }
+            } else {
+                emptyList()
+            }
+            val bingeGroupMatch = if (sameGroup.size > 1) {
+                StreamQualityRank.rank(sameGroup, qualityRules, lowQualityGroups).firstOrNull()
+            } else {
+                selectBingeGroupMatch(streams, targetBingeGroup)
+            }
             if (bingeGroupMatch != null) return bingeGroupMatch
             // When bingeGroupOnly is set (MANUAL mode with only binge-group
             // preference enabled), don't fall back to a non-matching stream —
@@ -172,6 +198,8 @@ object StreamAutoPlaySelector {
         return when (mode) {
             StreamAutoPlayMode.MANUAL -> null
             StreamAutoPlayMode.FIRST_STREAM -> candidateStreams.firstOrNull { isPlayable(it) }
+            StreamAutoPlayMode.QUALITY_RANK ->
+                StreamQualityRank.rank(candidateStreams.filter { isPlayable(it) }, qualityRules, lowQualityGroups).firstOrNull()
             StreamAutoPlayMode.REGEX_MATCH -> {
                 val pattern = regexPattern.trim()
 

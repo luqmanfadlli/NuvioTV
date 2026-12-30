@@ -204,6 +204,14 @@ class PlaybackSettingsViewModel @Inject constructor(
         playerSettingsDataStore.setSkipIntroEnabled(enabled)
     }
 
+    suspend fun setRecognizeOpenings(enabled: Boolean) {
+        playerSettingsDataStore.setRecognizeOpenings(enabled)
+    }
+
+    suspend fun setShareOpenings(enabled: Boolean) {
+        playerSettingsDataStore.setShareOpenings(enabled)
+    }
+
     suspend fun setParentalGuideEnabled(enabled: Boolean) {
         playerSettingsDataStore.setParentalGuideEnabled(enabled)
     }
@@ -466,6 +474,10 @@ class PlaybackSettingsViewModel @Inject constructor(
         playerSettingsDataStore.setBufferEngineEnabled(enabled)
     }
 
+    suspend fun setAdaptiveVodBufferEnabled(enabled: Boolean) {
+        playerSettingsDataStore.setAdaptiveVodBufferEnabled(enabled)
+    }
+
     suspend fun setParallelNetworkEnabled(enabled: Boolean) {
         playerSettingsDataStore.setParallelNetworkEnabled(enabled)
     }
@@ -544,6 +556,22 @@ class PlaybackSettingsViewModel @Inject constructor(
 
     suspend fun setStreamAutoPlayMode(mode: StreamAutoPlayMode) {
         playerSettingsDataStore.setStreamAutoPlayMode(mode)
+    }
+
+    suspend fun setStreamListSort(sort: com.nuvio.tv.data.local.StreamListSort) {
+        playerSettingsDataStore.setStreamListSort(sort)
+    }
+
+    suspend fun setStreamQualityRules(rules: com.nuvio.tv.domain.model.DebridStreamPreferences) {
+        playerSettingsDataStore.setStreamQualityRules(rules)
+    }
+
+    suspend fun setStreamLowQualityGroups(value: com.nuvio.tv.core.player.LowQualityGroups) {
+        playerSettingsDataStore.setStreamLowQualityGroups(value)
+    }
+
+    suspend fun resetStreamQualityRules() {
+        playerSettingsDataStore.resetStreamQualityRules()
     }
 
     suspend fun setStreamAutoPlaySource(source: StreamAutoPlaySource) {

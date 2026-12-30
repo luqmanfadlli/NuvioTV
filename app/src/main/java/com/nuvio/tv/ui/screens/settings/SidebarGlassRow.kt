@@ -13,7 +13,8 @@ import com.nuvio.tv.domain.model.SidebarGlass
 @Composable
 internal fun SidebarGlassRow(
     glass: SidebarGlass,
-    onGlassSelected: (SidebarGlass) -> Unit
+    onGlassSelected: (SidebarGlass) -> Unit,
+    choice: String? = null
 ) {
     var showDialog by rememberSaveable { mutableStateOf(false) }
     val options = listOf(
@@ -38,7 +39,8 @@ internal fun SidebarGlassRow(
         title = stringResource(R.string.layout_modern_sidebar_blur),
         subtitle = stringResource(R.string.layout_modern_sidebar_blur_sub),
         value = options.first { it.value == glass }.title,
-        onClick = { showDialog = true }
+        onClick = { showDialog = true },
+        choice = choice
     )
 
     if (showDialog) {

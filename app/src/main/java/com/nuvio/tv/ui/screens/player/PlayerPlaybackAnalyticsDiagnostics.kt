@@ -19,6 +19,8 @@ import com.nuvio.tv.data.repository.PlaybackIssuePlaybackFormatInput
 import com.nuvio.tv.data.repository.PlaybackIssuePlaybackHealthSnapshotInput
 import com.nuvio.tv.data.repository.PlaybackIssuePlaybackLoadErrorInput
 import com.nuvio.tv.data.repository.PlaybackIssuePlaybackLoadInput
+import com.nuvio.tv.core.player.isStalkerPlaybackAddress
+import com.nuvio.tv.core.player.redactStalkerPlaybackDetails
 
 private const val PLAYBACK_ANALYTICS_EVENT_LIMIT = 140
 private const val PLAYBACK_RAW_EVENT_LIMIT = 220
@@ -28,7 +30,16 @@ private const val PLAYBACK_HEALTH_SNAPSHOT_INTERVAL_MS = 5_000L
 private const val POSITION_STALL_THRESHOLD_MS = 5_000L
 private const val POSITION_PROGRESS_EPSILON_MS = 250L
 
-internal class PlayerPlaybackAnalyticsDiagnostics {
+internal data class PlaybackMemorySnapshot(
+    val javaHeapUsedBytes: Long,
+    val javaHeapLimitBytes: Long,
+    val exoAllocatedBufferBytes: Long?,
+    val exoTargetBufferBytes: Long?
+)
+
+internal class PlayerPlaybackAnalyticsDiagnostics(
+    private val memorySnapshotProvider: () -> PlaybackMemorySnapshot? = { null }
+) {
     private var sessionStartedAtElapsedMs: Long = SystemClock.elapsedRealtime()
     private var sessionStartedAtWallTimeMs: Long = System.currentTimeMillis()
     private val events: ArrayDeque<PlaybackIssuePlaybackEventInput> = ArrayDeque()
@@ -90,13 +101,15 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
     private var lastLoadError: PlaybackIssuePlaybackLoadErrorInput? = null
     private var traceHost: String = "unknown"
     private var traceEngine: String = "unknown"
+    private var isStalkerSession = false
     private var launchStartedAtElapsedMs: Long? = null
     private var initializationStartedAtWallTimeMs: Long = 0L
     private var startPositionMs: Long? = null
     private var lastHealthSnapshotAtElapsedMs: Long = 0L
 
     fun setTraceContext(host: String?, engine: String?) {
-        traceHost = host?.takeIf { it.isNotBlank() } ?: "unknown"
+        isStalkerSession = host.equals("stalker", ignoreCase = true) || isStalkerPlaybackAddress(host)
+        traceHost = if (isStalkerSession) "stalker" else host?.takeIf { it.isNotBlank() } ?: "unknown"
         traceEngine = engine?.takeIf { it.isNotBlank() } ?: "unknown"
     }
 
@@ -177,6 +190,10 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
     }
 
     fun recordRawEventLine(line: String) {
+        appendRawEventLine(if (isStalkerSession) "Stalker playback diagnostic event" else redactStalkerPlaybackDetails(line))
+    }
+
+    private fun appendRawEventLine(line: String) {
         rawEventLines.addLast(line.rawPlaybackLine())
         while (rawEventLines.size > PLAYBACK_RAW_EVENT_LIMIT) {
             rawEventLines.removeFirst()
@@ -187,7 +204,8 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
         player: Player,
         hasRenderedFirstFrame: Boolean,
         rebufferCount: Int = 0,
-        rebufferTotalMs: Long = 0L
+        rebufferTotalMs: Long = 0L,
+        forceHealthSnapshot: Boolean = false
     ) {
         val now = SystemClock.elapsedRealtime()
         val position = player.currentPosition.coerceAtLeast(0L)
@@ -209,7 +227,7 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
             now = now,
             rebufferCount = rebufferCount,
             rebufferTotalMs = rebufferTotalMs,
-            force = false
+            force = forceHealthSnapshot
         )
 
         val shouldDetectStall = hasRenderedFirstFrame &&
@@ -568,7 +586,7 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
         mediaLoadData: MediaLoadData
     ) {
         loadStartedCount += 1
-        lastLoad = loadEventInfo.toPlaybackLoad(mediaLoadData)
+        lastLoad = loadEventInfo.toPlaybackLoad(mediaLoadData, isStalkerSession)
         record(
             name = "load_started",
             eventTime = eventTime,
@@ -583,7 +601,7 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
     ) {
         loadCompletedCount += 1
         totalBytesLoaded += loadEventInfo.bytesLoaded.coerceAtLeast(0L)
-        lastLoad = loadEventInfo.toPlaybackLoad(mediaLoadData)
+        lastLoad = loadEventInfo.toPlaybackLoad(mediaLoadData, isStalkerSession)
         record(
             name = "load_completed",
             eventTime = eventTime,
@@ -597,7 +615,7 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
         mediaLoadData: MediaLoadData
     ) {
         loadCanceledCount += 1
-        lastLoad = loadEventInfo.toPlaybackLoad(mediaLoadData)
+        lastLoad = loadEventInfo.toPlaybackLoad(mediaLoadData, isStalkerSession)
         record(
             name = "load_canceled",
             eventTime = eventTime,
@@ -613,14 +631,14 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
         wasCanceled: Boolean
     ) {
         loadErrorCount += 1
-        val load = loadEventInfo.toPlaybackLoad(mediaLoadData)
+        val load = loadEventInfo.toPlaybackLoad(mediaLoadData, isStalkerSession)
         lastLoad = load
         lastLoadError = PlaybackIssuePlaybackLoadErrorInput(
             host = load.host,
             dataType = load.dataType,
             trackType = load.trackType,
             exceptionClass = error.javaClass.name,
-            message = error.message,
+            message = if (isStalkerSession) "Stalker playback request failed" else error.message,
             httpStatus = error.findHttpStatus(),
             wasCanceled = wasCanceled,
             bytesLoaded = load.bytesLoaded,
@@ -652,6 +670,33 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
         )
     }
 
+    fun recordMpvProgressSnapshot(
+        positionMs: Long,
+        bufferedPositionMs: Long,
+        durationMs: Long,
+        speed: Float,
+        playWhenReady: Boolean,
+        isBuffering: Boolean,
+        rebufferCount: Int,
+        rebufferTotalMs: Long
+    ) {
+        playbackStateName = (if (isBuffering) Player.STATE_BUFFERING else Player.STATE_READY).playbackStateName()
+        this.playWhenReady = playWhenReady
+        isPlaying = playWhenReady && !isBuffering
+        isLoading = isBuffering
+        playbackSpeed = speed
+        this.positionMs = positionMs
+        this.bufferedPositionMs = bufferedPositionMs.coerceAtLeast(positionMs)
+        this.durationMs = durationMs.takeIf { it > 0L }
+        bufferedPercentage = safeBufferedPercentage(bufferedPositionMs, durationMs)
+        recordHealthSnapshotIfNeeded(
+            now = SystemClock.elapsedRealtime(),
+            rebufferCount = rebufferCount,
+            rebufferTotalMs = rebufferTotalMs,
+            force = false
+        )
+    }
+
     fun snapshot(
         player: Player?,
         hasRenderedFirstFrame: Boolean,
@@ -659,35 +704,40 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
         rebufferTotalMs: Long,
         rebufferStartedAtMs: Long
     ): PlaybackIssuePlaybackAnalyticsInput {
-        player?.let {
+        if (player != null) {
             recordProgressSnapshot(
-                player = it,
+                player = player,
                 hasRenderedFirstFrame = hasRenderedFirstFrame,
                 rebufferCount = rebufferCount,
-                rebufferTotalMs = rebufferTotalMs
+                rebufferTotalMs = rebufferTotalMs,
+                forceHealthSnapshot = true
             )
         }
         val now = SystemClock.elapsedRealtime()
+        if (player == null) {
+            recordHealthSnapshotIfNeeded(
+                now = now,
+                rebufferCount = rebufferCount,
+                rebufferTotalMs = rebufferTotalMs,
+                force = true
+            )
+        }
         val capturedAtMs = System.currentTimeMillis()
         val currentRebufferMs = if (rebufferStartedAtMs > 0L) {
             (now - rebufferStartedAtMs).coerceAtLeast(0L)
         } else {
             0L
         }
-        recordHealthSnapshotIfNeeded(
-            now = now,
-            rebufferCount = rebufferCount,
-            rebufferTotalMs = rebufferTotalMs,
-            force = true
-        )
         val firstFrameElapsed = firstFrameElapsedMs
         val combinedRawEventLines = buildList {
             addAll(rawEventLines)
-            PlaybackConnectionEvents.resolvedHost()?.let {
-                add("resolved_serving_host host=$it")
+            if (!isStalkerSession) {
+                PlaybackConnectionEvents.resolvedHost()?.let {
+                    add("resolved_serving_host host=$it")
+                }
+                addAll(PlaybackConnectionEvents.recentEvents())
+                addAll(LoggingDataSource.recentEvents())
             }
-            addAll(PlaybackConnectionEvents.recentEvents())
-            addAll(LoggingDataSource.recentEvents())
         }
         return PlaybackIssuePlaybackAnalyticsInput(
             schemaVersion = 1,
@@ -732,7 +782,7 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
             videoDroppedBuffers = videoDroppedBuffers,
             videoMaxConsecutiveDroppedBuffers = videoMaxConsecutiveDroppedBuffers,
             videoFrameProcessingOffsetAverageUs = videoFrameProcessingOffsetAverageUs(),
-            videoFormat = videoFormat,
+            videoFormat = if (isStalkerSession) videoFormat?.copy(id = null, label = null) else videoFormat,
             audioDecoderName = audioDecoderName,
             audioDecoderInitMs = audioDecoderInitMs,
             audioDecoderReleaseCount = audioDecoderReleaseCount,
@@ -740,7 +790,7 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
             audioUnderrunBufferSize = audioUnderrunBufferSize,
             audioUnderrunBufferSizeMs = audioUnderrunBufferSizeMs,
             audioUnderrunElapsedSinceLastFeedMs = audioUnderrunElapsedSinceLastFeedMs,
-            audioFormat = audioFormat,
+            audioFormat = if (isStalkerSession) audioFormat?.copy(id = null, label = null) else audioFormat,
             bandwidthEstimateBps = bandwidthEstimateBps,
             bandwidthTransferDurationMs = bandwidthTransferDurationMs,
             bandwidthBytesTransferred = bandwidthBytesTransferred,
@@ -773,6 +823,9 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
             return
         }
         lastHealthSnapshotAtElapsedMs = now
+        val memory = memorySnapshotProvider()
+        val position = positionMs
+        val bufferedPosition = bufferedPositionMs
         healthSnapshots.addLast(
             PlaybackIssuePlaybackHealthSnapshotInput(
                 timeMs = System.currentTimeMillis(),
@@ -796,7 +849,12 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
                 loadStartedCount = loadStartedCount,
                 loadCompletedCount = loadCompletedCount,
                 loadCanceledCount = loadCanceledCount,
-                loadErrorCount = loadErrorCount
+                loadErrorCount = loadErrorCount,
+                bufferedAheadMs = if (position != null && bufferedPosition != null) bufferedPosition - position else null,
+                javaHeapUsedBytes = memory?.javaHeapUsedBytes,
+                javaHeapLimitBytes = memory?.javaHeapLimitBytes,
+                exoAllocatedBufferBytes = memory?.exoAllocatedBufferBytes,
+                exoTargetBufferBytes = memory?.exoTargetBufferBytes
             )
         )
         while (healthSnapshots.size > PLAYBACK_HEALTH_SNAPSHOT_LIMIT) {
@@ -821,13 +879,21 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
         eventCount += 1
         val position = eventTime?.currentPlaybackPositionMs.safeTimeMs() ?: positionMs
         val bufferedPosition = eventTime?.bufferedPositionMs() ?: bufferedPositionMs
-        recordRawEventLine(
+        val safeDetails = if (isStalkerSession) details.mapValues { (key, value) ->
+            when {
+                key == "host" -> "stalker"
+                key in setOf("message", "url", "uri", "headers", "id", "label") -> "[Stalker playback details redacted]"
+                value.contains("://") || isStalkerPlaybackAddress(value) -> "[Stalker playback details redacted]"
+                else -> value
+            }
+        } else details
+        appendRawEventLine(
             buildRawEventLine(
                 name = name,
                 elapsedMs = (now - sessionStartedAtElapsedMs).coerceAtLeast(0L),
                 positionMs = position,
                 bufferedPositionMs = bufferedPosition,
-                details = details
+                details = safeDetails
             )
         )
         events.addLast(
@@ -838,7 +904,7 @@ internal class PlayerPlaybackAnalyticsDiagnostics {
                 playbackState = playbackStateName,
                 positionMs = position,
                 bufferedPositionMs = bufferedPosition,
-                details = details
+                details = safeDetails
             )
         )
         while (events.size > PLAYBACK_ANALYTICS_EVENT_LIMIT) {
@@ -901,10 +967,10 @@ private fun String.rawPlaybackLine(): String =
         .replace('\r', ' ')
         .take(2000)
 
-private fun LoadEventInfo.toPlaybackLoad(mediaLoadData: MediaLoadData): PlaybackIssuePlaybackLoadInput {
+private fun LoadEventInfo.toPlaybackLoad(mediaLoadData: MediaLoadData, isStalker: Boolean): PlaybackIssuePlaybackLoadInput {
     val requestUri = uri
     return PlaybackIssuePlaybackLoadInput(
-        host = requestUri.host,
+        host = if (isStalker) "stalker" else requestUri.host,
         scheme = requestUri.scheme,
         dataType = mediaLoadData.dataType.dataTypeName(),
         trackType = mediaLoadData.trackType.trackTypeName(),
@@ -976,7 +1042,7 @@ private fun loadDetails(load: PlaybackIssuePlaybackLoadInput?): Map<String, Stri
         "durationMs" to load?.durationMs?.toString()
     )
 
-private fun Throwable.findHttpStatus(): Int? {
+internal fun Throwable.findHttpStatus(): Int? {
     var current: Throwable? = this
     while (current != null) {
         if (current is HttpDataSource.InvalidResponseCodeException) {

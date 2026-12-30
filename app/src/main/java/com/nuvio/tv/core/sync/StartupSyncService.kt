@@ -14,6 +14,7 @@ import com.nuvio.tv.data.repository.LibraryRepositoryImpl
 import com.nuvio.tv.data.repository.WatchProgressRepositoryImpl
 import com.nuvio.tv.domain.model.AuthState
 import com.nuvio.tv.domain.model.LibrarySourceMode
+import com.nuvio.tv.livetv.data.BackgroundWork
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -26,6 +27,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import javax.inject.Inject
@@ -114,6 +116,8 @@ class StartupSyncService @Inject constructor(
     private var activityPullFreshness = SurfacePullFreshness()
     private var foregroundPanelPullJob: Job? = null
     private var foregroundPanelPullFreshness = SurfacePullFreshness()
+    /** The account and profile whose settings, logins and add-ons have been put on this TV. */
+    private val accountPulled = MutableStateFlow<String?>(null)
     @Volatile
     private var forceSyncRequested: Boolean = false
     @Volatile
@@ -198,6 +202,15 @@ class StartupSyncService @Inject constructor(
             }
             else -> Unit
         }
+    }
+
+    /**
+     * Waits until the signed-in account's settings, logins and add-ons have come in for the profile in use.
+     * Nothing to wait for when signed out. Callers set their own time limit: without internet this never returns.
+     */
+    suspend fun awaitAccountPulled() {
+        val state = authManager.authState.value as? AuthState.FullAccount ?: return
+        accountPulled.first { it != null && it == pullKey(state.userId) }
     }
 
     /**
@@ -415,6 +428,9 @@ class StartupSyncService @Inject constructor(
 
         activityPullJob = scope.launch {
             if (delayMs > 0L) delay(delayMs)
+            // One activityPullJob owns this wait, so periodic/navigation requests coalesce.
+            // Playback progress saves and pushes use their separate services and keep running.
+            BackgroundWork.awaitOnDemandIdle()
             val currentState = authManager.authState.value as? AuthState.FullAccount ?: return@launch
             if (pullKey(currentState.userId) != key || startupPullJob?.isActive == true) return@launch
             val profileId = profileManager.activeProfileId.value
@@ -447,6 +463,8 @@ class StartupSyncService @Inject constructor(
 
         if (shouldUseSupabaseWatchProgressSync) {
             val watchedItemsSucceeded = pullWatchedItemsDelta(profileId)
+            BackgroundWork.awaitOnDemandIdle()
+            if (authManager.authState.value !is AuthState.FullAccount || profileManager.activeProfileId.value != profileId) return false
             val watchProgressSucceeded = syncWatchProgressDelta(
                 profileId = profileId,
                 pushUnsynced = true,
@@ -462,6 +480,7 @@ class StartupSyncService @Inject constructor(
     }
 
     private suspend fun pullPeriodicLibrary(): Boolean {
+        BackgroundWork.awaitOnDemandIdle()
         if (authManager.authState.value !is AuthState.FullAccount) return false
 
         val profileId = profileManager.activeProfileId.value
@@ -674,15 +693,18 @@ class StartupSyncService @Inject constructor(
     ) {
         profileSyncService.pullFromRemote().getOrElse { throw it }
         Log.d(TAG, "Pulled profiles from remote")
+        val pulledKey = (authManager.authState.value as? AuthState.FullAccount)?.let { "${it.userId}_p$profileId" }
+        var settingsPulled = false
 
         if (includeProfileSettings) {
-            profileSettingsSyncService.pullCurrentProfileFromRemote()
+            settingsPulled = profileSettingsSyncService.pullCurrentProfileFromRemote()
                 .onSuccess { applied ->
                     Log.d(TAG, "Profile settings blob pull completed for profile $profileId (applied=$applied)")
                 }
                 .onFailure { e ->
                     Log.e(TAG, "Failed to pull profile settings blob, keeping local settings", e)
                 }
+                .isSuccess
         }
 
         providerCredentialSyncService.syncFromRemote(profileId)
@@ -726,6 +748,7 @@ class StartupSyncService @Inject constructor(
                         removeMissingLocal = true
                     )
                     Log.d(TAG, "Pulled ${remoteAddonUrls.size} addons from remote for profile $profileId")
+                    if (settingsPulled) accountPulled.value = pulledKey
                 } catch (e: Exception) {
                     Log.e(TAG, "Failed to pull addons from remote, keeping local cache", e)
                 } finally {
@@ -846,6 +869,8 @@ class StartupSyncService @Inject constructor(
                     "upserts=${result.appliedUpserts} deletes=${result.appliedDeletes}"
             )
             true
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             libraryRepository.hasCompletedInitialPull = true
             Log.e(TAG, "Periodic Nuvio library pull failed profile=$profileId", e)
@@ -890,6 +915,8 @@ class StartupSyncService @Inject constructor(
                 watchedItemsSyncService.pushToRemote(profileId)
             }
             true
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, "Failed to pull watched items, continuing with other syncs", e)
             false
@@ -968,6 +995,8 @@ class StartupSyncService @Inject constructor(
                 watchProgressSyncService.pushToRemote(profileId)
             }
             return Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, failureMessage, e)
             return Result.failure(e)

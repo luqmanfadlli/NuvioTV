@@ -237,7 +237,11 @@ internal fun PlayerRuntimeController.loadSourceStreams(forceRefresh: Boolean) {
             updateSourceChipsForFetchStart(type, vid, installedAddons)
         }
 
-        streamRepository.getStreamsFromAllAddons(
+        com.nuvio.tv.livetv.ondemand.OnDemandStreams.withOnDemand(
+            // Live TV fork: your provider's copy (📡 On Demand) here too, for source switching
+            // and the next episode.
+            context = context,
+            source = streamRepository.getStreamsFromAllAddons(
             type = type,
             videoId = vid,
             season = seasonArg,
@@ -245,6 +249,13 @@ internal fun PlayerRuntimeController.loadSourceStreams(forceRefresh: Boolean) {
             forceRefresh = forceRefresh,
             priorityBingeGroup = currentStreamBingeGroup,
             contentId = contentId
+            ),
+            type = type,
+            videoId = vid,
+            season = seasonArg,
+            episode = episodeArg,
+            title = navigationArgs.contentName ?: navigationArgs.title,
+            year = navigationArgs.year
         ).collect { result ->
             when (result) {
                 is NetworkResult.Success -> {
@@ -629,8 +640,9 @@ private fun com.nuvio.tv.domain.model.Addon.supportsStreamResourceForChip(type: 
 // The launch stream's filename belongs to that stream only, so a newly selected stream without a
 // filename hint falls back to its own url rather than inheriting it.
 internal fun streamFilenameFromUrl(url: String): String? =
-    url.substringBefore('?').substringAfterLast('/', "")
-        .takeIf { it.isNotBlank() && it.contains('.') }
+    url.takeUnless { com.nuvio.tv.core.player.isStalkerPlaybackAddress(it) }
+        ?.substringBefore('?')?.substringAfterLast('/', "")
+        ?.takeIf { it.isNotBlank() && it.contains('.') }
 
 private fun PlayerRuntimeController.applySelectedStreamState(
     stream: Stream,
@@ -716,6 +728,9 @@ private fun PlayerRuntimeController.persistBingeGroup(bingeGroup: String?, filen
  * only among streams already in memory: a search started here would compete with playback.
  */
 internal fun PlayerRuntimeController.handleStreamRedirect(requestedUrl: String, resolvedUrl: String) {
+    // Redirects belong to this temporary request. Retain the original locator for renewal and privacy.
+    if (com.nuvio.tv.core.player.isStalkerPlaybackAddress(currentStreamUrl) ||
+        com.nuvio.tv.core.player.isStalkerPlaybackAddress(requestedUrl) || mediaSourceFactory.stalkerMediaPolicy != null) return
     scope.launch {
         if (requestedUrl != currentStreamUrl) return@launch
         val addonName = currentAddonName
@@ -839,6 +854,13 @@ private fun PlayerRuntimeController.openExternalStreamInBrowser(
     if (!stream.isExternal()) return false
 
     val externalUrl = stream.getStreamUrl()
+    if (com.nuvio.tv.core.player.isStalkerPlaybackAddress(externalUrl)) {
+        _uiState.update {
+            if (fromEpisodePanel) it.copy(episodeStreamsError = context.getString(com.nuvio.tv.R.string.iptv_stalker_external_unavailable))
+            else it.copy(sourceStreamsError = context.getString(com.nuvio.tv.R.string.iptv_stalker_external_unavailable))
+        }
+        return true
+    }
     if (externalUrl.isNullOrBlank()) {
         _uiState.update {
             if (fromEpisodePanel) {
@@ -893,9 +915,10 @@ private fun PlayerRuntimeController.openExternalStreamInBrowser(
 
 @androidx.annotation.OptIn(UnstableApi::class)
 internal fun PlayerRuntimeController.switchToSourceStream(
-    stream: Stream
+    stream: Stream,
+    recoveringPlayback: Boolean = false
 ) {
-    if (resolveUsenetForSwitch(stream, fromEpisodePanel = false)) return
+    if (resolveUsenetForSwitch(stream, fromEpisodePanel = false, recoveringPlayback = recoveringPlayback)) return
     sourceStreamsScope?.cancel()
     sourceStreamsScope = null
     sourceStreamsJob = null
@@ -911,7 +934,7 @@ internal fun PlayerRuntimeController.switchToSourceStream(
             val prepared = prepareServerStream(stream)
             debridResolveJob = null
             if (prepared != null) {
-                switchToSourceStream(prepared)
+                switchToSourceStream(prepared, recoveringPlayback)
             } else {
                 _uiState.update { it.copy(isLoadingSourceStreams = false) }
             }
@@ -926,7 +949,7 @@ internal fun PlayerRuntimeController.switchToSourceStream(
             val resolved = resolveYouTubeStream(stream)
             debridResolveJob = null
             if (resolved != null) {
-                switchToSourceStream(resolved)
+                switchToSourceStream(resolved, recoveringPlayback)
             } else {
                 _uiState.update {
                     it.copy(
@@ -946,9 +969,9 @@ internal fun PlayerRuntimeController.switchToSourceStream(
             val resolved = resolveDirectDebridStreamIfNeeded(stream, currentSeason, currentEpisode)
             debridResolveJob = null
             if (resolved != null && !resolved.getStreamUrl().isNullOrBlank()) {
-                switchToSourceStream(resolved)
+                switchToSourceStream(resolved, recoveringPlayback)
             } else if (resolved != null) {
-                switchToTorrentSourceStream(resolved)
+                switchToTorrentSourceStream(resolved, recoveringPlayback)
             } else {
                 _uiState.update {
                     it.copy(
@@ -970,7 +993,7 @@ internal fun PlayerRuntimeController.switchToSourceStream(
                 val resolved = resolveDirectDebridStreamIfNeeded(stream, currentSeason, currentEpisode)
                 if (resolved != null && !resolved.getStreamUrl().isNullOrBlank()) {
                     debridResolveJob = null
-                    switchToSourceStream(resolved)
+                    switchToSourceStream(resolved, recoveringPlayback)
                 } else {
                     debridResolveJob = null
                     _uiState.update {
@@ -1003,6 +1026,7 @@ internal fun PlayerRuntimeController.switchToSourceStream(
 
     resetLoadingOverlayForNewStream()
     releasePlayer(flushPlaybackState = false)
+    if (!recoveringPlayback) resetWatchStatsPlayback()
 
     applySelectedStreamState(
         stream = stream,
@@ -1057,6 +1081,18 @@ internal fun PlayerRuntimeController.switchToSourceStream(
     showStreamSourceIndicator(stream)
     resetPostPlayOverlayState(clearEpisode = false)
 
+    // Portal links need a fresh protected request context, and leaving one must clear that context.
+    // Reuse the initializer instead of giving an opaque locator to ExoPlayer or the AFR probes.
+    if (com.nuvio.tv.core.player.isStalkerPlaybackAddress(playbackUrl) || mediaSourceFactory.stalkerMediaPolicy != null) {
+        initializePlayer(playbackUrl, playbackHeaders)
+        recordDistinctPluginPlay(
+            bingeGroup = stream.behaviorHints?.bingeGroup,
+            playbackIdentity = stream.getEffectiveInfoHash() ?: playbackUrl
+        )
+        loadSavedProgressFor(currentSeason, currentEpisode)
+        return
+    }
+
     _exoPlayer?.let { player ->
         scope.launch {
             try {
@@ -1068,6 +1104,7 @@ internal fun PlayerRuntimeController.switchToSourceStream(
                     resolutionMatchingEnabled = playerSettings.resolutionMatchingEnabled,
                     mimeType = currentStreamMimeType
                 )
+                com.nuvio.tv.ui.screens.player.openings.OpeningSound.start(this@switchToSourceStream, player, playerSettings)
                 player.setMediaSource(
                     mediaSourceFactory.createMediaSource(
                         context = context,
@@ -1152,7 +1189,8 @@ internal fun PlayerRuntimeController.selectEpisodesSeason(season: Int) {
 
 @androidx.annotation.OptIn(UnstableApi::class)
 private fun PlayerRuntimeController.switchToTorrentSourceStream(
-    stream: Stream
+    stream: Stream,
+    recoveringPlayback: Boolean
 ) {
     val infoHash = stream.getEffectiveInfoHash() ?: return
     sourceStreamsScope?.cancel()
@@ -1164,6 +1202,7 @@ private fun PlayerRuntimeController.switchToTorrentSourceStream(
     flushPlaybackSnapshotForSwitchOrExit()
     resetLoadingOverlayForNewStream()
     releasePlayer(flushPlaybackState = false)
+    if (!recoveringPlayback) resetWatchStatsPlayback()
     hasRetriedCurrentStreamAfter416 = false
     errorRetryCount = 0
     subtitleDisabledByPersistedPreference = false
@@ -1409,7 +1448,11 @@ internal fun PlayerRuntimeController.loadStreamsForEpisode(
             installedAddons
         )
 
-        streamRepository.getStreamsFromAllAddons(
+        com.nuvio.tv.livetv.ondemand.OnDemandStreams.withOnDemand(
+            // Live TV fork: your provider's copy (📡 On Demand) here too, for source switching
+            // and the next episode.
+            context = context,
+            source = streamRepository.getStreamsFromAllAddons(
             type = type,
             videoId = video.id,
             season = video.season,
@@ -1417,6 +1460,13 @@ internal fun PlayerRuntimeController.loadStreamsForEpisode(
             forceRefresh = forceRefresh,
             priorityBingeGroup = currentStreamBingeGroup,
             contentId = contentId
+            ),
+            type = type,
+            videoId = video.id,
+            season = video.season,
+            episode = video.episode,
+            title = navigationArgs.contentName ?: navigationArgs.title,
+            year = navigationArgs.year
         ).collect { result ->
             when (result) {
                 is NetworkResult.Success -> {
@@ -1504,7 +1554,9 @@ private suspend fun PlayerRuntimeController.selectEpisodeAutoPlayStream(
         source = settings.streamAutoPlaySource,
         installedAddonNames = installedAddonNames,
         selectedAddons = settings.streamAutoPlaySelectedAddons,
-        selectedPlugins = settings.streamAutoPlaySelectedPlugins
+        selectedPlugins = settings.streamAutoPlaySelectedPlugins,
+        qualityRules = settings.streamQualityRules,
+        lowQualityGroups = settings.streamLowQualityGroups
     )
 }
 
@@ -1734,6 +1786,7 @@ internal fun PlayerRuntimeController.switchToEpisodeStream(
     // Pause current playback immediately so the old stream doesn't continue
     // playing audio/video in the background while the new episode is being prepared.
     _exoPlayer?.stop()
+    resetWatchStatsPlayback()
     cancelAfrPreflight()
 
     val newHeaders = PlayerMediaSourceFactory.sanitizeHeaders(
@@ -1776,7 +1829,7 @@ internal fun PlayerRuntimeController.switchToEpisodeStream(
     persistStreamRouteState(stream, isTorrent = false)
     // Until the new file loads, MPV keeps reporting the old one, which is often at its end.
     hasRenderedFirstFrame = false
-    mpvView?.markMediaRequested(playbackUrl)
+    if (!com.nuvio.tv.core.player.isStalkerPlaybackAddress(playbackUrl)) mpvView?.markMediaRequested(playbackUrl)
     endDetectionArmed = false
     mpvEofSeenClear = false
     exoEndOverrunHandled = false
@@ -1857,6 +1910,7 @@ internal fun PlayerRuntimeController.switchToEpisodeStream(
 }
 
 private fun String.safeStreamTraceHost(): String {
+    if (com.nuvio.tv.core.player.isStalkerPlaybackAddress(this)) return "stalker"
     return runCatching {
         Uri.parse(this).host ?: substringBefore("://").takeIf { it.isNotBlank() } ?: "unknown"
     }.getOrDefault("unknown")
@@ -1885,6 +1939,7 @@ private fun PlayerRuntimeController.switchToEpisodeStreamCommon(
 
     resetLoadingOverlayForNewStream()
     releasePlayer(flushPlaybackState = false)
+    resetWatchStatsPlayback()
 
     applyStreamMetadata(stream)
     currentFilename = stream.behaviorHints?.filename
@@ -2224,7 +2279,9 @@ internal fun PlayerRuntimeController.playNextEpisode(userInitiated: Boolean = fa
                         null
                     },
                     preferBingeGroupInSelection = playerSettings.streamAutoPlayPreferBingeGroupForNextEpisode,
-                    bingeGroupOnly = bingeGroupOnlyManualMode
+                    bingeGroupOnly = bingeGroupOnlyManualMode,
+                    qualityRules = playerSettings.streamQualityRules,
+                    lowQualityGroups = playerSettings.streamLowQualityGroups
                 )
             }
 
@@ -2268,7 +2325,9 @@ internal fun PlayerRuntimeController.playNextEpisode(userInitiated: Boolean = fa
                     selectedPlugins = effectiveSelectedPlugins,
                     preferredBingeGroup = currentStreamBingeGroup,
                     preferBingeGroupInSelection = true,
-                    bingeGroupOnly = true
+                    bingeGroupOnly = true,
+                    qualityRules = playerSettings.streamQualityRules,
+                    lowQualityGroups = playerSettings.streamLowQualityGroups
                 )
             }
 
@@ -2320,15 +2379,25 @@ internal fun PlayerRuntimeController.playNextEpisode(userInitiated: Boolean = fa
 
             val continuingPlugin = scraperIdFromPluginBingeGroup(currentStreamBingeGroup) != null
             val innerJob = launch {
-                streamRepository.getStreamsFromAllAddons(
+                com.nuvio.tv.livetv.ondemand.OnDemandStreams.withOnDemand(
+                    // Live TV fork: your provider's next episode (📡 On Demand) is a candidate too.
+                    context = context,
+                    source = streamRepository.getStreamsFromAllAddons(
+                        type = type,
+                        videoId = nextVideo.id,
+                        season = nextVideo.season,
+                        episode = nextVideo.episode,
+                        priorityBingeGroup = currentStreamBingeGroup,
+                        preferredPluginOnly = continuingPlugin,
+                        continuePluginOnly = continuingPlugin,
+                        contentId = contentId
+                    ),
                     type = type,
                     videoId = nextVideo.id,
                     season = nextVideo.season,
                     episode = nextVideo.episode,
-                    priorityBingeGroup = currentStreamBingeGroup,
-                    preferredPluginOnly = continuingPlugin,
-                    continuePluginOnly = continuingPlugin,
-                    contentId = contentId
+                    title = navigationArgs.contentName ?: navigationArgs.title,
+                    year = navigationArgs.year
                 ).collect { result ->
                     when (result) {
                         is NetworkResult.Success -> {

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.R
+import com.nuvio.tv.core.util.withAppLocale
 import com.nuvio.tv.core.sync.CollectionSyncService
 import com.nuvio.tv.core.sync.HomeCatalogSettingsSyncService
 import com.nuvio.tv.core.sync.StartupSyncService
@@ -21,6 +22,14 @@ import com.nuvio.tv.core.server.CollectionSourceInfo
 import com.nuvio.tv.core.server.DeviceIpAddress
 import com.nuvio.tv.core.server.FolderInfo
 import com.nuvio.tv.core.server.PageState
+import com.nuvio.tv.core.server.LiveRowChoicesInfo
+import com.nuvio.tv.core.server.LiveRowGroupInfo
+import com.nuvio.tv.core.server.LiveRowInfo
+import com.nuvio.tv.core.server.LiveRowSportInfo
+import com.nuvio.tv.core.server.LiveRowVodInfo
+import com.nuvio.tv.livetv.home.HomeLiveRow
+import com.nuvio.tv.livetv.home.HomeLiveRows
+import com.nuvio.tv.livetv.home.HomeRowChoices
 import com.nuvio.tv.core.server.PendingAddonChange
 import com.nuvio.tv.core.server.TmdbFiltersInfo
 import com.nuvio.tv.core.server.TmdbSourceMetadataInfo
@@ -61,8 +70,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -87,6 +100,8 @@ class AddonManagerViewModel @Inject constructor(
     private val traktPublicListSourceResolver: TraktPublicListSourceResolver,
     private val usenetSourceSettings: UsenetSourceSettings,
     private val trackingAddonConsentController: TrackingAddonConsentController,
+    private val homeLiveRows: HomeLiveRows,
+    private val homeRowChoices: HomeRowChoices,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
@@ -113,6 +128,11 @@ class AddonManagerViewModel @Inject constructor(
     private var disabledHomeCatalogKeys: Set<String> = emptySet()
     private var followAddonsOrderEnabled: Boolean = false
     private var currentCollections: List<Collection> = emptyList()
+    // Live TV fork: the Live TV, Sports and On Demand rows, and what new ones can show (phone page).
+    @Volatile private var liveRows: List<HomeLiveRow> = emptyList()
+    @Volatile private var liveNames: Map<String, String> = emptyMap()
+    @Volatile private var liveChoices: LiveRowChoicesInfo = LiveRowChoicesInfo()
+    private var liveChoicesJob: Job? = null
     private var addonDraftOrder: List<String>? = null
     private var addonMoveBaseline: List<String>? = null
     private var pendingAddonOrder: List<String>? = null
@@ -123,6 +143,7 @@ class AddonManagerViewModel @Inject constructor(
         observeBuiltInUsenet()
         observeCatalogPreferences()
         observeCollections()
+        observeLiveRows()
     }
 
     fun requestAddonSyncNow() {
@@ -387,101 +408,12 @@ class AddonManagerViewModel @Inject constructor(
         }
 
         stopServerInternal()
+        startLiveChoices()
 
         server = AddonConfigServer.startOnAvailablePort(
             context = context,
             webConfigMode = webConfigMode,
-            currentPageStateProvider = {
-                val addons = _uiState.value.installedAddons
-                val orderedCatalogs = buildOrderedCatalogEntries(
-                    addons = addons.enabledAddons(),
-                    savedOrderKeys = homeCatalogOrderKeys,
-                    disabledKeys = disabledHomeCatalogKeys
-                )
-                // Build unified catalog list with collections interleaved
-                val catalogInfos = orderedCatalogs.map { catalog ->
-                    CatalogInfo(
-                        key = catalog.key,
-                        disableKey = catalog.disableKey,
-                        catalogName = catalog.catalogName,
-                        addonName = catalog.addonName,
-                        type = catalog.typeLabel,
-                        isDisabled = catalog.isDisabled
-                    )
-                }
-                val collectionInfos = currentCollections.map { col ->
-                    val colKey = "collection_${col.id}"
-                    CatalogInfo(
-                        key = colKey,
-                        disableKey = colKey,
-                        catalogName = col.title,
-                        addonName = "${col.folders.size} folder${if (col.folders.size != 1) "s" else ""}",
-                        type = "collection",
-                        isDisabled = colKey in disabledHomeCatalogKeys
-                    )
-                }
-
-                val unifiedCatalogs: List<CatalogInfo>
-                if (followAddonsOrderEnabled) {
-                    // In follow mode: addon catalogs in manifest order, collections placed by saved position
-                    val addonKeys = catalogInfos.map { it.key }
-                    val collectionKeysSet = collectionInfos.map { it.key }.toSet()
-                    val catalogByKey = (catalogInfos + collectionInfos).associateBy { it.key }
-                    val savedValid = homeCatalogOrderKeys.filter { it in catalogByKey }.distinct()
-
-                    if (savedValid.isNotEmpty()) {
-                        val result = mutableListOf<String>()
-                        var addonPointer = 0
-                        for (savedKey in savedValid) {
-                            if (savedKey in collectionKeysSet) {
-                                result.add(savedKey)
-                            } else {
-                                val targetIdx = addonKeys.indexOf(savedKey)
-                                if (targetIdx >= 0) {
-                                    while (addonPointer <= targetIdx) {
-                                        val ak = addonKeys[addonPointer]
-                                        if (ak !in result) result.add(ak)
-                                        addonPointer++
-                                    }
-                                }
-                            }
-                        }
-                        while (addonPointer < addonKeys.size) {
-                            val ak = addonKeys[addonPointer]
-                            if (ak !in result) result.add(ak)
-                            addonPointer++
-                        }
-                        for (ck in collectionKeysSet) {
-                            if (ck !in result) result.add(ck)
-                        }
-                        unifiedCatalogs = result.mapNotNull { catalogByKey[it] }
-                    } else {
-                        unifiedCatalogs = catalogInfos + collectionInfos
-                    }
-                } else {
-                    // Interleave based on saved order
-                    val catalogByKey = (catalogInfos + collectionInfos).associateBy { it.key }
-                    val savedOrder = homeCatalogOrderKeys
-                    val orderedKeys = savedOrder.filter { it in catalogByKey }
-                    val unseenKeys = catalogByKey.keys - orderedKeys.toSet()
-                    unifiedCatalogs = (orderedKeys + unseenKeys).mapNotNull { catalogByKey[it] }
-                }
-
-                PageState(
-                    addons = addons.map { addon ->
-                        AddonInfo(
-                            url = addon.baseUrl,
-                            name = addon.displayName.ifBlank { addon.baseUrl },
-                            description = addon.description
-                        )
-                    },
-                    catalogs = unifiedCatalogs,
-                    collections = collectionsToServerFormat(currentCollections),
-                    disabledCollectionKeys = disabledHomeCatalogKeys
-                        .filter { it.startsWith("collection_") },
-                    followAddonsOrder = followAddonsOrderEnabled
-                )
-            },
+            currentPageStateProvider = { buildPageState() },
             onChangeProposed = { change -> handleChangeProposed(change) },
             tmdbMetadataProvider = { request -> fetchTmdbSourceMetadata(request) },
             tmdbSearchProvider = { request -> searchTmdbSources(request) },
@@ -496,7 +428,7 @@ class AddonManagerViewModel @Inject constructor(
             return
         }
 
-        val url = "http://$ip:${activeServer.listeningPort}"
+        val url = activeServer.address(ip)
         val qrBitmap = QrCodeGenerator.generate(url, 512)
 
         _uiState.update {
@@ -506,6 +438,175 @@ class AddonManagerViewModel @Inject constructor(
                 serverUrl = url,
                 error = null
             )
+        }
+    }
+
+    /** What the phone page shows: add-ons, Home's rows in order (with the Live TV ones), collections. */
+    private fun buildPageState(): PageState {
+        val addons = _uiState.value.installedAddons
+        val orderedCatalogs = buildOrderedCatalogEntries(
+            addons = addons.enabledAddons(),
+            savedOrderKeys = homeCatalogOrderKeys,
+            disabledKeys = disabledHomeCatalogKeys
+        )
+        // Build unified catalog list with collections interleaved
+        val catalogInfos = orderedCatalogs.map { catalog ->
+            CatalogInfo(
+                key = catalog.key,
+                disableKey = catalog.disableKey,
+                catalogName = catalog.catalogName,
+                addonName = catalog.addonName,
+                type = catalog.typeLabel,
+                isDisabled = catalog.isDisabled
+            )
+        }
+        val collectionInfos = currentCollections.map { col ->
+            val colKey = "collection_${col.id}"
+            CatalogInfo(
+                key = colKey,
+                disableKey = colKey,
+                catalogName = col.title,
+                addonName = "${col.folders.size} folder${if (col.folders.size != 1) "s" else ""}",
+                type = "collection",
+                isDisabled = colKey in disabledHomeCatalogKeys
+            )
+        } + liveCatalogInfos()
+
+        val unifiedCatalogs: List<CatalogInfo>
+        if (followAddonsOrderEnabled) {
+            // In follow mode: addon catalogs in manifest order, collections placed by saved position
+            val addonKeys = catalogInfos.map { it.key }
+            val collectionKeysSet = collectionInfos.map { it.key }.toSet()
+            val catalogByKey = (catalogInfos + collectionInfos).associateBy { it.key }
+            val savedValid = homeCatalogOrderKeys.filter { it in catalogByKey }.distinct()
+
+            if (savedValid.isNotEmpty()) {
+                val result = mutableListOf<String>()
+                var addonPointer = 0
+                for (savedKey in savedValid) {
+                    if (savedKey in collectionKeysSet) {
+                        result.add(savedKey)
+                    } else {
+                        val targetIdx = addonKeys.indexOf(savedKey)
+                        if (targetIdx >= 0) {
+                            while (addonPointer <= targetIdx) {
+                                val ak = addonKeys[addonPointer]
+                                if (ak !in result) result.add(ak)
+                                addonPointer++
+                            }
+                        }
+                    }
+                }
+                while (addonPointer < addonKeys.size) {
+                    val ak = addonKeys[addonPointer]
+                    if (ak !in result) result.add(ak)
+                    addonPointer++
+                }
+                for (ck in collectionKeysSet) {
+                    if (ck !in result) result.add(ck)
+                }
+                unifiedCatalogs = result.mapNotNull { catalogByKey[it] }
+            } else {
+                unifiedCatalogs = catalogInfos + collectionInfos
+            }
+        } else {
+            // Interleave based on saved order
+            val catalogByKey = (catalogInfos + collectionInfos).associateBy { it.key }
+            val savedOrder = homeCatalogOrderKeys
+            val orderedKeys = savedOrder.filter { it in catalogByKey }
+            val unseenKeys = catalogByKey.keys - orderedKeys.toSet()
+            unifiedCatalogs = (orderedKeys + unseenKeys).mapNotNull { catalogByKey[it] }
+        }
+
+        val empty = homeLiveRows.emptyRowIds.value
+        return PageState(
+            addons = addons.map { addon ->
+                AddonInfo(
+                    url = addon.baseUrl,
+                    name = addon.displayName.ifBlank { addon.baseUrl },
+                    description = addon.description
+                )
+            },
+            catalogs = unifiedCatalogs,
+            collections = collectionsToServerFormat(currentCollections),
+            disabledCollectionKeys = disabledHomeCatalogKeys
+                .filter { it.startsWith("collection_") },
+            followAddonsOrder = followAddonsOrderEnabled,
+            liveRows = liveRows.map { r ->
+                LiveRowInfo(
+                    id = r.id, key = r.key, kind = r.kind, source = r.source, title = r.title,
+                    name = liveNames[r.id] ?: r.title, sort = r.sort, limit = r.limit,
+                    showNext = r.showNext, showNumber = r.showNumber, hidePlaceholders = r.hidePlaceholders, opensGuide = r.opensGuide,
+                    playsGame = r.playsGame, startingSoon = r.startingSoon, shape = r.shape,
+                    after = r.after, label = r.label, hiddenEmpty = r.id in empty
+                )
+            },
+            liveRowChoices = liveChoices
+        )
+    }
+
+    /** Live TV fork: each Live TV, Sports and On Demand row, placed and turned on/off like a collection. */
+    private fun liveCatalogInfos(): List<CatalogInfo> = liveRows.map { r ->
+        CatalogInfo(
+            key = r.key,
+            disableKey = r.key,
+            catalogName = liveNames[r.id] ?: r.title,
+            addonName = "",
+            type = r.kind,
+            isDisabled = r.key in disabledHomeCatalogKeys
+        )
+    }
+
+    /** Each row's name as the phone page sent it (by row id), for the TV's confirm summary. */
+    private fun liveRowNamesFromJson(json: String): Map<String, String> = runCatching {
+        val arr = org.json.JSONArray(json)
+        (0 until arr.length()).mapNotNull { i ->
+            val o = arr.optJSONObject(i) ?: return@mapNotNull null
+            val id = o.optString("id").takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val name = o.optString("name").takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            id to name
+        }.toMap()
+    }.getOrDefault(emptyMap())
+
+    private fun observeLiveRows() {
+        viewModelScope.launch {
+            combine(homeLiveRows.rows, homeLiveRows.names) { rows, names -> rows to names }
+                .collect { (rows, names) -> liveRows = rows; liveNames = names }
+        }
+    }
+
+    /** Tidy View's lists, genres and directors for the phone page, with what each is where a group has its playlist's name. */
+    private fun tidyVodInfos(choices: List<com.nuvio.tv.livetv.home.TidyRowChoice>): List<LiveRowVodInfo> {
+        if (choices.isEmpty()) return emptyList()
+        val text = context.withAppLocale()
+        fun tiles(source: String) = LiveRowVodInfo(source, com.nuvio.tv.livetv.home.TidyHomeRows.title(context, source, ""), text.getString(R.string.home_rows_tidy_tiles_hint), 0, false, "")
+        return listOf(tiles(com.nuvio.tv.livetv.home.TidyHomeRows.GENRES), tiles(com.nuvio.tv.livetv.home.TidyHomeRows.DIRECTORS)) + choices.map { c ->
+            val from = when (c.kind) {
+                com.nuvio.tv.livetv.home.TidyRowChoice.Kind.LIST -> null
+                com.nuvio.tv.livetv.home.TidyRowChoice.Kind.GENRE -> text.getString(R.string.iptv_od_genres)
+                com.nuvio.tv.livetv.home.TidyRowChoice.Kind.DIRECTOR -> text.getString(R.string.iptv_od_directors)
+            }
+            LiveRowVodInfo(c.source, c.name, from, c.count, c.series, c.rowLabel)
+        }
+    }
+
+    /** Keeps what new rows can show ready while the phone page is open. */
+    private fun startLiveChoices() {
+        liveChoicesJob?.cancel()
+        liveChoicesJob = viewModelScope.launch {
+            combine(
+                homeRowChoices.favoritesCount,
+                homeRowChoices.groups,
+                homeRowChoices.sportsChoices,
+                homeRowChoices.vodGroups.combine(homeRowChoices.tidyChoices.onStart { emit(emptyList()) }) { groups, tidy -> tidyVodInfos(tidy) + groups.map { LiveRowVodInfo(it.source, it.name, it.playlist, it.count, it.series, it.rawName) } }
+            ) { fav, groups, sports, vod ->
+                LiveRowChoicesInfo(
+                    favorites = fav,
+                    groups = groups.map { LiveRowGroupInfo(it.id, it.name, it.playlist, it.count) },
+                    sports = sports.map { LiveRowSportInfo(it.source, it.name, it.icon, it.isLeague) },
+                    vodGroups = vod
+                )
+            }.catch { }.collect { liveChoices = it }
         }
     }
 
@@ -524,6 +625,8 @@ class AddonManagerViewModel @Inject constructor(
     private fun stopServerInternal() {
         server?.stop()
         server = null
+        liveChoicesJob?.cancel()
+        liveChoicesJob = null
     }
 
     private fun fetchTmdbSourceMetadata(request: TmdbSourceMetadataRequest): TmdbSourceMetadataInfo? {
@@ -614,10 +717,21 @@ class AddonManagerViewModel @Inject constructor(
         )
         val availableCatalogKeys = currentCatalogEntries.map { it.key }.toSet()
         val collectionKeysSet = currentCollections.map { "collection_${it.id}" }.toSet()
-        val allValidOrderKeys = availableCatalogKeys + collectionKeysSet
+        // Live TV fork: the rows the phone sent back (or today's when it sent none).
+        val currentLive = liveRows
+        val proposedLive = change.proposedLiveRowsJson?.let { HomeLiveRow.decode(it) }
+        val finalLive = proposedLive ?: currentLive
+        val proposedLiveNames = change.proposedLiveRowsJson?.let { liveRowNamesFromJson(it) }.orEmpty()
+        fun liveName(r: HomeLiveRow) = r.title.ifBlank { liveNames[r.id] ?: proposedLiveNames[r.id] ?: r.label.ifBlank { r.source } }
+        val allValidOrderKeys = availableCatalogKeys + collectionKeysSet + finalLive.map { it.key }
         val availableDisableKeyToName = currentCatalogEntries.associate { entry ->
             entry.disableKey to "${entry.catalogName} • ${entry.addonName}"
-        }
+        } + finalLive.associate { it.key to liveName(it) }
+        val currentLiveById = currentLive.associateBy { it.id }
+        val finalLiveIds = finalLive.mapTo(HashSet()) { it.id }
+        val addedLiveNames = finalLive.filter { it.id !in currentLiveById }.map { liveName(it) }
+        val removedLiveNames = currentLive.filter { it.id !in finalLiveIds }.map { liveName(it) }
+        val liveRowsEdited = finalLive.any { r -> currentLiveById[r.id]?.let { it.copy(after = r.after) != r } == true }
 
         val added = change.proposedUrls.filter { normalizeUrlForComparison(it) !in currentUrls }
         val removed = _uiState.value.installedAddons
@@ -635,7 +749,7 @@ class AddonManagerViewModel @Inject constructor(
         val currentDisabledCatalogKeys = currentCatalogEntries
             .filter { it.isDisabled }
             .map { it.disableKey }
-            .toSet()
+            .toSet() + currentLive.map { it.key }.filter { it in disabledHomeCatalogKeys }
         val resolvedProposedDisabledCatalogKeys = if (change.proposedDisabledCatalogKeys.isEmpty()) {
             currentDisabledCatalogKeys.toList()
         } else {
@@ -650,7 +764,8 @@ class AddonManagerViewModel @Inject constructor(
             .mapNotNull { availableDisableKeyToName[it] }
         val newlyEnabledCatalogs = (currentDisabledCatalogKeys - proposedDisabledSet)
             .mapNotNull { availableDisableKeyToName[it] }
-        val catalogsReordered = resolvedProposedCatalogOrderKeys != currentCatalogEntries.map { it.key }
+        val currentOrder = buildPageState().catalogs.map { it.key }.filter { it in allValidOrderKeys }
+        val catalogsReordered = resolvedProposedCatalogOrderKeys.filter { it in currentOrder } != currentOrder
 
         val removedNameMap = _uiState.value.installedAddons
             .associateBy({ normalizeUrlForComparison(it.baseUrl) }, { it.displayName })
@@ -683,7 +798,11 @@ class AddonManagerViewModel @Inject constructor(
                     proposedCollectionCount = proposedCollectionCount,
                     proposedDisabledCollectionKeys = proposedDisabledCollectionKeys,
                     proposedFollowAddonsOrder = change.proposedFollowAddonsOrder,
-                    trackingConsentUrls = change.trackingConsentUrls
+                    trackingConsentUrls = change.trackingConsentUrls,
+                    proposedLiveRowsJson = if (proposedLive != null) change.proposedLiveRowsJson else null,
+                    addedLiveRowNames = addedLiveNames,
+                    removedLiveRowNames = removedLiveNames,
+                    liveRowsEdited = liveRowsEdited
                 )
             )
         }
@@ -778,6 +897,12 @@ class AddonManagerViewModel @Inject constructor(
             }
             if (!isCurrentPendingChange(pending.changeId)) return@launch
             addonRepository.setAddonOrder(pending.proposedUrls)
+            // Live TV fork: the rows first, so their keys count as valid in Home's row order.
+            pending.proposedLiveRowsJson?.let { json ->
+                val rows = HomeLiveRow.decode(json)
+                homeLiveRows.setAll(rows)
+                liveRows = rows
+            }
             applyCatalogPreferencesFromPending(pending, pending.proposedUrls)
             if (pending.collectionsChanged && pending.proposedCollectionsJson != null) {
                 try {
@@ -788,7 +913,8 @@ class AddonManagerViewModel @Inject constructor(
             }
             // Apply disabled collection key changes
             if (pending.proposedDisabledCollectionKeys.isNotEmpty() || disabledHomeCatalogKeys.any { it.startsWith("collection_") }) {
-                val nonCollectionDisabledKeys = disabledHomeCatalogKeys.filter { !it.startsWith("collection_") }
+                // Read fresh: the catalog changes just saved aren't in the cached copy yet.
+                val nonCollectionDisabledKeys = layoutPreferenceDataStore.disabledHomeCatalogKeys.first().filter { !it.startsWith("collection_") }
                 val mergedDisabledKeys = nonCollectionDisabledKeys + pending.proposedDisabledCollectionKeys
                 layoutPreferenceDataStore.setDisabledHomeCatalogKeys(mergedDisabledKeys)
                 homeCatalogSettingsSyncService.triggerPush()
@@ -837,7 +963,9 @@ class AddonManagerViewModel @Inject constructor(
         val availableDisableKeys = availableCatalogEntries.map { it.disableKey }.toSet()
         // Collection keys are also valid in the ordering
         val collectionKeys = currentCollections.map { "collection_${it.id}" }.toSet()
-        val allValidOrderKeys = availableCatalogKeys + collectionKeys
+        // Live TV fork: Live TV, Sports and On Demand rows keep their place and on/off state.
+        val liveKeys = liveRows.map { it.key }.toSet()
+        val allValidOrderKeys = availableCatalogKeys + collectionKeys + liveKeys
 
         val validCatalogOrder = pending.proposedCatalogOrderKeys
             .asSequence()
@@ -846,7 +974,7 @@ class AddonManagerViewModel @Inject constructor(
             .toList()
         val validDisabledCatalogs = pending.proposedDisabledCatalogKeys
             .asSequence()
-            .filter { it in availableDisableKeys }
+            .filter { it in availableDisableKeys || it in liveKeys }
             .distinct()
             .toList()
 

@@ -68,6 +68,19 @@ data class CachedInProgressItem(
     val ratingVisible: Boolean = true
 )
 
+/**
+ * Live TV fork: whether a cached item read back with every required value. Gson fills a missing
+ * value with null even where Kotlin says it can't be, which crashed the app at start-up after an
+ * update (the update kept the real field names; the old cache had the shortened ones).
+ */
+internal fun allPresent(vararg values: Any?): Boolean = values.all { it != null }
+
+internal fun CachedNextUpItem.intact(): Boolean =
+    allPresent(contentId, contentType, name, videoId, genres)
+
+internal fun CachedInProgressItem.intact(): Boolean =
+    allPresent(contentId, contentType, name, videoId, genres)
+
 data class CachedPremiereEnrichment(
     val key: String,
     val logo: String? = null,
@@ -154,9 +167,12 @@ class ContinueWatchingEnrichmentCache @Inject constructor(
             ) {
                 return cached.value
             }
-            val parsed: List<CachedNextUpItem> =
+            val read: List<CachedNextUpItem> =
                 gson.fromJson(file.readText(), object : TypeToken<List<CachedNextUpItem>>() {}.type)
                     ?: emptyList()
+            // Live TV fork: a cache written by another build of the app (its field names
+            // differ) reads back with missing values; drop it, it's rebuilt straight away.
+            val parsed = if (read.all { it.intact() }) read else { file.delete(); return emptyList() }
             nextUpMemoryCache = CachedSnapshot(profileId, lastModified, length, parsed)
             parsed
         } catch (e: Exception) {
@@ -169,10 +185,12 @@ class ContinueWatchingEnrichmentCache @Inject constructor(
      * @param force bypass throttle and content-change check (use at end of pipeline or for clears)
      */
     suspend fun saveNextUpSnapshot(
-        items: List<CachedNextUpItem>,
+        allItems: List<CachedNextUpItem>,
         force: Boolean = false,
         profileId: Int? = null
     ) = withContext(Dispatchers.IO) {
+        // Live TV fork: the Calendar's cards aren't kept (the Calendar puts them in again).
+        val items = allItems.filterNot { com.nuvio.tv.livetv.calendar.CalendarHomeFeed.isInjected(it.contentId, it.videoId) }
         val contentHash = items.hashCode()
         if (!force) {
             if (contentHash == lastNextUpHash) return@withContext
@@ -229,9 +247,11 @@ class ContinueWatchingEnrichmentCache @Inject constructor(
             ) {
                 return cached.value
             }
-            val parsed: List<CachedInProgressItem> =
+            val read: List<CachedInProgressItem> =
                 gson.fromJson(file.readText(), object : TypeToken<List<CachedInProgressItem>>() {}.type)
                     ?: emptyList()
+            // Live TV fork: see readNextUpLocked.
+            val parsed = if (read.all { it.intact() }) read else { file.delete(); return emptyList() }
             inProgressMemoryCache = CachedSnapshot(profileId, lastModified, length, parsed)
             parsed
         } catch (e: Exception) {
@@ -244,10 +264,12 @@ class ContinueWatchingEnrichmentCache @Inject constructor(
      * @param force bypass throttle and content-change check (use at end of pipeline or for clears)
      */
     suspend fun saveInProgressSnapshot(
-        items: List<CachedInProgressItem>,
+        allItems: List<CachedInProgressItem>,
         force: Boolean = false,
         profileId: Int? = null
     ) = withContext(Dispatchers.IO) {
+        // Live TV fork: the Calendar's movie cards aren't kept (the Calendar puts them in again).
+        val items = allItems.filterNot { com.nuvio.tv.livetv.calendar.CalendarHomeFeed.isInjectedMovie(it.contentId) }
         val contentHash = items.hashCode()
         if (!force) {
             if (contentHash == lastInProgressHash) return@withContext

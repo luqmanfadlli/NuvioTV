@@ -250,7 +250,8 @@ fun DebridSettingsContent(
                                     subtitle = stringResource(R.string.debrid_prepare_instant_playback_description),
                                     checked = prepareEnabled,
                                     onToggle = { viewModel.setInstantPlaybackPreparationEnabled(!prepareEnabled) },
-                                    enabled = true
+                                    enabled = true,
+                                    choice = "profile:debrid_settings/instant_playback_preparation_limit"
                                 )
                             }
 
@@ -261,7 +262,8 @@ fun DebridSettingsContent(
                                         subtitle = null,
                                         value = prepareCountLabel(uiState.instantPlaybackPreparationLimit),
                                         onClick = { showPrepareCountDialog = true },
-                                        enabled = true
+                                        enabled = true,
+                                        choice = "profile:debrid_settings/instant_playback_preparation_limit"
                                     )
                                 }
                             }
@@ -855,7 +857,7 @@ private fun DebridSortModeDialog(
 }
 
 @Composable
-private fun DebridSizeRangeDialog(
+internal fun DebridSizeRangeDialog(
     selectedValue: Pair<Int, Int>,
     onSelected: (Pair<Int, Int>) -> Unit,
     onDismiss: () -> Unit
@@ -884,7 +886,7 @@ private fun DebridSizeRangeDialog(
 }
 
 @Composable
-private fun <T> DebridMultiChoiceDialog(
+internal fun <T> DebridMultiChoiceDialog(
     title: String,
     selectedValues: List<T>,
     values: List<T>,
@@ -904,7 +906,7 @@ private fun <T> DebridMultiChoiceDialog(
 }
 
 @Composable
-private fun DebridTextListDialog(
+internal fun DebridTextListDialog(
     title: String,
     selectedValues: List<String>,
     onSelected: (List<String>) -> Unit,
@@ -1149,7 +1151,7 @@ private fun LazyListScope.debridRuleRows(
     )
 }
 
-private fun selectionCountLabel(values: List<*>, context: Context): String {
+internal fun selectionCountLabel(values: List<*>, context: Context): String {
     return if (values.isEmpty()) {
         context.getString(R.string.debrid_selection_count_any)
     } else {
@@ -1165,7 +1167,7 @@ private fun sizeRangeLabel(preferences: DebridStreamPreferences, context: Contex
     return sizeRangeLabel(preferences.sizeMinGb, preferences.sizeMaxGb, context)
 }
 
-private fun sizeRangeLabel(minGb: Int, maxGb: Int, context: Context): String {
+internal fun sizeRangeLabel(minGb: Int, maxGb: Int, context: Context): String {
     return when {
         minGb <= 0 && maxGb <= 0 -> context.getString(R.string.debrid_size_range_any)
         minGb <= 0 -> context.getString(R.string.debrid_size_range_up_to, maxGb)
@@ -1232,23 +1234,31 @@ private enum class DebridSortProfile {
     LANGUAGE
 }
 
+/** A debrid sign-in on another device, as far as it has got. */
+internal class DebridDeviceSignIn(
+    val session: DebridDeviceAuthorization?,
+    val isStarting: Boolean,
+    val isPolling: Boolean,
+    val message: String?,
+    /** [message] says why it stopped. */
+    val failed: Boolean,
+    val restart: () -> Unit
+)
+
+/** Gets a code and waits for it to be approved, for as long as this stays on screen (Settings and first-time setup). */
 @Composable
-private fun DebridDeviceAuthDialog(
+internal fun rememberDebridDeviceSignIn(
     provider: DebridProvider,
-    currentValue: String,
+    isConnected: Boolean,
     viewModel: DebridSettingsViewModel,
-    onConnected: (String) -> Unit,
-    onDisconnect: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    val isConnected = currentValue.isNotBlank()
+    onAuthorized: (String) -> Unit
+): DebridDeviceSignIn {
     var restartNonce by remember(provider.id) { mutableStateOf(0) }
     var session by remember(provider.id, restartNonce, isConnected) { mutableStateOf<DebridDeviceAuthorization?>(null) }
     var isStarting by remember(provider.id, restartNonce, isConnected) { mutableStateOf(!isConnected) }
     var isPolling by remember(provider.id, restartNonce, isConnected) { mutableStateOf(false) }
     var statusMessage by remember(provider.id, restartNonce, isConnected) { mutableStateOf<String?>(null) }
 
-    val startingMessage = stringResource(R.string.debrid_device_auth_starting)
     val waitingMessage = stringResource(R.string.debrid_device_auth_waiting)
     val failedMessage = stringResource(R.string.debrid_device_auth_failed)
     val missingConfigurationMessage = stringResource(R.string.debrid_device_auth_missing_configuration)
@@ -1275,6 +1285,7 @@ private fun DebridDeviceAuthDialog(
         statusMessage = if (session == null) {
             startResult.exceptionOrNull()?.message?.takeIf { it.contains("PREMIUMIZE_CLIENT_ID") }
                 ?.let { missingConfigurationMessage }
+                ?: startResult.exceptionOrNull()?.message?.takeIf { it.startsWith("Premiumize said:") } // Live TV fork
                 ?: failedMessage
         } else {
             waitingMessage
@@ -1300,8 +1311,7 @@ private fun DebridDeviceAuthDialog(
             isPolling = false
             when (result) {
                 is DebridDeviceAuthorizationTokenResult.Authorized -> {
-                    onConnected(result.accessToken)
-                    onDismiss()
+                    onAuthorized(result.accessToken)
                     return@LaunchedEffect
                 }
                 DebridDeviceAuthorizationTokenResult.Pending -> {
@@ -1323,6 +1333,33 @@ private fun DebridDeviceAuthDialog(
         }
     }
 
+    return DebridDeviceSignIn(
+        session = session,
+        isStarting = isStarting,
+        isPolling = isPolling,
+        message = statusMessage,
+        failed = statusMessage == failedMessage || statusMessage == expiredMessage || statusMessage == missingConfigurationMessage,
+        restart = { restartNonce += 1 }
+    )
+}
+
+@Composable
+private fun DebridDeviceAuthDialog(
+    provider: DebridProvider,
+    currentValue: String,
+    viewModel: DebridSettingsViewModel,
+    onConnected: (String) -> Unit,
+    onDisconnect: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val isConnected = currentValue.isNotBlank()
+    val signIn = rememberDebridDeviceSignIn(provider, isConnected, viewModel) { token ->
+        onConnected(token)
+        onDismiss()
+    }
+    val session = signIn.session
+    val isStarting = signIn.isStarting
+
     NuvioDialog(
         onDismiss = onDismiss,
         title = stringResource(
@@ -1342,6 +1379,7 @@ private fun DebridDeviceAuthDialog(
                 modifier = Modifier.fillMaxWidth()
             )
         } else if (isStarting) {
+            val startingMessage = stringResource(R.string.debrid_device_auth_starting)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md, Alignment.CenterHorizontally),
@@ -1382,19 +1420,19 @@ private fun DebridDeviceAuthDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
             }
-            statusMessage?.let { message ->
+            signIn.message?.let { message ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm, Alignment.CenterHorizontally),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (isPolling) {
+                    if (signIn.isPolling) {
                         LoadingIndicator(modifier = Modifier.size(NuvioTheme.spacing.lg))
                     }
                     Text(
                         text = message,
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (message == failedMessage || message == expiredMessage || message == missingConfigurationMessage) {
+                        color = if (signIn.failed) {
                             NuvioTheme.colors.Error
                         } else {
                             NuvioTheme.colors.TextSecondary
@@ -1423,7 +1461,7 @@ private fun DebridDeviceAuthDialog(
             if (!isConnected && !isStarting && session == null) {
                 SettingsDialogActionButton(
                     text = stringResource(R.string.action_retry),
-                    onClick = { restartNonce += 1 }
+                    onClick = signIn.restart
                 )
             }
         }
@@ -1623,7 +1661,7 @@ private fun providerCredentialStatus(
         DebridProviderAuthMethod.ApiKey -> maskDebridApiKey(credential, notSetLabel)
     }
 
-private enum class DebridStreamPicker {
+internal enum class DebridStreamPicker {
     MAX_RESULTS,
     MAX_PER_RESOLUTION,
     MAX_PER_QUALITY,

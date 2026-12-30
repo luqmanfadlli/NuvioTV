@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_settings_support_poster_searching">"Zoeken…"</string>
+    <string name="iptv_settings_support_poster_test_failed">"Test mislukt: %1$s"</string>
+    <string name="iptv_settings_support_playlist_fallback">"Playlist"</string>
+    <string name="iptv_settings_support_remote_title">"Knoppentest afstandsbediening"</string>
+    <string name="iptv_settings_support_remote_instructions">"Druk op een willekeurige knop. Nieuwste bovenaan; gekleurde regels zijn een andere knop binnen 250 ms na de vorige (bijvoorbeeld OK samen met Omhoog/Omlaag verstuurd). Druk 3 keer achter elkaar op Terug om te sluiten."</string>
+    <string name="iptv_settings_support_remote_waiting">"Wachten op een knop…"</string>
+    <string name="iptv_settings_support_remote_action_down">"DOWN"</string>
+    <string name="iptv_settings_support_remote_action_up">"UP"</string>
+    <string name="iptv_settings_support_remote_action_multiple">"MULTI"</string>
+    <string name="iptv_settings_support_remote_repeat">"herhaling %1$d"</string>
+    <string name="iptv_settings_support_remote_long_press">"lang ingedrukt"</string>
+    <string name="iptv_settings_support_remote_canceled">"geannuleerd"</string>
+    <string name="iptv_settings_support_remote_held">"%1$d ms vastgehouden"</string>
+    <string name="iptv_settings_support_remote_event">"%1$-5s %2$-16s code %3$-4d  +%4$5d ms  %5$s"</string>
+    <string name="iptv_settings_support_report_title">"Opstartrapport live-tv"</string>
+    <string name="iptv_settings_support_report_subtitle">"Sinds de app is gestart. ▲ ▼ om te scrollen."</string>
+    <string name="iptv_settings_support_report_empty">"Nog niets: open eerst live-tv."</string>
+    <string name="iptv_settings_support_report_send">"Het hele rapport versturen"</string>
+    <string name="iptv_settings_support_report_no_network">"Verbind deze tv met wifi om het rapport via je telefoon te versturen."</string>
+    <string name="iptv_settings_support_report_phone_instructions">"1. Verbind je telefoon met hetzelfde wifi-netwerk als deze tv.\n2. Scan deze code met de camera van je telefoon, of typ het adres hieronder.\n3. Tik op Kort rapport kopiëren (past in één Discord-bericht) en plak het in je bericht."</string>
+    <string name="iptv_settings_support_capture_start">Schermprestaties 5 minuten vastleggen</string>
+    <string name="iptv_settings_support_capture_stop">Prestatievastlegging stoppen</string>
+    <string name="iptv_settings_support_capture_hint">Sluit dit rapport en gebruik Gids, Sport of Multiview. Open het opnieuw om frame- en haperingmetingen te zien. Vastleggen stopt als de app op de achtergrond staat.</string>
+    <string name="iptv_poster_diag_no_addons">Er zijn geen add-ons geïnstalleerd en ingeschakeld, dus er is niets te doorzoeken.</string>
+    <string name="iptv_poster_diag_no_searchable">Geen van je %1$d add-ons heeft een doorzoekbare film- of seriecatalogus. Posters komen uit add-onzoekopdrachten (Cinemeta, TMDB, AIOMetadata en vergelijkbare).</string>
+    <string name="iptv_poster_diag_searching">Zoeken naar \"%1$s\" in %2$d catalogi (tot %3$d per type weergegeven):</string>
+    <string name="iptv_poster_diag_catalog_line">• %1$s / %2$s (%3$s): %4$s</string>
+    <string name="iptv_poster_diag_timed_out">time-out</string>
+    <string name="iptv_poster_diag_error">fout: %1$s</string>
+    <string name="iptv_poster_diag_no_answer">geen antwoord</string>
+    <string name="iptv_poster_diag_results_no_match">%1$d resultaten, geen exacte titelovereenkomst</string>
+    <string name="iptv_poster_diag_results_no_poster">%1$d resultaten, overeenkomst met \"%2$s\" maar zonder poster</string>
+    <string name="iptv_poster_diag_results_with_poster">%1$d resultaten, overeenkomst met \"%2$s\" met een poster ✓</string>
+</resources>

@@ -40,5 +40,7 @@ internal data class PlaybackAvailability(
         scrapers.any { it.enabled && it.supportsType(type) } ||
         // Built-in sources are searched on play, so a title can play even with no addon installed.
         (usenetReady && builtInUsenetCanSearch(type, videoId)) ||
-        serverStreams(type, videoId)
+        serverStreams(type, videoId) ||
+        // Live TV fork: your IPTV provider's On Demand may have it (offered as "📡 On Demand").
+        ((type == "movie" || type == "series") && com.nuvio.tv.livetv.ondemand.OnDemandStreams.offeredInStreams)
 }

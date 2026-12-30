@@ -20,6 +20,29 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- Live TV fork: recordings keep running in the background (foreground service, awake, Wi-Fi on). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- Recordings on Android 14+: a kind of background service with no daily time limit (Android 15
+         caps data-sync services at 6 hours a day, which long or back-to-back recordings can reach). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Live TV fork: scheduled recordings start on time. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <!-- Android 13+: granted automatically (SCHEDULE_EXACT_ALARM isn't on Android 14+), so
+         recordings start on time and can run in the background with the app closed. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- Live TV fork: recordings to a folder the user picks on a USB drive (Android 11+), for boxes
+         that don't give apps their own folder on the drive. Only asked for when a folder is picked. -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage" />
+    <!-- Live TV fork: the same folder picking on Android 10 and older, where the storage
+         permission is how an app writes anywhere on a drive. Only asked for when a folder is picked. -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29"
+        tools:ignore="ScopedStorage" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
 
     <uses-feature
         android:name="android.hardware.touchscreen"
@@ -44,6 +67,7 @@
         android:extractNativeLibs="true"
         android:usesCleartextTraffic="true"
         android:networkSecurityConfig="@xml/network_security_config"
+        android:requestLegacyExternalStorage="true"
         android:supportsRtl="true"
         android:localeConfig="@xml/locale_config"
         android:theme="@style/Theme.MyApplication">
@@ -64,6 +88,21 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
+        <!-- Live TV fork: brings the launcher's home screen rows up to date (a new show, a new score). -->
+        <receiver
+            android:name=".livetv.home.LauncherRowsReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.nuvio.tv.livetv.LAUNCHER_ROWS" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Live TV fork: the pictures for the launcher's home screen rows. -->
+        <provider
+            android:name=".livetv.home.LauncherImageProvider"
+            android:authorities="${applicationId}.launcherimg"
+            android:exported="true" />
+
         <receiver
             android:name=".core.sync.androidtv.TvChannelBootReceiver"
             android:exported="true">
@@ -77,6 +116,36 @@
             android:name=".core.sync.androidtv.TvChannelRefreshJobService"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <!-- Live TV fork: a guide update carries on when the app leaves the screen. -->
+        <service
+            android:name=".livetv.data.GuideUpdateJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <!-- Live TV fork: wakes the app for scheduled recordings, and sets them again after a restart. -->
+        <receiver
+            android:name=".livetv.record.RecordingAlarmReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.nuvio.tv.livetv.RECORD" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Live TV fork: keeps recordings going while the app is in the background. -->
+        <service
+            android:name=".livetv.ondemand.VodDownloadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+        <service
+            android:name=".livetv.record.LiveTvRecordingService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync|specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Recording a live TV broadcast the user scheduled, for as long as the program runs" />
+        </service>
 
         <service
             android:name=".core.player.ExternalPlaybackKeepAliveService"
@@ -104,6 +173,35 @@
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <data android:scheme="stremio" />
+            </intent-filter>
+            <!-- VPN profile files opened with the app from a file manager (Settings › VPN imports them). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:scheme="content" />
+                <data android:mimeType="application/x-openvpn-profile" />
+                <data android:mimeType="application/ovpn" />
+                <data android:mimeType="application/x-wireguard-profile" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:scheme="content" />
+                <data android:host="*" />
+                <data android:mimeType="*/*" />
+                <data android:pathPattern=".*\\.ovpn" />
+                <data android:pathPattern=".*\\..*\\.ovpn" />
+                <data android:pathPattern=".*\\..*\\..*\\.ovpn" />
+                <data android:pathPattern=".*\\.conf" />
+                <data android:pathPattern=".*\\..*\\.conf" />
+                <data android:pathPattern=".*\\..*\\..*\\.conf" />
+                <data android:pathPattern=".*\\.zip" />
+                <data android:pathPattern=".*\\..*\\.zip" />
+                <data android:pathPattern=".*\\..*\\..*\\.zip" />
             </intent-filter>
         </activity>
 

@@ -94,6 +94,7 @@ internal fun PlaybackStreamSelectionSection(
             StreamAutoPlayMode.MANUAL -> stringResource(R.string.autoplay_mode_manual)
             StreamAutoPlayMode.FIRST_STREAM -> stringResource(R.string.autoplay_mode_first)
             StreamAutoPlayMode.REGEX_MATCH -> stringResource(R.string.autoplay_mode_regex)
+            StreamAutoPlayMode.QUALITY_RANK -> stringResource(R.string.autoplay_mode_quality)
         },
         onClick = { onOpenDialog(PlaybackDialog.STREAM_AUTO_PLAY_MODE) }
     )
@@ -210,7 +211,8 @@ internal fun PlaybackStreamSelectionSection(
         title = stringResource(R.string.autoplay_preload_next_episode),
         subtitle = stringResource(R.string.autoplay_preload_next_episode_sub),
         checked = settings.preloadNextEpisodeSources,
-        onToggle = { onUpdate { setPreloadNextEpisodeSources(!settings.preloadNextEpisodeSources) } }
+        onToggle = { onUpdate { setPreloadNextEpisodeSources(!settings.preloadNextEpisodeSources) } },
+        choice = "profile:player_settings/preload_next_episode_sources"
     )
 
     SettingsToggleRow(
@@ -287,26 +289,30 @@ internal fun PlaybackUpNextSection(
         )
     }
 
-    if (settings.streamAutoPlayNextEpisodeEnabled) {
-        SettingsToggleRow(
-            title = stringResource(R.string.still_watching_setting_title),
-            subtitle = stringResource(R.string.still_watching_setting_sub),
-            checked = settings.stillWatchingEnabled,
-            onToggle = { onUpdate { setStillWatchingEnabled(!settings.stillWatchingEnabled) } }
-        )
+    // Only asked after auto-played episodes, so it is greyed out (not hidden) while auto-play is off.
+    SettingsToggleRow(
+        title = stringResource(R.string.still_watching_setting_title),
+        subtitle = if (settings.streamAutoPlayNextEpisodeEnabled) {
+            stringResource(R.string.still_watching_setting_sub)
+        } else {
+            stringResource(R.string.still_watching_needs_auto_play, stringResource(R.string.autoplay_next_episode))
+        },
+        checked = settings.stillWatchingEnabled,
+        onToggle = { onUpdate { setStillWatchingEnabled(!settings.stillWatchingEnabled) } },
+        enabled = settings.streamAutoPlayNextEpisodeEnabled
+    )
 
-        if (settings.stillWatchingEnabled) {
-            SliderSettingsItem(
-                title = stringResource(R.string.still_watching_threshold_title),
-                subtitle = stringResource(R.string.still_watching_threshold_sub),
-                value = settings.stillWatchingEpisodeThreshold,
-                valueText = "${settings.stillWatchingEpisodeThreshold}",
-                minValue = 2,
-                maxValue = 6,
-                step = 1,
-                onValueChange = { threshold -> onUpdate { setStillWatchingEpisodeThreshold(threshold) } }
-            )
-        }
+    if (settings.streamAutoPlayNextEpisodeEnabled && settings.stillWatchingEnabled) {
+        SliderSettingsItem(
+            title = stringResource(R.string.still_watching_threshold_title),
+            subtitle = stringResource(R.string.still_watching_threshold_sub),
+            value = settings.stillWatchingEpisodeThreshold,
+            valueText = "${settings.stillWatchingEpisodeThreshold}",
+            minValue = 2,
+            maxValue = 6,
+            step = 1,
+            onValueChange = { threshold -> onUpdate { setStillWatchingEpisodeThreshold(threshold) } }
+        )
     }
 
     SettingsToggleRow(
@@ -493,6 +499,7 @@ private fun StreamAutoPlayModeDialog(
     val options = listOf(
         SettingsPickerOption(StreamAutoPlayMode.MANUAL, stringResource(R.string.autoplay_mode_manual), stringResource(R.string.autoplay_mode_manual_desc)),
         SettingsPickerOption(StreamAutoPlayMode.FIRST_STREAM, stringResource(R.string.autoplay_mode_first), stringResource(R.string.autoplay_mode_first_desc)),
+        SettingsPickerOption(StreamAutoPlayMode.QUALITY_RANK, stringResource(R.string.autoplay_mode_quality), stringResource(R.string.autoplay_mode_quality_desc)),
         SettingsPickerOption(StreamAutoPlayMode.REGEX_MATCH, stringResource(R.string.autoplay_mode_regex), stringResource(R.string.autoplay_mode_regex_desc))
     )
 
@@ -503,7 +510,7 @@ private fun StreamAutoPlayModeDialog(
         onOptionSelected = onModeSelected,
         onDismiss = onDismiss,
         width = 460.dp,
-        maxHeight = 320.dp
+        maxHeight = 380.dp
     )
 }
 
