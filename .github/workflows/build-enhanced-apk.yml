@@ -6,6 +6,14 @@ on:
     paths-ignore: ["**/*.md"]
   workflow_dispatch:
     inputs:
+      version:
+        description: "Publish as a release with this version, like 1.2.1 (empty: only build)"
+        type: string
+        default: ""
+      notes:
+        description: "What's new, shown in the app's update message (optional)"
+        type: string
+        default: ""
       run_tests:
         description: "Also run the tracking tests"
         type: boolean
@@ -15,7 +23,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: enhanced-${{ github.ref }}
+  group: enhanced-${{ github.ref }}-${{ inputs.version }}
   cancel-in-progress: true
 
 jobs:
@@ -24,6 +32,30 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+
+      - name: Version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          echo "code=$((1000000 + ($(date +%s) - 1767225600) / 60))" >> "$GITHUB_OUTPUT"
+          if [ -z "$VERSION" ]; then exit 0; fi
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::The version must be three numbers, like 1.2.1."; exit 1
+          fi
+          if git ls-remote --exit-code origin "refs/tags/$VERSION" >/dev/null; then
+            echo "::error::The tag $VERSION already exists. Use a higher version."; exit 1
+          fi
+          built=$(sed -nE 's/^[[:space:]]*versionName = "([0-9.]+).*/\1/p' app/build.gradle.kts | head -1)
+          latest=$(gh release list -R "$GITHUB_REPOSITORY" --limit 100 --json tagName -q '.[].tagName' \
+            | { grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' || true; } | sort -V | tail -1)
+          for old in "$built" "$latest"; do
+            if [ -n "$old" ] && [ "$(printf '%s\n' "$old" "$VERSION" | sort -V | tail -1)" != "$VERSION" ]; then
+              echo "::error::$VERSION must not be lower than $old."; exit 1
+            fi
+          done
 
       - uses: actions/setup-go@v5
         with:
@@ -89,22 +121,35 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Build APK
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
           chmod +x gradlew
           ./gradlew :app:assembleFullRelease --build-cache \
-            -PlivetvVersionCode=$((1000000 + GITHUB_RUN_NUMBER)) \
+            -PlivetvVersionCode=${{ steps.version.outputs.code }} \
+            -PlivetvVersionName="$VERSION" \
             -x lintVitalAnalyzeFullRelease -x lintVitalReportFullRelease -x lintVitalFullRelease
 
       - name: Collect APKs
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
           mkdir -p out
-          find app/build/outputs/apk/full/release -name "*.apk" -exec cp {} out/ \;
+          for f in $(find app/build/outputs/apk/full/release -name "*.apk"); do
+            name=$(basename "$f")
+            if [ -n "$VERSION" ]; then name="NuvioTV-Enhanced-$VERSION-${name#app-full-}"; fi
+            cp "$f" "out/$name"
+          done
           ls -la out
+
+      - name: Package OpenVPN 2 corresponding source
+        if: inputs.version != ''
+        run: python3 vpn-android/ci/package-openvpn2-sources.py --output out/openvpn2-corresponding-source.tar.gz
 
       - uses: actions/upload-artifact@v4
         with:
           name: NuvioTV-Enhanced-${{ github.run_number }}
-          path: out/*.apk
+          path: out/
           retention-days: 14
           if-no-files-found: error
 
@@ -112,5 +157,26 @@ jobs:
         if: inputs.run_tests
         run: |
           ./gradlew :app:testFullDebugUnitTest \
-            --tests 'com.nuvio.tv.core.tracking.*' --tests 'com.nuvio.tv.data.enhanced.*' \
+            --tests 'com.nuvio.tv.core.tracking.*' --tests 'com.nuvio.tv.data.anilist.*' --tests 'com.nuvio.tv.data.enhanced.*' \
             --tests '*TrackingSettingsViewModelTest'
+
+  release:
+    if: inputs.version != ''
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: NuvioTV-Enhanced-${{ github.run_number }}
+          path: out
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          gh release create "$VERSION" out/* -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Nuvio Enhanced $VERSION" --notes "${NOTES:-Nuvio Enhanced $VERSION}" --latest
