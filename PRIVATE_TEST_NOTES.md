@@ -9,12 +9,16 @@ uses the box instead and leaves this file alone.
 -->
 
 ## Live TV
+- Fixed: going Left from the guide to the groups right after leaving full screen could close the groups again and jump to the Guide button.
+  - To test, best on the slower TV: play a channel in full screen, press Back to the guide, then Left until the groups open. They stay open with the highlight on your group, the first time too. Try it with Browse by channel name on and off, Left pressed twice quickly, a group far down the list, and a folded playlist. Right and OK still put the groups away and go back to the channels.
 
 ## Rewind Anytime
 
 ## Recordings
 
 ## Sports
+- Team records (like 11-5) are back on game cards, in all four card designs: before the game, and in football during and after it too. Football records are hidden while Hide Scores is on.
+  - To test: in Sports, look at NFL, NBA and NHL cards before the start, live and finished, in Split, Gradient, Stacked and Tiles. Records must not touch the score, the crest or the card's edge; try long ones (NHL 24-10-4) and a long team name in Stacked. Turn Hide Scores on: no football records. Try a larger Interface size.
 - Games now have your Sports card design everywhere a poster shows, instead of your guide provider's picture: the guide, the play bar, the overlay, search, Recordings, the Calendar, and Home's channel rows and big picture. Recordings and replays never show the score.
   - To test, with a game on: 1) Guide: highlight the channel, both sizes of the info panel; another game later today; a game that is over (no score). 2) Play bar in full screen, channel up and down, and a game in catch-up (no score). 3) Overlay's details card. 4) Live TV search in all three views. 5) Home: a channel row with the channel in it, wide and tall cards, and the big picture on a Sports card and on that channel. 6) Calendar: Week, Month's small pictures and Agenda. 7) Record a game: its card shows in Recordings and Scheduled, still there a week later, never a score. 8) Change Match Card Design between all four, and the theme; turn Hide Scores on and off; turn Show Posters off (channel logo). A normal show and the show before a game keep their own poster.
 - Point Spread, off by default: shows the favorite and the betting line on games, like KC -3.5, and whether the favorite is covering during and after the game. Turn it on in Settings › Live TV & extras › Sports › Watching.
@@ -27,6 +31,19 @@ uses the box instead and leaves this file alone.
   - To test: open On Demand with Tidy View once, wait a few seconds, close the app fully and open it again: the rows, genres and directors are there right away. Then update a playlist: new titles show up without leaving the page. Switch profiles with different hidden groups: nothing hidden shows. Try the Fire TV too.
 
 ## Fixed
+- Downloads saved on a drive you no longer have, or that was formatted, can be removed from Downloads without plugging that drive in. If the file is still on the drive, it stays there.
+  - To test: 1) Download a movie, an episode and a song to a USB drive, unplug it, then remove each one: the box says the drive isn't connected and Remove takes it off the list. 2) Do the same with Remove all on a show, and with an album. 3) With the drive plugged in, remove one: no extra text, and the file is gone from the drive. 4) Plug the first drive back in: the removed files are still on it and don't come back to the list. 5) Same with a network folder that's switched off (the text can take a few seconds to show).
+- You can save a show that already aired from the guide again: hold OK on it and pick Save to Recordings, on channels with catch-up. It is in Program info too, and Record in Channel options now shows the name of the show it will record.
+  - To test: 1) On a channel with catch-up, hold Left to a past show, hold OK, Save to Recordings: it shows up in Recordings as that show, not the one on now. 2) Hold OK on it again before it starts saving: Cancel recording. 3) Hold OK on a past show, Channel options, Program info: Save to Recordings is there and saves the same show. 4) Record in Channel options shows the name of the show on now. 5) A past show on a channel without catch-up, or older than its catch-up, has no Save to Recordings. 6) Shows on now and later still say Record.
+- These choices now sync between your TV and phone: 24-hour clock, the Favorites, Recently Watched and All Channels groups, playlist headings in groups, episode numbers, and Live TV in search. The first time, the choice already saved in your account is used. To test, on the same account and profile, with this version on both, waiting about a minute after each change: 1) Before updating the phone, set the clock differently on phone and TV; after updating, the phone takes the TV's choice. 2) Change each of the seven on the TV and check the phone, then the other way round. 3) Restart both and check nothing went back. 4) Set one to only this profile and check the other device follows. 5) Change channel numbers, logos or posters on the phone: the TV must not change.
+- Movies and shows on devices with less than 2 GB of memory: the buffer now shrinks when memory runs short and grows back when there is room, which may help with short hitches in very large files.
+  - To test: on a small Fire Stick or box with standard buffer settings, play a very large movie (30 GB or more) for 15 minutes: watch for hitches about once a minute and for extra buffering. Seek a few times. The report has the line "Movie buffer follows free memory". On a box with 3 GB or more nothing changes and that line isn't there.
+- With Score Delay on, opening the app shows the current score right away instead of an old one until the delay has passed. Changes after that are still delayed.
+  - To test: Score Delay on 60 seconds, a live game on. Open Sports, close the app fully, wait for the score to change and open it again: the new score shows within a few seconds. The next goal still waits 60 seconds, and no old goal pops up as an alert.
+- Turning Modern Sidebar on or off in Settings no longer jumps back to the top of Settings.
+  - To test: Settings, Layout, scroll down to the sidebar options, turn Modern Sidebar on and off: the same page stays open and the highlight stays on the switch. Then Back, Left to the side menu, and open a few pages with each sidebar.
+- On Demand movies and series your add-ons don't find, or are slow to answer for, now open on the normal details page with their description and cast, without using Fix match first.
+  - To test: 1) Open an On Demand movie and a series that used to open on the plain provider page until you used Fix match: the full page opens, your playlist's copy plays, and Back lands on the same card. 2) Close the app fully and open the same title again. 3) A title already fixed with Fix match still opens as you picked it. 4) Open one from search and from a Home row. 5) A made-up or unknown title still opens the provider page, within about 4 seconds. 6) Adult titles still open the provider page.
 - The guide's shows now run all the way to the edge of the screen, and their fades at the right and bottom are as small as the ones in Sports.
   - To test: open the guide and compare its right edge with a row in My Sports: the same narrow fade, right at the edge of the screen, with no empty strip after it. The half hours, channel names, info panel, preview and top buttons are the same size and in the same place as before. Guide rows on Auto: the cut-off row at the bottom runs to the edge of the screen and its title is readable. Guide rows on a number: the last row is whole, with no fade. Go right and left through shows, open the group list, switch to Channels and back, and try the largest and smallest Interface size.
 - New titles from your playlists go in their Tidy View genres again, instead of staying in Other.
@@ -134,6 +151,8 @@ uses the box instead and leaves this file alone.
   - To test: set the app to another language, play a NuTube video and unplug the network until it stops: the message is in that language, and OK tries again.
 
 ## NuTube and Music
+- NuTube videos can play at 2.5× and 3×.
+  - To test: pick 3× on a NuTube video (gear, Playback speed), then open another video: it starts at 3× too. Set it back to normal.
 - New NuTube play bar, laid out like YouTube's: like, dislike, subscribe, comments and save to playlist are now buttons on the bar, and quality, speed, audio and loop moved into its gear. The tops of the next videos peek out under the bar. It follows your Nuvio theme.
 - In NuTube videos, Down now brings up the play bar (it used to open the side panel). Press Down again for the next videos.
   - To test: Down, Down, Up and Back on the bar; every button and every line in the gear; Description, Comments and Save to playlist close with one Back; like while signed out says to sign in; a live stream (Go live, Live chat); a theme other than White; a large Interface size.
@@ -143,6 +162,8 @@ uses the box instead and leaves this file alone.
 - Backup channel order (grouping, playlist, quality and heading order) now syncs under Behavior and options instead of Look and layout, like on the phone. To test: turn Look and layout off, change the backup order on one TV and check the other gets it.
 
 ## Other
+- Now built on Nuvio 1.2.0 (Stable), which only changes the version number from beta.11.
+  - To test: Settings › About shows the right version, the private test app still offers its next update, and add-ons load.
 - Newest Nuvio (1.2.0-beta.11) is in: Background Mode for Home and title pages, light or dark glass for the side menu, trailers that carry on into the title's page, and Nuvio's own fixes.
   - To test: Settings › Layout, Background Mode on Cinematic and on Dominant Color: Modern Home, a Live TV row, a channel playing on Home, then On Demand (it keeps the theme's background). Side menu on Light glass, with all our pages in it. Classic and Grid Home. A trailer on Home, then OK. Text sizes everywhere at 1080p and 4K.
 - Sports: games with the USA or Czechia now find their streams in your add-ons.
@@ -151,5 +172,6 @@ uses the box instead and leaves this file alone.
   - To test: after the daily data update (about 4:15 AM Eastern), Sports › Pick Your Teams › More Sports lists them. Follow Alpine Skiing: races show their place, two downhills in a row both show, and a race with no time yet says "Time to be confirmed".
 
 ## Thanks
+- CoreyHayward, for showing the current score right away with Score Delay on.
 - deirdeezy, who found why USA games missed their add-on streams and sent a fix.
 - dwk001, for Point Spread in Sports.
