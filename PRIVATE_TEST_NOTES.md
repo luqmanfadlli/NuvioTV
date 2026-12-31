@@ -17,6 +17,7 @@ uses the box instead and leaves this file alone.
 ## Recordings
 
 ## Sports
+- Team records also show on the big My Sports card. To test: highlight an upcoming NFL or NBA game in all four card styles.
 - Team records (like 11-5) are back on game cards, in all four card designs: before the game, and in football during and after it too. Football records are hidden while Hide Scores is on.
   - To test: in Sports, look at NFL, NBA and NHL cards before the start, live and finished, in Split, Gradient, Stacked and Tiles. Records must not touch the score, the crest or the card's edge; try long ones (NHL 24-10-4) and a long team name in Stacked. Turn Hide Scores on: no football records. Try a larger Interface size.
 - Games now have your Sports card design everywhere a poster shows, instead of your guide provider's picture: the guide, the play bar, the overlay, search, Recordings, the Calendar, and Home's channel rows and big picture. Recordings and replays never show the score.
@@ -31,6 +32,18 @@ uses the box instead and leaves this file alone.
   - To test: open On Demand with Tidy View once, wait a few seconds, close the app fully and open it again: the rows, genres and directors are there right away. Then update a playlist: new titles show up without leaving the page. Switch profiles with different hidden groups: nothing hidden shows. Try the Fire TV too.
 
 ## Fixed
+- TV Guide: the Search bar above the groups no longer touches the show's poster.
+  - To test: open the groups in the guide with a poster showing: there is a small gap above Search, also when Search is highlighted. Try the smaller header, and Arabic or Hebrew with the preview on.
+- Opening a movie's or show's details page no longer closes the app (a fault in 1.2.1-beta.11).
+  - To test: hold OK on a movie and on a show and pick Go to details, from Home, Continue Watching, Search and On Demand. On the page check the cast, More Like This and its source, Trailer, Ratings and Collection tabs, a trailer, the season menu (hold OK on a season), Rate, and the background picture coming over from Home.
+- TV Guide: Back from a later time lands on the current time again.
+  - To test: in the guide, go Right 1 to 3 hours, 5 to 8 hours, and into tomorrow, pressing slowly and holding the button, then Back: the current half hour is at the left and the highlight is on what's on now, same channel. Then Up and Down stay at the current time. Try it with Browse by channel name on, and with a channel that has catch-up.
+- TV Guide: the preview picture no longer covers the current time.
+  - To test: in the guide, on a channel with catch-up go Left into a long show until the red clock sits under the picture: the whole clock shows. Try the smaller header and a larger Interface size.
+- The settings button on the Sports and Downloads pages opens their own settings again, instead of sometimes ending up on Integrations. To test: press the gear on Sports and on Downloads several times, also right after opening the app; it opens that page with the highlight on it. Back goes to Live TV & extras. Then open Settings from the menu and move through the list as usual, in both settings styles.
+- Torrents now stay inside the VPN when it's set to Full app: they wait until it's connected, and stop if it drops. They could start on your normal connection before. HTTP and HTTP + HTTPS don't cover torrents, and the VPN page now says so. To test, with the VPN on Full app: 1) Play a torrent: it plays, and the VPN page shows it connected. 2) Pick a profile that can't connect and play a torrent: it doesn't start and says why. 3) While a torrent plays, cut the VPN in Android's settings: it stops with a message. 4) VPN off: torrents play as before.
+- The VPN page says clearly that what the VPN protects is blocked when it fails. To test: read the VPN page connected, connecting and with a server that doesn't answer.
+- Buttons you changed under Remote buttons work in the TV guide again, and Find a button and Add a button hear your remote. To test: give Channel up another action for TV Guide, then press it in the guide; it must also work normally after resetting it. Open Find a button and press a few buttons.
 - Downloads saved on a drive you no longer have, or that was formatted, can be removed from Downloads without plugging that drive in. If the file is still on the drive, it stays there.
   - To test: 1) Download a movie, an episode and a song to a USB drive, unplug it, then remove each one: the box says the drive isn't connected and Remove takes it off the list. 2) Do the same with Remove all on a show, and with an album. 3) With the drive plugged in, remove one: no extra text, and the file is gone from the drive. 4) Plug the first drive back in: the removed files are still on it and don't come back to the list. 5) Same with a network folder that's switched off (the text can take a few seconds to show).
 - You can save a show that already aired from the guide again: hold OK on it and pick Save to Recordings, on channels with catch-up. It is in Program info too, and Record in Channel options now shows the name of the show it will record.
@@ -158,6 +171,7 @@ uses the box instead and leaves this file alone.
   - To test: Down, Down, Up and Back on the bar; every button and every line in the gear; Description, Comments and Save to playlist close with one Back; like while signed out says to sign in; a live stream (Go live, Live chat); a theme other than White; a large Interface size.
 
 ## Settings
+- The VPN page shows your VPN's address first, and OK on it opens the full connection details. To test: press OK on the connection card, then Back: the highlight returns to it.
 - The Usenet page and its first-time notice now say that logins sync, encrypted, with your playlists. To test: open Settings › Usenet and read the text under Search built-in indexers.
 - Backup channel order (grouping, playlist, quality and heading order) now syncs under Behavior and options instead of Look and layout, like on the phone. To test: turn Look and layout off, change the backup order on one TV and check the other gets it.
 
@@ -172,6 +186,7 @@ uses the box instead and leaves this file alone.
   - To test: after the daily data update (about 4:15 AM Eastern), Sports › Pick Your Teams › More Sports lists them. Follow Alpine Skiing: races show their place, two downhills in a row both show, and a race with no time yet says "Time to be confirmed".
 
 ## Thanks
+- CoreyHayward, for the VPN connection details.
 - CoreyHayward, for showing the current score right away with Score Delay on.
 - deirdeezy, who found why USA games missed their add-on streams and sent a fix.
 - dwk001, for Point Spread in Sports.

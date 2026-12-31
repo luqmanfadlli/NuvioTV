@@ -541,6 +541,39 @@ internal fun MuiLiveTvScreen(
         }
     }
     LaunchedEffect(full, windowFocused) { lastKeyAt = System.currentTimeMillis() }
+    val remoteUnavailable = stringResource(R.string.remote_action_unavailable)
+    val favoriteAdded = stringResource(R.string.remote_favorite_added)
+    val favoriteRemoved = stringResource(R.string.remote_favorite_removed)
+    MuiGuideRemoteActions(
+        enabled = !full && !overlayOpen,
+        onChannelMenu = {
+            val ch = lastChannel?.let { vm.channelByKey(it) }
+            if (ch == null) LiveTvNotice.show(remoteUnavailable)
+            else { channelMenuShow = null; channelMenu = ch }
+        },
+        onFullscreen = { if (pb.channelKey != null) goFull() else LiveTvNotice.show(remoteUnavailable) },
+        onSearch = {
+            com.nuvio.tv.livetv.ui.LiveTvSearchBridge.origin.value = com.nuvio.tv.livetv.ui.LiveTvSearchBridge.GUIDE
+            onFindInNuvio("")
+        },
+        onLastChannel = {
+            vm.previousChannel()?.let { ch ->
+                if (!vm.settings.value.showPreview || vm.settings.value.openFullscreenOnSelect) goFull(ch) else vm.preview(ch)
+            } ?: LiveTvNotice.show(noPrevious)
+        },
+        onFavorite = {
+            val ch = lastChannel?.let { vm.channelByKey(it) }
+                ?.takeIf { it.sourceId != com.nuvio.tv.livetv.sports.SportsAddonSource.SOURCE_ID }
+            if (ch == null) LiveTvNotice.show(remoteUnavailable)
+            else {
+                val was = ch.key in vm.userState.value.favorites
+                vm.toggleFavorite(ch)
+                // The strings' one blank is the channel's name.
+                LiveTvNotice.show((if (was) favoriteRemoved else favoriteAdded).format(ch.name))
+            }
+        },
+        onStop = { if (pb.channelKey != null) vm.playback.stop() else LiveTvNotice.show(remoteUnavailable) },
+    )
     Box(
         Modifier.fillMaxSize().muiKeySound().then(backdrop).onGloballyPositioned { rootPos = it.positionInWindow() }
             .onPreviewKeyEvent { e ->
@@ -1203,7 +1236,7 @@ private fun MuiBrowse(
     val guide = tab == 1
     val panelHeight = if (settings.smallHeader) 104.dp else 156.dp
     val previewWidth = if (guide && settings.showPreview) {
-        (panelHeight + MuiTopBarRowHeight + 23.dp + guidePreviewDrop(LocalLayoutDirection.current, settings.smallHeader)) * (16f / 9f)
+        (panelHeight + MuiTopBarRowHeight + 23.dp + GUIDE_PREVIEW_DROP) * (16f / 9f)
     } else 0.dp
     val endInset = if (previewWidth > 0.dp) previewWidth + 20.dp else 0.dp
     // Design frame: the same margin on both sides (and the bottom), so Channels and Guide line up; the pills sit 27
